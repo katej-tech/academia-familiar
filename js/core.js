@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="10.45.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="10.46.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -532,7 +532,8 @@ function stopGames(){
  try{if(typeof disposeLudo==="function")disposeLudo();}catch(e){} // ludo (Three.js)
  try{if(typeof ldCleanup==="function")ldCleanup();}catch(e){}
  try{if(typeof exTypedCleanup==="function")exTypedCleanup();}catch(e){} // examen: teclado físico
- try{if(typeof stageCleanup==="function")stageCleanup();}catch(e){} // escenario en canvas // mi día visual (el avisador global sigue corriendo) // rincón de la calma (no corta la pausa superpuesta)
+ try{if(typeof stageCleanup==="function")stageCleanup();}catch(e){} // escenario en canvas
+ try{if(typeof gxCleanup==="function")gxCleanup();}catch(e){} // rescate galáctico // mi día visual (el avisador global sigue corriendo) // rincón de la calma (no corta la pausa superpuesta)
  try{if(typeof disposeBook3D==="function")disposeBook3D();}catch(e){} // libro 3D de los audiolibros
  try{if(typeof abCleanup==="function")abCleanup();}catch(e){}
  try{if(typeof disposeFlaps3D==="function")disposeFlaps3D();}catch(e){} // libros de solapas 3D

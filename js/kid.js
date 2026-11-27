@@ -89,7 +89,7 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  render(topbar("screenStart()")
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
- +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
+ +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>Mi 2.º grado</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
  +hubApps());
  if(typeof stageMascot==="function")stageMascot("heroM","kid");}
 /* ===== apps por iconos, como la pantalla de un celular ===== */
@@ -111,6 +111,8 @@ function hubApps(){
  html+=sec("📌 Lo del cole");
  html+='<div class="appgrid">'
   +(typeof screenExam==="function"?appIcon("screenExam()","📝","Examen","linear-gradient(160deg,#C084FC,#7C3AED)",{badge:(typeof examProgress==="function"&&examProgress().m<examProgress().t)?(examProgress().t-examProgress().m):0}):"")
+  +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓","Mi 2.º grado","linear-gradient(160deg,#34D399,#2563EB)"):"")
+  +(typeof screenGalaxia==="function"?appIcon("screenGalaxia()","🪐","Rescate galáctico","linear-gradient(160deg,#A78BFA,#1E1B4B)"):"")
   +(typeof screenKidMath==="function"?appIcon("screenKidMath()","🔢","Mate del cole","linear-gradient(160deg,#FDE047,#F59E0B)"):"")
   +'</div>';
  html+=sec("📚 Aprender");
