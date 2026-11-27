@@ -287,7 +287,7 @@ function renderMN(){
  let qHTML="";
  if(MN.sel!==null&&MN.q){
   qHTML='<div class="card center"><b style="font-family:Fredoka;font-size:clamp(1.3rem,6vw,1.7rem)">'+MN.q.q+'</b>'
-  +'<div class="choices2" style="margin-top:10px">'+MN.q.ops.map((o,k)=>'<button class="kbtn yellow" onclick="ansMN('+k+')">'+o+'</button>').join("")+'</div></div>';}
+  +'<div class="choices2" style="margin-top:10px">'+MN.q.ops.map((o,k)=>'<button class="kbtn yellow" onclick="ansMN('+k+')">'+o+'</button>').join("")+'</div>'+(typeof boardBtnSmall==="function"?boardBtnSmall(MN.q.q):"")+'</div>';}
  render(topbar("exitGame('games')")
  +'<h2 style="font-size:clamp(1.15rem,5vw,1.4rem);text-align:center;margin-bottom:2px">⛏️ La mina de bloques</h2>'
  +'<p class="center" style="font-size:.95rem;margin-bottom:8px">Encuentra <b>3 💎</b> — responde bien para picar</p>'

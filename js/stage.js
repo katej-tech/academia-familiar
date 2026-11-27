@@ -238,7 +238,7 @@ const Stage=(function(){
   step:function(ms){const st=S0;if(!st)return;for(let t=0;t<ms;t+=16)frame(st,.016);},
   pick:function(k){if(S0)doPick(S0,k);},
   chip:function(id){if(S0)doChip(S0,id);},
-  state:function(){const st=S0;return st?{phase:st.phase,cards:st.cards.length,H:st.H,W:st.W,mood:st.mood,chips:(st.chips||[]).map(function(c){return c.id;}),say:st.sayLines?st.sayLines.join(" "):null}:null;}};
+  state:function(){const st=S0;return st?{q:st.q&&st.q.q,phase:st.phase,cards:st.cards.length,H:st.H,W:st.W,mood:st.mood,chips:(st.chips||[]).map(function(c){return c.id;}),say:st.sayLines?st.sayLines.join(" "):null}:null;}};
  return api;})();
 function stageCleanup(){try{Stage.close();}catch(e){}}
 /* dibuja solo el personaje (pantalla de inicio) */

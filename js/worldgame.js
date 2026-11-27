@@ -219,7 +219,8 @@ function wrlQ(g,W){
  q.topic=t;return q;}
 function wrlQHTML(q){
  const pic=q.pic?(String(q.pic).charAt(0)==="<"?'<div style="text-align:center;margin:4px 0">'+q.pic+'</div>':'<div style="text-align:center;font-size:2.4rem;line-height:1.2">'+q.pic+'</div>'):"";
- return pic+'<div style="font-family:Fredoka;font-weight:700;font-size:'+(q.q.length>60?'1.08rem':'1.3rem')+';line-height:1.45;margin:6px 0;text-align:center">'+q.q.replace(/[<>]/g,"")+'</div>';}
+ return pic+'<div style="font-family:Fredoka;font-weight:700;font-size:'+(q.q.length>60?'1.08rem':'1.3rem')+';line-height:1.45;margin:6px 0;text-align:center">'+q.q.replace(/[<>]/g,"")+'</div>'
+  +(q.topic==="mate"&&typeof boardBtnSmall==="function"?'<div style="text-align:center;margin-bottom:4px">'+boardBtnSmall(q.q.replace(/[<>]/g,""))+'</div>':"");}
 function wrlSayQ(q){
  if(!q)return;
  if(q.lang==="en")speakEN(q.say||q.q);

@@ -419,7 +419,8 @@ function renderSymbol(){
    +'<button class="kbtn yellow" style="font-size:1.9rem" onclick="ansSymbol(\'=\')">=</button>'
    +'<button class="kbtn blue" style="font-size:1.9rem" onclick="ansSymbol(\'<\')">&lt;</button>'
   +'</div>'
-  +'<p class="center mut" style="margin-top:10px;font-size:.82rem">&gt; mayor que · = igual · &lt; menor que</p>');
+  +'<p class="center mut" style="margin-top:10px;font-size:.82rem">&gt; mayor que · = igual · &lt; menor que</p>'
+  +(typeof boardBtn==="function"?boardBtn("Compara: "+c.L.label+" con "+c.R.label):""));
 }
 function ansSymbol(sym){
  if(CMP.answered)return;CMP.answered=true;
@@ -927,7 +928,8 @@ function duelRenderQ(){
   +(q.pic?'<div class="bigpic">'+q.pic+'</div>':'')
   +'<div class="bigq center">'+esc(q.q)+'</div>'
   +(q.word?'<button class="speaker small" onclick="speakEN(\''+esc(q.word).replace(/'/g,"")+'\')">🔊 '+esc(q.word)+'</button>':'')
-  +'<div class="choices2">'+order.map(function(s,vi){return '<button class="kbtn white" style="font-size:clamp(1.15rem,5vw,1.45rem)" onclick="duelAns('+vi+')">'+esc(s.o)+'</button>';}).join("")+'</div>');
+  +'<div class="choices2">'+order.map(function(s,vi){return '<button class="kbtn white" style="font-size:clamp(1.15rem,5vw,1.45rem)" onclick="duelAns('+vi+')">'+esc(s.o)+'</button>';}).join("")+'</div>'
+  +(DU.subject==="mate"&&typeof boardBtn==="function"?boardBtn(q.q):""));
  if(q.word)setTimeout(function(){speakEN(q.word.replace(/'/g,""));},300);
 }
 function duelAns(vi){

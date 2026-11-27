@@ -643,7 +643,8 @@ function nextMV(){
  +'<div style="text-align:center;font-size:clamp(2rem,9vw,2.8rem);font-family:Fredoka;font-weight:700">➕</div>'
  +'<div class="dots">'+'<span class="dot" style="background:var(--kid-blue)"></span>'.repeat(Q.b)+'</div></div>'
  +'<div class="bigq center">'+Q.q+'</div>'
- +'<div class="choices2">'+ops.map(o=>'<button class="kbtn" onclick="ansMV('+o+')">'+o+'</button>').join("")+'</div>');}
+ +'<div class="choices2">'+ops.map(o=>'<button class="kbtn" onclick="ansMV('+o+')">'+o+'</button>').join("")+'</div>'
+ +(typeof boardBtn==="function"?boardBtn(Q.q):""));}
 function ansMV(v){const ok=v===MV.cur.ans;recordAnswer("Mate",ok,12);
  if(ok){sOK();confetti(8);toast("¡Correcto! 🎉",true,900);MV.ok++;}
  else{sNO();toast("Cuenta de nuevo: eran "+MV.cur.ans,false,1500);}
@@ -744,7 +745,8 @@ function nextPR(){
  +'<h2 style="font-size:clamp(1.15rem,5vw,1.4rem);text-align:center;margin-bottom:10px">🔢 Resuelve el problema</h2>'
  +'<div class="card storytext" style="text-align:center">'+esc(q.q)+'</div>'
  +'<button class="speaker small" onclick="speakES(\''+esc(q.q).replace(/'/g,"\\'")+'\')">🔊 Leer en voz alta</button>'
- +'<div class="choices2">'+order.map((it,k)=>'<button class="kbtn white" onclick="ansPR('+k+')">'+esc(it.o)+'</button>').join("")+'</div>');}
+ +'<div class="choices2">'+order.map((it,k)=>'<button class="kbtn white" onclick="ansPR('+k+')">'+esc(it.o)+'</button>').join("")+'</div>'
+ +(typeof boardBtn==="function"?boardBtn(q.q):""));}
 function ansPR(k){const q=PR.qs[PR.i],ok=PR.order[k].i===q.a;recordAnswer("Problemas",ok,20);
  if(ok){sOK();confetti(8);toast("¡Genio! 🧠✨",true,900);PR.ok++;}else{sNO();toast("Era "+q.ops[q.a],false,1500);}
  PR.i++;setTimeout(nextPR,ok?900:1500);}
@@ -777,7 +779,8 @@ function nextSQ(){
  +'<div class="progressdots">'+dots(SQ.qs.length,SQ.i)+'</div>'
  +'<h2 style="font-size:clamp(1.15rem,5vw,1.4rem);text-align:center;margin-bottom:6px">➡️ ¿Qué sigue?</h2>'
  +'<div class="card"><div class="seqrow">'+row+'</div></div>'
- +'<div class="choices2">'+order.map((it,k)=>'<button class="kbtn blue" style="font-size:clamp(1.6rem,8vw,2.2rem)" onclick="ansSQ('+k+')">'+it.o+'</button>').join("")+'</div>');}
+ +'<div class="choices2">'+order.map((it,k)=>'<button class="kbtn blue" style="font-size:clamp(1.6rem,8vw,2.2rem)" onclick="ansSQ('+k+')">'+it.o+'</button>').join("")+'</div>'
+ +(typeof boardBtn==="function"&&q.show.some(x=>/\d/.test(x))?boardBtn(q.show.join(", ")):""));}
 function ansSQ(k){const q=SQ.qs[SQ.i],ok=SQ.order[k].i===q.a;recordAnswer("Secuencias",ok,15);
  if(ok){sOK();confetti(8);toast("¡Buen patrón! 🔥",true,900);SQ.ok++;}else{sNO();toast("Era "+q.ops[q.a],false,1500);}
  SQ.i++;setTimeout(nextSQ,ok?900:1500);}
@@ -1271,7 +1274,7 @@ function renderCH(){
  const isEN=it.word||KID_TOPICS[it._topic]&&KID_TOPICS[it._topic].en;
  const topic=KID_TOPICS[it._topic];
  const head=topic?topic.emoji+" "+topic.name:CH.label;
- const isMath=["sumas2","restas2","restapres","sumas3","multi","mayorMenor","decenas","numpalabra","palabra_num","problemas2","poligonos","diagramas"].indexOf(it._topic)>=0;
+ const isMath=(typeof isMathTopic==="function"&&isMathTopic(it._topic))||["sumas2","restas2","restapres","sumas3","multi","mayorMenor","decenas","numpalabra","palabra_num","problemas2","poligonos","diagramas"].indexOf(it._topic)>=0;
  /* la pregunta se dibuja en el ESCENARIO (canvas) si no trae HTML (diagramas, banderas…) */
  CH.stage=typeof Stage!=="undefined"&&Stage.ok(it.q,it.pic,shown.map(s=>s.o));
  if(CH.stage){

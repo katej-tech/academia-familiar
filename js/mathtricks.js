@@ -89,7 +89,8 @@ function mtPracticeNext(){
   +'<div class="card center"><b style="font-size:1.4rem">'+it.q+' = ?</b></div>'
   +'<div class="numdisp" id="mtTyped">'+(MTQ.typed||"&nbsp;")+'</div>'
   +'<div class="numpad">'+[1,2,3,4,5,6,7,8,9].map(function(d){return '<button class="key" onclick="mtTap(\''+d+'\')">'+d+'</button>';}).join("")
-  +'<button class="key" onclick="mtBack()">⌫</button><button class="key" onclick="mtTap(\'0\')">0</button><button class="key okk" onclick="mtCheck()">✓</button></div>');}
+  +'<button class="key" onclick="mtBack()">⌫</button><button class="key" onclick="mtTap(\'0\')">0</button><button class="key okk" onclick="mtCheck()">✓</button></div>'
+  +(typeof boardBtn==="function"?boardBtn(it.q):""));}
 function mtTap(d){if(MTQ.typed.length<3){MTQ.typed+=d;beep([560],.04);document.getElementById("mtTyped").textContent=MTQ.typed;}}
 function mtBack(){MTQ.typed=MTQ.typed.slice(0,-1);document.getElementById("mtTyped").innerHTML=MTQ.typed||"&nbsp;";}
 function mtCheck(){
