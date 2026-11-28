@@ -98,13 +98,15 @@ function editChild(id){
   +'<input type="text" id="edName" value="'+esc(p.name)+'" placeholder="Nombre">'
   +'<input type="text" id="edAlias" value="'+esc(p.alias||"")+'" placeholder="Apodo">'
   +'<input type="number" id="edAge" value="'+(p.age||"")+'" placeholder="Edad">'
-  +(p.type==="adulto"?'':'<p class="mut" style="margin:6px 0 4px">Tipo de contenido (cámbialo si el perfil quedó con el menú equivocado)</p><select id="edType"><option value="kid"'+(p.type!=="teen"?" selected":"")+'>Niño (primaria: juegos y lo del cole)</option><option value="teen"'+(p.type==="teen"?" selected":"")+'>Adolescente (bachillerato: matemáticas 9.º-10.º, English App…)</option></select>')
+  +(p.type==="adulto"?'':'<p class="mut" style="margin:6px 0 4px">Tipo de contenido (cámbialo si el perfil quedó con el menú equivocado)</p><select id="edType"><option value="kid"'+(p.type!=="teen"?" selected":"")+'>Niño (primaria: juegos y lo del cole)</option><option value="teen"'+(p.type==="teen"?" selected":"")+'>Adolescente (bachillerato: grado 10.º, English App…)</option></select>')
+  +(p.type!=="teen"&&p.type!=="adulto"?'<p class="mut" style="margin:6px 0 4px">Grado escolar (lo que estudia en la app)</p><select id="edGrade"><option value="2"'+(((p.g2&&p.g2.grade)||2)===2?" selected":"")+'>2.º de primaria</option><option value="3"'+(((p.g2&&p.g2.grade)||2)===3?" selected":"")+'>3.º de primaria</option></select>':'')
   +'<button class="pbtn" onclick="saveChild(\''+id+'\')">Guardar</button>'
   +'<button class="pbtn ghost" onclick="document.getElementById(\'childform\').innerHTML=\'\'">Cancelar</button></div>';}
 function saveChild(id){const p=S.profiles[id];if(!p)return;
  p.name=document.getElementById("edName").value.trim()||p.name;
  p.alias=document.getElementById("edAlias").value.trim();
  const a=parseInt(document.getElementById("edAge").value,10);if(a)p.age=a;
+ const gr=document.getElementById("edGrade");if(gr){const g=parseInt(gr.value,10);if(g===2||g===3){if(!p.g2)p.g2={per:0};p.g2.grade=g;p.g2.view=g;if(p.g2.per3==null)p.g2.per3=0;}}
  const ty=document.getElementById("edType");if(ty&&(ty.value==="kid"||ty.value==="teen")&&ty.value!==p.type){p.type=ty.value;if(typeof normalizeProfiles==="function")normalizeProfiles();}
  save();screenParentDash();}
 /* hijo con cuenta propia: cambiar su tipo de contenido (niño ↔ adolescente). Se aplica la próxima vez que entre. */

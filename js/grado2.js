@@ -63,7 +63,7 @@ const G2_PERIODS=[
  {nm:"Periodo 1",sub:"Números y lectura",items:[
   {a:"🔢",t:"Números hasta 999",tk:["num3"]},{a:"🔢",t:"Leer y escribir números",tk:["numpalabra","palabra_num"]},{a:"🔢",t:"Mayor, menor e igual",tk:["mayorMenor"]},
   {a:"🔢",t:"Sumas y restas sin llevar",tk:["sumas2","restas2"]},{a:"🔢",t:"Pares e impares",tk:["parimpar"]},
-  {a:"📚",t:"Sílabas y palabras",go:"screenLetters()"},{a:"📚",t:"Comprensión lectora",go:"screenReadComp()"},{a:"📚",t:"El sustantivo",tk:["sustantivos"]},
+  {a:"📚",t:"Sílabas y palabras",tk:["silabas"]},{a:"📚",t:"Comprensión lectora",go:"screenReadComp()"},{a:"📚",t:"El sustantivo",tk:["sustantivos"]},
   {a:"🌎",t:"Seres vivos y no vivos",tk:["natura"]},{a:"🇬🇧",t:"Colors and numbers",tk:["en_colors","en_numbers"]}]},
  {nm:"Periodo 2",sub:"Sumas llevando y oraciones",items:[
   {a:"🔢",t:"Sumas llevando",ex:"sumallev"},{a:"🔢",t:"Restas prestando",ex:"restapres"},{a:"🔢",t:"Problemas de sumas y restas",ex:"problemas"},
@@ -81,7 +81,13 @@ const G2_PERIODS=[
   {a:"📚",t:"Sinónimos, antónimos y más",go:"screenWords2()"},{a:"📚",t:"Narrar cuentos",tk:["narracion"]},{a:"📚",t:"Ortografía",tk:["ortografia"]},
   {a:"🌎",t:"El agua y la Tierra",tk:["ciclo_agua","tierra"]},{a:"🇬🇧",t:"Phrases",tk:["en_phrases"]}]}];
 
-function g2St(){const p=prof();if(!p.g2)p.g2={per:0};return p.g2;}
+/* ---------- grados: 2.º y 3.º (pedido 28-nov-2026: solo lo del grado, y que pueda avanzar a 3.º) ---------- */
+const G_PERIODS={2:G2_PERIODS};
+function g2St(){const p=prof();if(!p.g2)p.g2={per:0};const s=p.g2;if(!s.grade)s.grade=2;if(s.per3==null)s.per3=0;if(!s.view)s.view=s.grade;if(!G_PERIODS[s.view])s.view=2;return s;}
+function kidGrade(){try{return g2St().grade||2;}catch(e){return 2;}}
+function g2View(){return g2St().view||2;}
+function g2PerIdx(g){const s=g2St();return g===3?s.per3:s.per;}
+function g2Periods(g){return G_PERIODS[g||g2View()]||G2_PERIODS;}
 /* avance real de cada tema (0..1) o null si esa actividad no lleva registro */
 function g2Prog(it){
  try{
@@ -89,23 +95,43 @@ function g2Prog(it){
   if(it.ex&&typeof exUnitScore==="function"){const u=exUnitScore(it.ex);const lv=typeof exLevel==="function"?exLevel(it.ex):1;return Math.min(1,Math.max(u.best/100,(lv-1)*.33));}
   if(it.gx&&typeof gxSt==="function"){const s=gxSt();let n=0;it.gx.forEach(function(t){const pl=s.planets[t];if(pl&&pl.rescued)n+=pl.stars/3;});return n/it.gx.length;}
  }catch(e){}return null;}
+/* avance de todo un grado (promedio de lo que lleva registro) */
+function g2GradeProg(g){let s=0,n=0;g2Periods(g).forEach(function(P){P.items.forEach(function(it){const v=g2Prog(it);if(v!=null){s+=v;n++;}});});return n?s/n:0;}
 function g2Go(pi,ii){
- const it=G2_PERIODS[pi].items[ii];
+ const it=g2Periods()[pi].items[ii];
  if(it.tk)return playTopics(it.t,it.tk,{total:8,perTopic:Math.ceil(8/it.tk.length)});
  if(it.ex)return startExamUnit(it.ex);
  if(it.gx)return screenGalaxia();
  if(it.go){try{(new Function(it.go))();}catch(e){toast("Esta actividad no está disponible",false,1600);}}}
-function screenGrado2(){setTheme("kid");if(typeof stopGames==="function")stopGames();
- const st=g2St(),P=G2_PERIODS[st.per],progs=P.items.map(g2Prog);
+function screenGrado2(g){setTheme("kid");if(typeof stopGames==="function")stopGames();
+ const st=g2St();if(g&&G_PERIODS[g]&&g<=st.grade)st.view=g;
+ const view=st.view,PS=g2Periods(view),pi=g2PerIdx(view),P=PS[pi],progs=P.items.map(g2Prog);
  const tracked=progs.filter(function(x){return x!=null;}),avg=tracked.length?tracked.reduce(function(a,b){return a+b;},0)/tracked.length:0;
  let next=-1,low=2;progs.forEach(function(v,i){if(v!=null&&v<low&&v<.9){low=v;next=i;}});
  const bar=function(v,col){return '<div style="height:8px;border-radius:6px;background:rgba(30,42,74,.12);overflow:hidden;margin-top:6px"><div style="height:100%;width:'+Math.round((v||0)*100)+'%;background:'+(col||"linear-gradient(90deg,#34D399,#3B82F6)")+'"></div></div>';};
+ const has3=!!G_PERIODS[3],gp2=g2GradeProg(2);
+ /* pestañas de grado: 2.º siempre; 3.º con candado hasta pasar la prueba */
+ const gtabs=has3?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'+[2,3].map(function(n){const on=view===n,lock=n>st.grade;
+   return '<button onclick="'+(lock?"g2LockInfo()":"screenGrado2("+n+")")+'" style="padding:10px 4px;border-radius:18px;border:3px solid '+(on?"#7C3AED":"rgba(30,42,74,.1)")+';background:'+(on?"#EDE9FE":"rgba(255,255,255,.9)")+';font-family:Fredoka;font-weight:800;font-size:1rem;color:#1E2A4A;cursor:pointer">'+(lock?"🔒 ":"")+n+'.º grado'+(n===st.grade?' <span style="font-size:.7rem;background:#7C3AED;color:#fff;border-radius:8px;padding:1px 6px">el mío</span>':'')+'</button>';}).join("")+'</div>':'';
  render(topbar("screenKidMap()")
-  +'<div class="hero2" style="background:linear-gradient(135deg,#10B981,#3B82F6 55%,#8B5CF6)"><div class="h2t"><h1>🎓 Mi 2.º grado</h1><div class="chips"><span>'+P.nm+'</span><span>'+Math.round(avg*100)+'% del periodo</span></div></div><span style="font-size:2.6rem;position:relative;z-index:1">🏫</span></div>'
-  +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">'+G2_PERIODS.map(function(p,i){const on=i===st.per;return '<button onclick="g2Per('+i+')" style="padding:8px 2px;border-radius:16px;border:3px solid '+(on?"#3B82F6":"rgba(30,42,74,.1)")+';background:'+(on?"#DBEAFE":"rgba(255,255,255,.9)")+';font-family:Fredoka;font-weight:700;font-size:.85rem;color:#1E2A4A;cursor:pointer">'+p.nm.replace("Periodo ","P")+'<br><span style="font-size:.68rem;font-weight:600;opacity:.75">'+p.sub+'</span></button>';}).join("")+'</div>'
-  +(next>=0?'<button class="nextstep" onclick="g2Go('+st.per+','+next+')"><span class="ns-ic">'+P.items[next].a+'</span><span><b>Lo que te toca: '+esc(P.items[next].t)+'</b><span class="s">Es lo que menos has practicado de este periodo</span></span><span class="go">▶</span></button>':'')
-  +P.items.map(function(it,i){const v=progs[i];return '<button class="kbtn white" style="display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:10px;min-height:60px" onclick="g2Go('+st.per+','+i+')"><span style="font-size:1.8rem">'+it.a+'</span><span style="flex:1"><span style="font-size:1.05rem">'+esc(it.t)+'</span>'+(v!=null?bar(v):'<span style="display:block;font-size:.75rem;opacity:.6;font-weight:600">actividad libre</span>')+'</span><span style="font-size:1rem">'+(v!=null&&v>=.9?"🌟":"›")+'</span></button>';}).join("")
-  +'<button class="kbtn green" onclick="g2Mix()">🎯 Repaso mezclado del '+P.nm.toLowerCase()+'</button>');}
-function g2Per(i){g2St().per=i;save();screenGrado2();}
-function g2Mix(){const P=G2_PERIODS[g2St().per],keys=[];P.items.forEach(function(it){(it.tk||[]).forEach(function(k){if(KID_TOPICS[k]&&keys.indexOf(k)<0)keys.push(k);});});
+  +'<div class="hero2" style="background:linear-gradient(135deg,#10B981,#3B82F6 55%,#8B5CF6)"><div class="h2t"><h1>🎓 Mi '+view+'.º grado</h1><div class="chips"><span>'+P.nm+'</span><span>'+Math.round(avg*100)+'% del periodo</span></div></div><span style="font-size:2.6rem;position:relative;z-index:1">'+(view===3?"🚀":"🏫")+'</span></div>'
+  +gtabs
+  +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">'+PS.map(function(p,i){const on=i===pi;return '<button onclick="g2Per('+i+')" style="padding:8px 2px;border-radius:16px;border:3px solid '+(on?"#3B82F6":"rgba(30,42,74,.1)")+';background:'+(on?"#DBEAFE":"rgba(255,255,255,.9)")+';font-family:Fredoka;font-weight:700;font-size:.85rem;color:#1E2A4A;cursor:pointer">'+p.nm.replace("Periodo ","P")+'<br><span style="font-size:.68rem;font-weight:600;opacity:.75">'+p.sub+'</span></button>';}).join("")+'</div>'
+  +(next>=0?'<button class="nextstep" onclick="g2Go('+pi+','+next+')"><span class="ns-ic">'+P.items[next].a+'</span><span><b>Lo que te toca: '+esc(P.items[next].t)+'</b><span class="s">Es lo que menos has practicado de este periodo</span></span><span class="go">▶</span></button>':'')
+  +P.items.map(function(it,i){const v=progs[i];return '<button class="kbtn white" style="display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:10px;min-height:60px" onclick="g2Go('+pi+','+i+')"><span style="font-size:1.8rem">'+it.a+'</span><span style="flex:1"><span style="font-size:1.05rem">'+esc(it.t)+'</span>'+(v!=null?bar(v):'<span style="display:block;font-size:.75rem;opacity:.6;font-weight:600">actividad libre</span>')+'</span><span style="font-size:1rem">'+(v!=null&&v>=.9?"🌟":"›")+'</span></button>';}).join("")
+  +'<button class="kbtn green" onclick="g2Mix()">🎯 Repaso mezclado del '+P.nm.toLowerCase()+'</button>'
+  +(has3&&view===2&&st.grade<3?'<div class="card" style="margin-top:12px;border-color:#7C3AED"><b>🚀 Pasar a 3.º grado</b><p style="margin:6px 0;line-height:1.5;font-size:.95rem">Llevas el <b>'+Math.round(gp2*100)+'%</b> de 2.º. Cuando te sientas listo, haz la prueba: 12 preguntas de todo el año. Si aciertas 9 o más, ¡se abre 3.º!</p>'+bar(gp2,"linear-gradient(90deg,#A78BFA,#7C3AED)")+'<button class="kbtn purple" style="margin-top:10px" onclick="g2Promo()">🚀 Hacer la prueba para pasar a 3.º</button></div>':''));}
+function g2Per(i){const s=g2St();if(s.view===3)s.per3=i;else s.per=i;save();screenGrado2();}
+function g2Mix(){const P=g2Periods()[g2PerIdx(g2View())],keys=[];P.items.forEach(function(it){(it.tk||[]).forEach(function(k){if(KID_TOPICS[k]&&keys.indexOf(k)<0)keys.push(k);});});
  playTopics("Repaso del "+P.nm.toLowerCase(),keys,{total:10,topicsPerSession:4,perTopic:3});}
+function g2LockInfo(){toast("🔒 3.º se abre cuando pases la prueba de 2.º (abajo en Mi 2.º grado) 🚀",false,2600);}
+/* prueba para pasar de grado: 12 preguntas de los temas de todo 2.º (prioriza los más flojos) */
+function g2Promo(){const keys=[];G2_PERIODS.forEach(function(P){P.items.forEach(function(it){(it.tk||[]).forEach(function(k){if(KID_TOPICS[k]&&!KID_TOPICS[k].en&&keys.indexOf(k)<0)keys.push(k);});});});
+ playTopics("Prueba para pasar a 3.º",keys,{total:12,topicsPerSession:6,perTopic:2,onFinish:g2PromoEnd});}
+function g2PromoEnd(ok,n){const st=g2St(),need=Math.ceil(n*.75),pass=ok>=need;
+ if(pass){st.grade=3;st.view=3;st.per3=0;st.promoted=Date.now();const p=prof();p.coins+=50;p.xp+=100;save();
+  try{sWIN();confetti(60);}catch(e){}
+  if(typeof speakFast==="function")speakFast("¡Felicitaciones! Pasaste a tercer grado.");
+  render(topbar("screenKidMap()")+'<div class="card endcard"><div class="big">🚀🎓</div><h2>¡Pasaste a 3.º grado!</h2><p class="mut" style="margin-bottom:10px">Acertaste '+ok+' de '+n+'. Ganaste 🪙 50.</p><p style="line-height:1.5;margin-bottom:12px">Ahora tu ruta es la de <b>3.º</b>: números hasta 99.999, multiplicar y dividir, fracciones y mucho más. 2.º sigue ahí para repasar.</p><button class="kbtn purple" onclick="screenGrado2(3)">🚀 Ver mi 3.º grado</button></div>');}
+ else{save();
+  render(topbar("screenKidMap()")+'<div class="card endcard"><div class="big">💪</div><h2>¡Casi!</h2><p class="mut" style="margin-bottom:10px">Acertaste '+ok+' de '+n+'. Necesitas '+need+'.</p><p style="line-height:1.5;margin-bottom:12px">Sigue practicando «Lo que te toca» en Mi 2.º grado y vuelve a intentarlo cuando quieras. ¡Tú puedes!</p><button class="kbtn green" onclick="screenGrado2(2)">🎓 Volver a Mi 2.º grado</button><button class="kbtn purple" onclick="g2Promo()">🔁 Intentar otra vez</button></div>');}}

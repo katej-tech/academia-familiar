@@ -23,14 +23,19 @@ function screenTeenHome(){setTheme("teen");
  +'</div>'
  +sec("🧮 Matemáticas")
  +'<div class="tgrid">'
-  +(typeof screenMathTeen==="function"?tile("screenMathTeen()","📐","Matemáticas 9.º y 10.º","ejercicios que cambian · paso a paso · IA","acc wide"):"")
-  +(typeof screenFactor==="function"?tile("screenFactor()","🧮","Factorización","7 casos"):"")
+  +(typeof screenMathTeen==="function"?tile("screenMathTeen()","📐","Matemáticas 10.º","trigonometría · geometría analítica · probabilidad · IA","acc wide"):"")
+ +'</div>'
+ +sec("📚 Materias de 10.º")
+ +'<div class="tgrid">'
+  +tile("startQuiz('Química 10.º',typeof B_QUIMICA10!=='undefined'?B_QUIMICA10:B_QUIMICA)","⚗️","Química",rec("Química 10.º"))
+  +tile("startQuiz('Física 10.º',typeof B_FISICA10!=='undefined'?B_FISICA10:B_FISICA)","🚀","Física",rec("Física 10.º"))
+  +(typeof B_LENG10!=="undefined"?tile("startQuiz('Lenguaje 10.º',B_LENG10)","📖","Lenguaje",rec("Lenguaje 10.º")):"")
+  +(typeof B_FILO10!=="undefined"?tile("startQuiz('Filosofía 10.º',B_FILO10)","🏛️","Filosofía",rec("Filosofía 10.º")):"")
+  +(typeof B_SOC10!=="undefined"?tile("startQuiz('Ciencias políticas y económicas',B_SOC10)","⚖️","Política y economía",rec("Ciencias políticas y económicas"),"wide"):"")
  +'</div>'
  +(typeof screenSalas==="function"?sec("🌐 En línea")+'<div class="tgrid">'+tile("screenSalas()","🌐","Salas en línea","reta a tu familia","wide")+'</div>':"")
- +sec("🔬 Ciencias y lógica")
+ +sec("✨ Extras")
  +'<div class="tgrid">'
-  +tile("startQuiz('Química',B_QUIMICA)","⚗️","Química",rec("Química"))
-  +tile("startQuiz('Física',B_FISICA)","🚀","Física",rec("Física"))
   +tile("startQuiz('Lógica',B_LOGICA)","💻","Lógica & código",rec("Lógica"))
   +tile("startQuiz('Música',B_MUSICA)","🎼","Teoría musical",rec("Música"))
  +'</div>'
@@ -258,10 +263,10 @@ function screenAIGen(){setTheme("teen");
 async function aiGen(kind){
  document.getElementById("fb").innerHTML='<div class="card center"><span class="spin">⏳</span> Generando con IA…</div>';
  const P={
-  reading:'Crea una lectura corta en inglés nivel A2-B1 para una estudiante de 14 años fan de la música. Responde SOLO JSON válido sin markdown: {"type":"reading","title":"Título","level":"A2","text":"70-100 palabras en inglés","words":{"palabra":"traducción español (mínimo 8 palabras que aparezcan en el texto, en minúscula)"},"qs":[{"q":"pregunta en inglés","ops":["correcta","mala","mala"],"a":0},{"q":"otra","ops":["correcta","mala","mala"],"a":0}]}',
-  comp:'Crea un texto breve en español (80-110 palabras) sobre una curiosidad científica real, nivel 9° grado. SOLO JSON: {"type":"comp","t":"texto","qs":[{"q":"pregunta","ops":["correcta","mala","mala"],"a":0},{"q":"pregunta2","ops":["correcta","mala","mala"],"a":0}]}',
-  quiz_quimica:'Crea 6 preguntas de química de 9° (tabla periódica, enlaces, reacciones, pH). SOLO JSON: {"type":"quiz","subject":"Química IA","qs":[{"q":"...","ops":["correcta","mala","mala"],"a":0}]} con 6 en qs.',
-  quiz_fisica:'Crea 6 preguntas de física de 9° (cinemática, Newton, energía). SOLO JSON: {"type":"quiz","subject":"Física IA","qs":[{"q":"...","ops":["correcta","mala","mala"],"a":0}]} con 6 en qs.'};
+  reading:'Crea una lectura corta en inglés nivel A2-B1 para una estudiante de 15 años de grado 10.º fan de la música. Responde SOLO JSON válido sin markdown: {"type":"reading","title":"Título","level":"A2","text":"70-100 palabras en inglés","words":{"palabra":"traducción español (mínimo 8 palabras que aparezcan en el texto, en minúscula)"},"qs":[{"q":"pregunta en inglés","ops":["correcta","mala","mala"],"a":0},{"q":"otra","ops":["correcta","mala","mala"],"a":0}]}',
+  comp:'Crea un texto breve en español (80-110 palabras) sobre una curiosidad científica real, nivel 10° grado. SOLO JSON: {"type":"comp","t":"texto","qs":[{"q":"pregunta","ops":["correcta","mala","mala"],"a":0},{"q":"pregunta2","ops":["correcta","mala","mala"],"a":0}]}',
+  quiz_quimica:'Crea 6 preguntas de química de 10° (mol y masa molar, configuración electrónica, enlaces, nomenclatura inorgánica, estequiometría). SOLO JSON: {"type":"quiz","subject":"Química IA","qs":[{"q":"...","ops":["correcta","mala","mala"],"a":0}]} con 6 en qs.',
+  quiz_fisica:'Crea 6 preguntas de física de 10° (MRU, MRUA, caída libre, vectores, leyes de Newton, trabajo y energía). SOLO JSON: {"type":"quiz","subject":"Física IA","qs":[{"q":"...","ops":["correcta","mala","mala"],"a":0}]} con 6 en qs.'};
  try{
   const obj=await geminiJSON(P[kind]);
   // sanitizar: la IA a veces devuelve etiquetas HTML que salían como texto visible

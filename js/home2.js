@@ -10,7 +10,7 @@ function kidHeroHTML(){
   +'<div style="position:relative;z-index:1;font-size:2.2rem;cursor:pointer" onclick="examGo(\'screenTama\')">'+(p.tama?p.tama.sp:"🥚")+'</div></div>';}
 function kidNextStepHTML(){
  try{
-  const pool=[];KID_WORLDS.forEach(function(w){if(!w.special&&w.topics)w.topics.forEach(function(t){if(KID_TOPICS[t]&&pool.indexOf(t)<0)pool.push(t);});});
+  const pool=[];KID_WORLDS.forEach(function(w){if(!w.special&&(typeof wOK!=="function"||wOK(w)))(typeof wTopics==="function"?wTopics(w):w.topics||[]).forEach(function(t){if(KID_TOPICS[t]&&pool.indexOf(t)<0)pool.push(t);});});
   if(!pool.length)return"";
   const m=topicMastery(),seen=pool.filter(function(t){return m[t]&&m[t].n>=3;});
   const tk=weakestTopics(pool,1)[0],tp=KID_TOPICS[tk],s=m[tk];

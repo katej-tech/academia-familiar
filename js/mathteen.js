@@ -224,13 +224,11 @@ function screenMathTeen(){setTheme("teen");
  const done9=MT_TOPICS.filter(function(t){return t.g===9&&!t.link;}),ok9=done9.filter(function(t){return(st.t[t.id]||{}).best>=80;}).length;
  render(topbar("screenTeenHome()")
   +'<h2 style="margin-bottom:6px">🧮 Matemáticas</h2>'
-  +'<div class="card"><b>Mi grado</b><div style="display:flex;gap:8px;margin-top:8px">'+[9,10].map(function(n){const on=g===n;return '<button onclick="mtGrade('+n+')" style="flex:1;padding:10px;border-radius:14px;border:2px solid '+(on?"var(--teen-cyan)":"#322B52")+';background:'+(on?"rgba(34,211,238,.14)":"transparent")+';color:inherit;font-weight:800;font-size:1.05rem;cursor:pointer">'+n+'.º</button>';}).join("")+'</div>'
-  +'<p class="mut" style="margin-top:8px;font-size:.85rem;line-height:1.5">Los ejercicios cambian cada vez y el nivel sube solo cuando aciertas. Siempre verás el <b>paso a paso</b>'+(aiOn()?', y la IA puede crear ejercicios nuevos o explicarte de otra forma':'')+'.</p></div>'
-  +(g===9&&ok9>=done9.length-1&&done9.length?'<div class="card" style="border-color:#16A34A">🎓 ¡Ya dominas casi todo 9.º! Prueba los temas de <b>10.º</b> cuando quieras.</div>':'')
+  +'<div class="card"><b>Grado '+g+'.º</b>'
+  +'<p class="mut" style="margin-top:6px;font-size:.85rem;line-height:1.5">Los ejercicios cambian cada vez y el nivel sube solo cuando aciertas. Siempre verás el <b>paso a paso</b>'+(aiOn()?', y la IA puede crear ejercicios nuevos o explicarte de otra forma':'')+'.</p></div>'
   +'<button class="tbtn acc" style="text-align:center" onclick="mtStart(\'mix\')">🎯 Reto mixto de '+g+'.º</button>'
   +'<div id="mtFb"></div>'
-  +'<p class="tsection">Temas de '+g+'.º</p>'+cur.map(row).join("")
-  +(prev.length?'<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;padding:8px 2px">🔁 Repaso de 9.º ('+prev.length+' temas)</summary>'+prev.map(row).join("")+'</details>':''));}
+  +'<p class="tsection">Temas de '+g+'.º</p>'+cur.map(row).join(""));}
 function mtGrade(n){mtSt().grade=n;save();screenMathTeen();}
 function mtNewQ(mode){
  let id=mode;

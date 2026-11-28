@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="10.48.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="10.49.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -411,7 +411,7 @@ function aiSeenList(topicKey){if(!S.aiSeen)S.aiSeen={};if(!S.aiSeen[topicKey])S.
 function aiRemember(topicKey,texts){const l=aiSeenList(topicKey);texts.forEach(t=>{const k=String(t).toLowerCase().trim();if(k&&!l.includes(k))l.push(k);});while(l.length>40)l.shift();save();}
 async function buildChallenges(topicKey,n){
  const topic=KID_TOPICS[topicKey];
- const promptText=typeof topic.prompt==="function"?topic.prompt():topic.prompt;
+ const promptText=(typeof topic.prompt==="function"?topic.prompt():topic.prompt)+((typeof kidGrade==="function"&&!(typeof profType==="function"&&profType()==="teen"))?". Nivel: "+kidGrade()+".º de primaria en Colombia (ni más fácil ni más difícil que eso)":"");
  if(aiOn()&&!topic.noAI){
   try{
    const seen=aiSeenList(topicKey);

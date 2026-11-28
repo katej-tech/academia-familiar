@@ -43,20 +43,20 @@ function enterTeen(){enterProfile("nina");}
 /* ============ MAPA DE AVENTURA (NIÑO) ============ */
 /* MUNDOS temáticos: cada uno agrupa temas y se juega con el motor infinito */
 const KID_WORLDS=[
- {id:"mate",ic:"🔢",nm:"Matemáticas",color:"green",cat:"cole",topics:["sumas2","restas2","restapres","sumas3","multi","mayorMenor","decenas","numpalabra","palabra_num","problemas2","poligonos","diagramas"],desc:"Sumas, restas, problemas, polígonos y diagramas de barras"},
- {id:"lenguaje",ic:"📚",nm:"Lenguaje",color:"red",cat:"cole",topics:["sustantivos","silabas","ortografia","narracion"],desc:"Sustantivos, sílabas, ortografía y cuentos"},
- {id:"ciencias",ic:"🌎",nm:"Ciencias",color:"green",cat:"cole",topics:["ciclo_agua","cuerpo_es","cuerpo_partes","sistemas","natura","alimentos","tierra"],desc:"El cuerpo, los alimentos, la Tierra y el espacio"},
+ {id:"mate",ic:"🔢",nm:"Matemáticas",color:"green",cat:"cole",topics:["sumas2","restas2","restapres","sumas3","multi","mayorMenor","decenas","numpalabra","palabra_num","problemas2","poligonos","diagramas"],topics3:["num5","sumas4","tablas","multi1","divi","fracc","perim","medidas3","prob3","diagramas"],desc:"Sumas, restas, problemas, polígonos y diagramas de barras",desc3:"Números grandes, tablas, dividir, fracciones, perímetro"},
+ {id:"lenguaje",ic:"📚",nm:"Lenguaje",color:"red",cat:"cole",topics:["sustantivos","silabas","ortografia","narracion"],topics3:["sust3","adj3","verbos3","acentos","puntu","sinant","textos","ortografia"],desc:"Sustantivos, sílabas, ortografía y cuentos",desc3:"Sustantivos, adjetivos, verbos, tildes, puntuación y textos"},
+ {id:"ciencias",ic:"🌎",nm:"Ciencias",color:"green",cat:"cole",topics:["ciclo_agua","cuerpo_es","cuerpo_partes","sistemas","natura","alimentos","tierra"],topics3:["anim3","plantas3","materia3","ecosis","solar3","sistemas"],desc:"El cuerpo, los alimentos, la Tierra y el espacio",desc3:"Animales, plantas, materia, ecosistemas y sistema solar"},
  {id:"cuerpo",ic:"🫀",nm:"El cuerpo humano",color:"red",cat:"cole",special:"body",topics:["cuerpo_partes","sistemas","cuerpo_es"],desc:"Señala las partes y aprende los sistemas"},
  {id:"planetario",ic:"🪐",nm:"Centro espacial",color:"blue",cat:"cole",special:"planetario",topics:["tierra"],desc:"Explora los planetas, misiones y dibuja el tuyo"},
- {id:"sociales",ic:"🌎",nm:"Sociales y trivias",color:"blue",cat:"cole",special:"social",topics:["geografia","sociales","cultura","informatica"],desc:"Banderas, geografía, sociales y cultura"},
+ {id:"sociales",ic:"🌎",nm:"Sociales y trivias",color:"blue",cat:"cole",special:"social",topics:["geografia","sociales","cultura","informatica"],topics3:["colombia3","orient","municipio","simbolos","geografia"],desc:"Banderas, geografía, sociales y cultura"},
  {id:"calendario",ic:"📅",nm:"Tiempo",color:"blue",cat:"cole",topics:["tiempo","diasES","mesesES","ordinales"],desc:"Días, meses y orden"},
  {id:"reloj",ic:"🕐",nm:"Aprende la hora",color:"yellow",cat:"cole",special:"clock",desc:"Lee el reloj: en punto y y media"},
- {id:"ingles",ic:"🔤",nm:"Inglés con voz",color:"red",cat:"en",topics:["en_animals","en_colors","en_body","en_house","en_numbers","en_vowels","en_days","en_phrases"],desc:"Escucha y aprende inglés",en:true},
+ {id:"ingles",ic:"🔤",nm:"Inglés con voz",color:"red",cat:"en",topics:["en_animals","en_colors","en_body","en_house","en_numbers","en_days","en_phrases"],topics3:["en_family","en_school","en_food","en_actions","en_weather","en_clothes","en_days","en_phrases"],desc:"Escucha y aprende inglés",en:true},
  {id:"audiolibrosen",ic:"🎧",nm:"Audiobooks (3 levels)",color:"blue",cat:"en",special:"audiobooks",desc:"Stories read aloud with a 3D book: levels 1, 2 and 3"},
  {id:"engplay",ic:"🎒",nm:"English Playground",color:"purple",cat:"en",special:"engplay",desc:"Libros de solapas 3D, sustantivos, plurales, a/an, rimas…"},
  {id:"cuentosen",ic:"🇬🇧",nm:"Cuentos en inglés",color:"blue",cat:"en",special:"storiesEN",desc:"Lee y toca para traducir"},
  {id:"lectura",ic:"📖",nm:"Cuentos",color:"yellow",cat:"leer",special:"stories",desc:"Cuentos ilustrados y comprensión"},
- {id:"letras",ic:"🔤",nm:"Letras y palabras",color:"red",cat:"leer",special:"letters",desc:"Letras 3D, sonidos, sílabas, palabras y fichas de caligrafía"},
+ {id:"letras",pre:true,ic:"🔤",nm:"Letras y palabras",color:"red",cat:"leer",special:"letters",desc:"Letras 3D, sonidos, sílabas, palabras y fichas de caligrafía"},
  {id:"gramatica",ic:"🏷️",nm:"Sustantivo, adjetivo y verbo",color:"blue",cat:"leer",special:"grammar",desc:"Aprende y practica los tipos de palabras con juegos"},
  {id:"genero",ic:"👫",nm:"Género y número",color:"purple",cat:"leer",special:"gender",desc:"Masculino y femenino, singular y plural, y que todo concuerde"},
  {id:"palabras2",ic:"🔤",nm:"Palabras avanzadas",color:"yellow",cat:"leer",special:"words2",desc:"Sílaba tónica, sinónimos, antónimos, mp/mb y r/rr"},
@@ -64,19 +64,23 @@ const KID_WORLDS=[
  {id:"escritura",ic:"✍️",nm:"Escribir bien",color:"white",cat:"leer",special:"writing",desc:"Ordena frases y letras"},
  {id:"logicavisual",ic:"🔷",nm:"Lógica visual 3D",color:"purple",cat:"pensar",special:"logiclab",desc:"Patrones, matrices, torres de cubos y balanzas"},
  {id:"comprension",ic:"🔎",nm:"Comprensión lectora",color:"yellow",cat:"leer",special:"readcomp",desc:"Lee, responde y encuentra las pistas"},
- {id:"logica",ic:"🧩",nm:"Lógica y genio",color:"purple",cat:"pensar",topics:["logica","secuencias","ordinales","izqder","acertijos"],desc:"Acertijos, adivinanzas y patrones"},
- {id:"ubicacion",ic:"🧭",nm:"¿Dónde está?",color:"yellow",cat:"pensar",topics:["izqder"],desc:"Izquierda, derecha, sobre y debajo"},
+ {id:"logica",ic:"🧩",nm:"Lógica y genio",color:"purple",cat:"pensar",topics:["logica","secuencias","ordinales","acertijos"],desc:"Acertijos, adivinanzas y patrones"},
+ {id:"ubicacion",pre:true,ic:"🧭",nm:"¿Dónde está?",color:"yellow",cat:"pensar",topics:["izqder"],desc:"Izquierda, derecha, sobre y debajo"},
  {id:"cerebro",ic:"🧠",nm:"Cerebro en forma",color:"purple",cat:"pensar",special:"brain",desc:"Memoria y concentración: secuencias, números e intrusos"},
  {id:"ajedrez",ic:"♟️",nm:"Ajedrez",color:"red",cat:"pensar",special:"chess",desc:"Cómo se mueve cada pieza, su valor y trucos para empezar bien"},
  {id:"trucosmate",ic:"🧮",nm:"Trucos de matemáticas",color:"green",cat:"cole",special:"mathtricks",desc:"Hacer diez, dobles, conteo salteado, resta hacia adelante, estimar"},
  {id:"juegos",ic:"🎮",nm:"Todos los juegos",color:"blue",cat:"jugar",special:"games",desc:"Trivias, arcade, letras y más"}];
+/* lo de cada mundo según el grado del niño (2.º por defecto; 3.º cuando pasa la prueba) */
+function kidG(){return typeof kidGrade==="function"?kidGrade():2;}
+function wTopics(w){return (kidG()>=3&&w.topics3)?w.topics3:(w.topics||[]);}
+function wOK(w){return !w.pre;} /* sin actividades de preescolar: solo lo del grado */
 const KID_CATS=[["cole","📚 Aprende para el cole"],["en","🇬🇧 Inglés"],["leer","📖 Leer y escribir"],["pensar","🧩 Pensar"],["jugar","🎮 Jugar"]];
 let curNode=null;
 function worldBtn(w,p){
  const done=(p.worldWins&&p.worldWins[w.id])||0;
  return '<button class="kbtn '+w.color+'" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="openWorld(\''+w.id+'\')">'
   +'<span style="font-size:clamp(2.2rem,10vw,2.8rem)">'+w.ic+'</span>'
-  +'<span style="flex:1"><span style="font-size:clamp(1.1rem,5vw,1.35rem)">'+w.nm+'</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">'+w.desc+(done?' · ✅ '+done:'')+'</span></span></button>';}
+  +'<span style="flex:1"><span style="font-size:clamp(1.1rem,5vw,1.35rem)">'+w.nm+'</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">'+((kidG()>=3&&w.desc3)||w.desc)+(done?' · ✅ '+done:'')+'</span></span></button>';}
 /* tile grande de menú (lleva a un submenú) */
 function hubTile(onclick,ic,title,sub,color){
  return '<button class="kbtn '+color+'" style="text-align:left;display:flex;align-items:center;gap:14px;margin:0" onclick="'+onclick+'">'
@@ -89,7 +93,7 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  render(topbar("screenStart()")
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
- +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>Mi 2.º grado</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
+ +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>Mi '+kidG()+'.º grado</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
  +hubApps());
  if(typeof stageMascot==="function")stageMascot("heroM","kid");}
 /* ===== apps por iconos, como la pantalla de un celular ===== */
@@ -111,7 +115,7 @@ function hubApps(){
  html+=sec("📌 Lo del cole");
  html+='<div class="appgrid">'
   +(typeof screenExam==="function"?appIcon("screenExam()","📝","Examen","linear-gradient(160deg,#C084FC,#7C3AED)",{badge:(typeof examProgress==="function"&&examProgress().m<examProgress().t)?(examProgress().t-examProgress().m):0}):"")
-  +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓","Mi 2.º grado","linear-gradient(160deg,#34D399,#2563EB)"):"")
+  +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓","Mi "+kidG()+".º grado","linear-gradient(160deg,#34D399,#2563EB)"):"")
   +(typeof screenGalaxia==="function"?appIcon("screenGalaxia()","🪐","Rescate galáctico","linear-gradient(160deg,#A78BFA,#1E1B4B)"):"")
   +(typeof screenKidMath==="function"?appIcon("screenKidMath()","🔢","Mate del cole","linear-gradient(160deg,#FDE047,#F59E0B)"):"")
   +'</div>';
@@ -121,7 +125,6 @@ function hubApps(){
   +appIcon("screenEnglishHub()","🇬🇧","Inglés","linear-gradient(160deg,#FCA5A5,#EF4444)")
   +(typeof screenCapsules==="function"?appIcon("screenCapsules()","🎞️","Cápsulas","linear-gradient(160deg,#67E8F9,#0891B2)"):"")
   +(typeof screenReadComp==="function"?appIcon("screenReadComp()","🔎","Comprensión","linear-gradient(160deg,#FDE68A,#D97706)"):"")
-  +(typeof screenLetters==="function"?appIcon("screenLetters()","🔤","Letras","linear-gradient(160deg,#FCA5A5,#DC2626)"):"")
   +(typeof screenGrammar==="function"?appIcon("screenGrammar()","🏷️","Gramática","linear-gradient(160deg,#93C5FD,#2563EB)"):"")
   +(typeof screenGender==="function"?appIcon("screenGender()","👫","Género y número","linear-gradient(160deg,#F9A8D4,#9333EA)"):"")
   +(typeof screenAudiobooks==="function"?appIcon("screenAudiobooks()","🎧","Audiolibros","linear-gradient(160deg,#C4B5FD,#6D28D9)"):"")
@@ -188,11 +191,11 @@ function openProfileMenu(){const p=prof();if(!p)return;closeProfileMenu();
 function closeProfileMenu(){const e=document.getElementById("pmOverlay");if(e)e.remove();}
 function subHeader(title){return '<h2 style="font-size:clamp(1.3rem,6vw,1.6rem);text-align:center;margin:2px 0 12px">'+title+'</h2>';}
 function screenCole(){setTheme("kid");const p=prof();
- const ws=KID_WORLDS.filter(w=>w.cat==="cole"||w.cat==="pensar");
+ const ws=KID_WORLDS.filter(w=>(w.cat==="cole"||w.cat==="pensar")&&wOK(w));
  render(topbar("screenKidMap()")+subHeader("📚 Aprender")
   +ws.map(w=>worldBtn(w,p)).join(""));}
 function screenEnglishHub(){setTheme("kid");const p=prof();
- const ws=KID_WORLDS.filter(w=>w.cat==="en");
+ const ws=KID_WORLDS.filter(w=>w.cat==="en"&&wOK(w));
  render(topbar("screenKidMap()")+subHeader("🇬🇧 Inglés")
   +(typeof screenCapsules==="function"?'<button class="kbtn purple" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenCapsules()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎞️</span><span style="flex:1"><span>Cápsulas</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Mini-lecciones con dibujos, voz y guía 3D</span></span></button>':"")
   +(typeof screenEnglishScenes==="function"?'<button class="kbtn blue" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenEnglishScenes()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎭</span><span style="flex:1"><span>Inglés en acción</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Restaurante, aeropuerto, taxi… con personajes 3D 🌟</span></span></button>':"")
@@ -202,7 +205,7 @@ function screenEnglishHub(){setTheme("kid");const p=prof();
   +(typeof gameEnNumDictation==="function"?'<button class="kbtn blue" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="gameEnNumDictation()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🔢</span><span style="flex:1"><span>Dictado de números</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Escucha el número en inglés y escríbelo 🎧</span></span></button>':"")
   +ws.map(w=>worldBtn(w,p)).join(""));}
 function screenLeer(){setTheme("kid");const p=prof();
- const ws=KID_WORLDS.filter(w=>w.cat==="leer");
+ const ws=KID_WORLDS.filter(w=>w.cat==="leer"&&wOK(w));
  render(topbar("screenKidMap()")+subHeader("📖 Cuentos y escribir")
   +ws.map(w=>worldBtn(w,p)).join("")
   +'<button class="kbtn red" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="gameReadAloud()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎤</span><span style="flex:1"><span style="font-size:clamp(1.1rem,5vw,1.35rem)">Leer en voz alta</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Lee y te corrijo la pronunciación</span></span></button>');}
@@ -320,7 +323,7 @@ function openWorld(id){
  if(w.special==="readcomp")return screenReadComp();
  if(w.special==="social")return screenSocial();
  // mundo de retos infinitos adaptativos
- playTopics(w.nm,w.topics,{perTopic:4,topicsPerSession:2,total:8});}
+ playTopics(w.nm,wTopics(w),{perTopic:4,topicsPerSession:2,total:8});}
 function bumpWorld(id){const p=prof();if(!p.worldWins)p.worldWins={};p.worldWins[id]=(p.worldWins[id]||0)+1;save();}
 
 /* sub-menús de mundos especiales */
@@ -519,7 +522,7 @@ function nodeWin(stars,subject,opts){
  +critterHTML+workshopHTML);}
 function replayWorld(){
  if(typeof curNode==="string"){const w=KID_WORLDS.find(x=>x.id===curNode);
-  if(w&&!w.special)return playTopics(w.nm,w.topics,{perTopic:4,topicsPerSession:2,total:8});
+  if(w&&!w.special)return playTopics(w.nm,wTopics(w),{perTopic:4,topicsPerSession:2,total:8});
   return openWorld(curNode);}
  screenKidMap();}
 function afterWin(){screenKidMap();}
@@ -1165,7 +1168,7 @@ function dailyPathCardHTML(){
   +'<span style="font-size:1.4rem;opacity:.85">›</span></div></div>';}
 async function buildDailyQueue(){
  const pool=[];
- KID_WORLDS.forEach(function(w){if(!w.special&&w.topics&&w.topics.length)pool.push.apply(pool,w.topics);});
+ KID_WORLDS.forEach(function(w){if(!w.special&&wOK(w)&&wTopics(w).length)pool.push.apply(pool,wTopics(w));});
  const chosen=weakestTopics(pool,5);
  let items=[];
  for(const tk of chosen){
@@ -1264,7 +1267,7 @@ async function playTopics(label,topicKeys,opts){
  }
  items=shuffled(items).slice(0,opts.total||8);
  if(!items.length){toast("No se pudo cargar. Intenta de nuevo.",false,2000);return screenKidMap();}
- CH={label,items,i:0,ok:0,wrongTopics:{}};
+ CH={label,items,i:0,ok:0,wrongTopics:{},onFinish:opts.onFinish||null};
  renderCH();}
 function renderCH(){
  const it=CH.items[CH.i];
@@ -1323,6 +1326,7 @@ function ansCH(vi){
   toast("Era: "+it.ops[it.a]+(it.tip?"  💡 "+it.tip:""),false,it.tip?3000:1800);}
  CH.i++;setTimeout(renderCH,ok?1000:1800);}
 async function finishCH(){
+ if(CH.onFinish){const f=CH.onFinish;CH.onFinish=null;return f(CH.ok,CH.items.length);}
  // refuerzo adaptativo: si falló mucho un tema, añade 2 retos extra de ese tema al final
  const worst=Object.entries(CH.wrongTopics).sort((a,b)=>b[1]-a[1])[0];
  if(worst&&worst[1]>=2&&!CH.reinforced){
