@@ -27,7 +27,7 @@ function screenStart(){setTheme("parent");current.profile=null;
  const adultP=childProfiles().find(p=>p.type==="adulto");
  const adultCard='<div class="card profilecard" onclick="enterAdultProfile()"><span class="av">'+(adultP?(adultP.emoji||"🧑"):"🧑")+'</span><b style="font-size:1.35rem">Mi perfil</b><br><span class="mut">Idiomas · Python · cursos</span></div>';
  render('<div style="margin-top:6vh">'
- +'<h1 class="title center" style="font-size:2rem">🏠 Academia Familiar</h1>'
+ +'<div class="center"><img class="applogo sm" src="icons/icon.svg" alt=""></div><h1 class="title center" style="font-size:2rem">Academia Familiar</h1>'
  +'<p class="center mut" style="margin-bottom:22px;font-size:1.05rem">¿Quién va a jugar hoy?</p>'
  +streakReminderHTML()
  +cards

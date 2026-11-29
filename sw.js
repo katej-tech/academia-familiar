@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin internet y se actualiza sola al abrir con conexión. */
-const VERSION = "af-v10.49.0";
+const VERSION = "af-v10.50.0";
 const CORE = [
   ".",
   "index.html",
@@ -102,7 +102,11 @@ const CORE = [
   "js/app.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
-  "icons/icon-512.png"
+  "icons/icon-512.png",
+  "icons/icon-maskable-192.png",
+  "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png",
+  "favicon.ico"
 ];
 
 self.addEventListener("install", e => {

@@ -10,7 +10,7 @@ function adBanner(){return "";}
 function adInit(){}
 function gateRender(html){render(html);}
 function renderSplash(){setTheme("parent");
- render('<div style="margin-top:24vh;text-align:center"><div style="font-size:3.4rem">🏠</div>'
+ render('<div style="margin-top:22vh;text-align:center"><img class="applogo" src="icons/icon.svg" alt="">'
  +'<h1 class="title" style="font-size:1.8rem;margin-top:8px">Academia Familiar</h1>'
  +'<p class="mut" style="margin-top:10px"><span class="spin" style="display:inline-block">⏳</span> Cargando…</p></div>');}
 /* decide a dónde entrar según haya o no sesión */
@@ -52,7 +52,7 @@ function gateInitialMode(){try{var g=new URLSearchParams(location.search).get("g
 function screenGate(mode){setTheme("parent");current.profile=null;
  if(mode===undefined)mode=gateInitialMode();
  const offline=!(typeof afCloudAvailable==="function"&&afCloudAvailable());
- const hero='<div style="text-align:center;margin-top:5vh"><div style="font-size:3rem">🏠</div>'
+ const hero='<div style="text-align:center;margin-top:4vh"><img class="applogo" src="icons/icon.svg" alt="">'
   +'<h1 class="title" style="font-size:1.9rem;margin-top:4px">Academia Familiar</h1>'
   +'<p class="mut" style="font-size:1.05rem;margin-top:6px">Tu guía de aprendizaje: primero aprendes, luego juegas</p></div>';
  if(offline){

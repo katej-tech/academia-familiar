@@ -445,3 +445,9 @@ body.kid .app:active .ic{transform:scale(.9)}
 body.kid .appsec{letter-spacing:.06em}
 .ttile{transition:transform .14s cubic-bezier(.3,1.6,.5,1),box-shadow .14s}.ttile:active{transform:scale(.96)}
 .tbtn{transition:transform .1s,border-color .15s,background .15s}.tbtn:active{transform:scale(.985)}
+
+/* logo de la app (v10.50) */
+.applogo{width:104px;height:104px;display:block;margin:0 auto 6px;border-radius:24px;box-shadow:0 14px 30px rgba(79,70,229,.38);animation:logoFloat 3.6s ease-in-out infinite}
+.applogo.sm{width:76px;height:76px;border-radius:18px;margin-bottom:4px}
+@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.applogo{animation:none}}
