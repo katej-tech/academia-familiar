@@ -195,7 +195,7 @@ f:5 × 3 = 15 cuadritos >> En un rectángulo multiplicas largo por ancho.
 vs:PERÍMETRO: una cerca¦ÁREA: un tapete >> Piensa así: la cerca va por el borde, el tapete cubre adentro.`,"Un cuarto de 4 m por 3 m: perímetro 14 m, área 12 metros cuadrados.");
 MG_G.c4=[function(){const a=mgR(4,12),b=mgR(2,a-1);return mgN("Perímetro","Un rectángulo mide "+a+" m de largo y "+b+" m de ancho. ¿Cuál es su perímetro?",2*(a+b),[a+b,a*b,2*a+b],a+" + "+b+" + "+a+" + "+b+" = "+2*(a+b)+" m.","m");},
  function(){const a=mgR(3,10),b=mgR(2,8);return mgN("Área","Un piso mide "+a+" metros de largo y "+b+" metros de ancho. ¿Cuántas baldosas cuadradas de 1 metro de lado lo cubren?",a*b,[2*(a+b),a+b,a*b+a],a+" × "+b+" = "+a*b+".");},
- function(){const x=pick([["poner una cerca alrededor de la finca",1],["cubrir el piso con un tapete",0],["pegar una cinta en el borde de un cuadro",1],["pintar toda una pared",0]]);return mgS("¿Cuál uso?","Quieres "+x[0]+". ¿Qué debes calcular?",x[1]?"El perímetro":"El área",["El perímetro","El área","El peso","La hora"],x[1]?"Va por el borde.":"Cubre todo lo de adentro.");}];
+ function(){const x=pick([["poner una cerca alrededor de la finca",1],["cubrir el piso con un tapete",0],["pegar una cinta en el borde de un cuadro",1],["pintar toda una pared",0]]);return mgS("¿Cuál uso?","Quieres "+x[0]+". ¿Qué debes calcular?",x[1]?"El perímetro":"El área",["El perímetro","El área","El peso","La altura"],x[1]?"Va por el borde.":"Cubre todo lo de adentro.");}];
 mgT("c5",3,"MA",4,"🎲","Datos y azar",`
 bar:6,9,4|Lun,Mar,Mié >> Los datos se organizan en tablas y gráficas para entenderlos rápido.
 f:6 + 9 + 4 = 19 >> Puedes sumar para saber el total, o restar para comparar.

@@ -128,7 +128,7 @@ f:f(g(x)) >> Una máquina después de otra >> Primero trabaja la de adentro. Lo 
 f:x → +3 → −3 → x >> La inversa >> Es la máquina al revés: si una suma 3, la inversa resta 3. Si multiplica por 2, la inversa divide entre 2.`;
 
 /* ---------- de texto a pasos ---------- */
-function clSteps(id){const t=mgById(id),o=[];if(MG_L[id]){MG_L[id].trim().split("\n").forEach(function(l){if(l[0]==="?"){const p=l.slice(2).split("|");const q={q:p[0],ops:p.slice(1,4),e:p[4]};if(p[5]){const f=p[5].split(";");q.fig={t:"barras",nm:f[2],l:f[1].split(","),v:f[0].split(",").map(Number)};}o.push({q:q});}else if(l[0]==="="){const p=l.slice(2).split("|");o.push({x:p[0],s:p.slice(1)});}else{const p=l.split(">>");o.push({v:p[0].trim(),h:p[1].trim(),p:p[2].trim()});}});return o;}
+function clSteps(id){const t=mgById(id),o=[];if(MG_L[id]){MG_L[id].trim().split("\n").forEach(function(l){if(l[0]==="?"){const p=l.slice(2).split("|");const q={q:p[0],ops:p.slice(1,4),e:p[4]};if(p[5])q.fig=clFig(p.slice(5).join("|").replace(/^@/,""));o.push({q:q});}else if(l[0]==="="){const p=l.slice(2).split("|");o.push({x:p[0],s:p.slice(1)});}else{const p=l.split(">>");o.push({v:p[0].trim(),h:p[1].trim(),p:p[2].trim()});}});return o;}
  return clAuto(t);}
 /* clase armada con lo que ya tiene el tema: idea → idea → ¿vamos bien? */
 function clAuto(t){const o=[],G=MG_G[t.id]||[],Q=[];if(t.bk.length)shuffled(t.bk).slice(0,3).forEach(function(q){Q.push({q:q.q,ops:q.ops.slice(0,mgKid()?3:4),e:q.e});});else shuffled(G.map(function(_,i){return i;})).slice(0,3).forEach(function(i){Q.push(G[i]());});

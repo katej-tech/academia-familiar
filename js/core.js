@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="13.7.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="13.8.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -209,6 +209,7 @@ function numToEs(n){
 function speechText(t){
  t=String(t==null?"":t).replace(/<br\s*\/?>/gi,". ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g," y ");
  t=t.replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu," ").replace(/_{2,}/g," … ");
+ t=t.replace(/(^|[^\d:])(1?\d|2[0-3]):([0-5]\d)(?![\d:])/g,function(m,p,h,n){return p+(+h===1?"una":numToEs(+h))+(+n?" y "+numToEs(+n):" en punto");});
  t=t.replace(/([=+×÷−]\s*)\?/g,"$1cuánto ").replace(/\b(\d+)\.?º/g,function(m,n){return ["","primero","segundo","tercero","cuarto","quinto","sexto","séptimo","octavo","noveno","décimo"][+n]||n;});
  t=t.replace(/\s*\+\s*/g," más ").replace(/(\d)\s*[−–-]\s*(?=\d)/g,"$1 menos ").replace(/\s*[×✖]\s*/g," por ").replace(/\s*÷\s*/g," dividido entre ").replace(/\s*=\s*/g," es igual a ");
  t=t.replace(/\b\d{1,3}(?:\.\d{3})+\b/g,function(m){return numToEs(+m.replace(/\./g,""));});
