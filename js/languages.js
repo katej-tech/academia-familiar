@@ -11,7 +11,7 @@ function langState(id){
  if(!p.lang[id])p.lang[id]={lvl:0,lesson:0,passed:[false,false,false,false,false,false],history:[],totalDone:0};
  return p.lang[id];}
 
-function screenLangHub(){setTheme("adulto");
+function screenLangHub(){setTheme("adulto");if(typeof agSetLang==="function")agSetLang("en");
  render(topbar("screenAdultHome()")
   +'<h2 style="font-size:clamp(1.3rem,6vw,1.6rem);text-align:center;margin-bottom:4px">🌍 Idiomas</h2>'
   +'<p class="mut center" style="margin-bottom:14px">Elige un idioma y avanza nivel por nivel (CEFR A1→C2)</p>'
@@ -45,6 +45,7 @@ function screenLangLevels(id){setTheme("adulto");
  render(topbar("screenLangHub()")
   +'<h2 style="text-align:center">'+info.flag+' '+info.name+'</h2>'
   +'<p class="mut center" style="margin-bottom:6px">Completa las '+LANG_SITUATIONS.length+' lecciones de cada nivel (80% en el quiz) para subir</p>'
+  +((id==="de"||id==="en")&&typeof screenDeutsch==="function"?'<button class="abtn" onclick="'+(id==="de"?'screenDeutsch()':'screenAgentTalk()')+'">💬 Conversar, escuchar, leer y hablar en '+info.name.toLowerCase()+'</button>':'')
   +'<button class="abtn ghost" onclick="screenLangBook(\''+id+'\')">📖 Ver como libro</button>'
   +roadmapHTML(nodes));}
 

@@ -8,8 +8,8 @@ function adultReminderHTML(){
  if(d.langDone||d.pyDone)return "";
  return '<div class="card" style="border:2px solid var(--adult-accent)"><b>📚 Aún no has hecho tu lección de hoy</b>'
   +'<p class="mut" style="margin-top:6px">Unos minutos al día hacen la diferencia — ¡sigue tu racha! 🔥</p>'
-  +'<button class="abtn green" style="margin-top:8px" onclick="screenLangHub()">Continuar aprendiendo</button></div>';}
-function screenAdultHome(){setTheme("adulto");
+  +'<button class="abtn green" style="margin-top:8px" onclick="'+(prof().agDe&&prof().agDe.day?'screenDeutsch()':'screenLangHub()')+'">Continuar aprendiendo</button></div>';}
+function screenAdultHome(){setTheme("adulto");if(typeof agSetLang==="function")agSetLang("en");
  const p=prof();
  render(topbar("screenStart()")
   +'<div class="card" style="text-align:center">'
@@ -18,6 +18,7 @@ function screenAdultHome(){setTheme("adulto");
   +'<p class="mut" style="margin-top:4px">⭐ Nivel '+level(p.xp)+' &nbsp;·&nbsp; 🪙 '+p.coins+' &nbsp;·&nbsp; 🔥 '+p.streak+'</p>'
   +'</div>'
   +adultReminderHTML()
+  +(typeof screenDeutsch==="function"?'<div class="agduo"><button onclick="screenDeutsch()">'+agPic((p.agDe&&p.agDe.ch)||"zuri",86,.9)+'<b>🇩🇪 Mi alemán</b><small>conversar, oír, leer y hablar</small></button><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>🇬🇧 Mi inglés</b><small>conversación diaria</small></button></div>':'')
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenEstudio()"><span style="font-size:2rem">🧭</span><span style="flex:1"><b>Mi estudio</b><br><span class="mut" style="font-size:.82rem">Lecturas, Saber 11, técnicas de razonamiento y matemáticas</span></span></button>'
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenLangHub()"><span style="font-size:2rem">🌍</span><span style="flex:1"><b>Idiomas</b><br><span class="mut" style="font-size:.82rem">Inglés · Alemán · Portugués · Italiano — CEFR A1→C2</span></span></button>'
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenPyHub()"><span style="font-size:2rem">🐍</span><span style="flex:1"><b>Python</b><br><span class="mut" style="font-size:.82rem">Programación paso a paso con ejercicios reales</span></span></button>'
@@ -26,4 +27,4 @@ function screenAdultHome(){setTheme("adulto");
   +((typeof courses==="function"&&courses().length)?'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenCourses()"><span style="font-size:2rem">🎓</span><span style="flex:1"><b>Mis cursos</b><br><span class="mut" style="font-size:.82rem">Enlaces asignados desde el panel de padres</span></span></button>':'')
   +(typeof screenSalas==="function"?'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenSalas()"><span style="font-size:2rem">🌐</span><span style="flex:1"><b>Salas en línea</b><br><span class="mut" style="font-size:.82rem">Conquista del saber: juega con tu familia</span></span></button>':'')
   +'<button class="abtn ghost" onclick="screenParentLogin()">👨‍👩‍👧 Panel de padres</button>'
-  +'<button class="abtn ghost" onclick="screenStart()">↩️ Cambiar de perfil</button>');}
+  +'<button class="abtn ghost" onclick="screenStart()">↩️ Cambiar de perfil</button>');if(typeof agPortraits==="function")agPortraits();}

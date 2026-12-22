@@ -39,17 +39,26 @@ const AG_LINES={
   g:[["Un temblor. Leve. Por ahora.","Pitágoras acaba de voltear la cara."],["Humo. Mucho humo. Esto no es neblina.","Tengo cuatro mil años y esto me saca canas."],["¡BUUUM! Ahí quedó el techo.","Erupción número mil. Esa va dedicada."]],
   back:["Ya, ya… me enfrié. Perdón por el humo. Volvamos a este paso, sin afán.","Uf, qué calor. Los errores enseñan: mira qué pasó aquí."],sp:["Aquí hablamos en números."]}};
 
+/* ---------- idioma que se practica ----------
+   En todo el motor el código "en" significa «el idioma que se estudia». Con AG_LG="de" (solo perfil adulto) la voz, el
+   micrófono, el diccionario y los bancos pasan a alemán y el progreso va aparte, en prof().agDe. */
+let AG_LG="en";
+function agSetLang(l){AG_LG=l==="de"?"de":"en";}
+function agDe(){return AG_LG==="de"&&profType()==="adulto";}
+function agLN(){return agDe()?"alemán":"inglés";}
+function agSubj(){return agDe()?"Alemán":"Inglés";}
 /* ---------- estado del perfil ---------- */
 function agTeen(){return profType()!=="kid";}
-function agSt(){const p=prof();if(!p.ag)p.ag={};const a=p.ag;
+function agSt(){const p=prof(),de=agDe();if(!p.ag)p.ag={};if(de&&!p.agDe)p.agDe={temper:1};const a=de?p.agDe:p.ag;
  if(!a.ch||!AG_CHARS[a.ch]||a.ch==="magma")a.ch=agTeen()?"zuri":"globo";
  if(a.temper==null)a.temper=agTeen()?2:1;if(!agTeen()&&a.temper>1)a.temper=1;
  if(!a.talk)a.talk={};if(!a.fix)a.fix=[];if(!a.pron)a.pron={};if(!a.m)a.m={};if(!a.st)a.st={};if(!a.phr)a.phr=[];return a;}
-function agLine(ch,kind,n){const L=AG_LINES[ch]||AG_LINES.soft,tp=agSt().temper;
+function agLine(ch,kind,n){const s=agLine0(ch,kind,n);return agDe()?s.replace(/inglés/g,"alemán"):s;}
+function agLine0(ch,kind,n){const L=AG_LINES[ch]||AG_LINES.soft,tp=agSt().temper;
  if(tp===0)return kind==="m"?pick(AG_LINES.soft.m[Math.min(2,n)]):pick(AG_LINES.soft[kind]);
  if(kind==="m")return pick((tp===2&&L.g?L.g:L.m)[Math.min(2,n)]);
  let s=pick(L[kind]);if(ch==="zuri"&&kind==="sp"&&!agTeen())s="Miau. En español no, ¡en inglés!";return s;}
-function agStreak(){const a=agSt(),t=todayStr();if(a.day===t)return;
+function agStreak(){if(profType()==="adulto")touchDay().langDone=true;const a=agSt(),t=todayStr();if(a.day===t)return;
  const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
  a.streak=a.day===ys?(a.streak||0)+1:1;a.day=t;save();}
 function agBtn(kidCls,teenCls){return agTeen()?"tbtn"+(teenCls?" "+teenCls:""):"kbtn"+(kidCls?" "+kidCls:"");}
@@ -59,7 +68,7 @@ function agQ(s){return jsStr(s).replace(/"/g,"&quot;");}
 
 /* ---------- voz: cola de frases [idioma, texto] ---------- */
 let AGV={run:0};
-function agHush(){AGV.run++;clearTimeout(AGV.tm);try{window.speechSynthesis.cancel();}catch(e){}if(typeof stopGemAudio==="function")stopGemAudio();if(AGS)AGS.talk=false;}
+function agHush(){AGV.run++;if(AGV.gem){AGV.gem=false;SPEAK_SEQ++;}clearTimeout(AGV.tm);try{window.speechSynthesis.cancel();}catch(e){}if(typeof stopGemAudio==="function")stopGemAudio();if(AGS)AGS.talk=false;}
 function agSay(list,done,opt){
  agHush();const run=AGV.run;opt=opt||{};list=(list||[]).filter(function(x){return x&&x[1];});LAST_SPEAK_T=Date.now();
  const ch=AG_CHARS[(AGS&&AGS.ch)||"globo"]||AG_CHARS.globo;let i=0;
@@ -70,14 +79,16 @@ function agSay(list,done,opt){
   let ended=false;const fin=function(){if(ended||run!==AGV.run)return;ended=true;clearTimeout(AGV.tm);setTimeout(next,120);};
   if(AGS){AGS.talk=true;AGS.sayLang=it[0];}
   if(muted()||!("speechSynthesis"in window)){AGV.tm=setTimeout(fin,Math.min(1200,300+txt.length*12));return;}
-  const u=new SpeechSynthesisUtterance(txt),v=it[0]==="en"?pickEnVoice():pickLatinVoice();
-  u.lang=v?v.lang:(it[0]==="en"?"en-US":"es-419");if(v)u.voice=v;
+  const u=new SpeechSynthesisUtterance(txt),de=it[0]==="en"&&agDe(),v=de?pickVoiceFor("de"):it[0]==="en"?pickEnVoice():pickLatinVoice();
+  u.lang=v?v.lang:(de?"de-DE":it[0]==="en"?"en-US":"es-419");if(v)u.voice=v;
   const ang=AGS?AGS.angT:0;
   u.pitch=Math.max(.5,Math.min(1.9,it[0]==="en"&&opt.model?1:ch.pitch+(it[0]==="es"?ang*.35:0)));
   u.rate=(it[2]||(it[0]==="en"?(agTeen()?.9:.8):ch.rate+ang*.12));
   u.onend=fin;u.onerror=fin;
   AGV.tm=setTimeout(fin,1800+txt.length*150/Math.min(1,u.rate)); /* algunos teléfonos no avisan el final */
-  AGV.u=u;try{window.speechSynthesis.speak(u);}catch(e){fin();}};
+  AGV.u=u;const dev=function(){try{window.speechSynthesis.speak(u);}catch(e){fin();}};
+  /* alemán sin voz instalada: usa la voz de Gemini del curso de idiomas, si hay clave */
+  if(de&&!v&&S.geminiKey){AGV.gem=true;geminiTTS(txt,fin,++SPEAK_SEQ).then(function(ok){if(!ok&&run===AGV.run)dev();});}else dev();};
  setTimeout(next,40);}
 function agMathSpeech(s){return String(s).replace(/<\/?[a-z][^>]*>/gi," ").replace(/≤/g," menor o igual que ").replace(/≥/g," mayor o igual que ").replace(/</g," menor que ").replace(/>/g," mayor que ")
  .replace(/²/g," al cuadrado ").replace(/√/g," raíz de ").replace(/°/g," grados ").replace(/≈/g," es más o menos ").replace(/−/g,"-").replace(/(^|[\s(=])-\s?(?=\d)/g,"$1 menos ").replace(/(\d|x)\s*\/\s*(?=\d)/g,"$1 sobre ").replace(/(\d)\.(\d)/g,"$1 punto $2").replace(/·/g," por ");}
@@ -89,7 +100,7 @@ function agListen(lang,cb,fail){
  if(!micAvailable()){if(fail)fail("no");return;}
  if(AGM.on){agMicStop();if(fail)fail("stop");return;}
  agHush();const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=new SR();
- rec.lang=lang;rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;AGM.rec=rec;AGM.on=true;if(AGS)AGS.listen=true;
+ rec.lang=lang==="en-US"&&agDe()?"de-DE":lang;rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;AGM.rec=rec;AGM.on=true;if(AGS)AGS.listen=true;
  let got=false;const end=function(why){if(AGM.rec!==rec)return;AGM.rec=null;AGM.on=false;if(AGS)AGS.listen=false;if(!got&&fail)fail(why||"empty");};
  rec.onresult=function(e){got=true;const a=[];for(let i=0;i<e.results[0].length;i++)a.push(e.results[0][i].transcript);end();cb(a);};
  rec.onerror=function(e){end(e&&/not-allowed|service/.test(e.error)?"denied":"empty");};rec.onend=function(){end("empty");};
@@ -256,11 +267,11 @@ function agPic(ch,px,mad){return '<canvas data-ag="'+ch+'" data-ang="'+(mad||0)+
 
 /* ---------- elegir personaje y carácter ---------- */
 function screenAgents(back){agTheme();AG_BACK=back||AG_BACK||"screenAgentTalk()";const a=agSt();
- render(topbar(AG_BACK)+'<h2 style="text-align:center;margin-bottom:4px">Elige tu profe de inglés</h2><p class="center '+(agTeen()?"mut":"")+'" style="margin-bottom:12px">Todos enseñan lo mismo. Cambia el drama.</p>'
+ render(topbar(AG_BACK)+'<h2 style="text-align:center;margin-bottom:4px">Elige tu profe de '+agLN()+'</h2><p class="center '+(agTeen()?"mut":"")+'" style="margin-bottom:12px">Todos enseñan lo mismo. Cambia el drama.</p>'
  +'<div class="aggrid">'+["globo","nimbo","zuri"].map(function(k){const h=AG_CHARS[k];return '<button class="agcard'+(a.ch===k?" on":"")+'" onclick="agPickCh(\''+k+'\')">'+agPic(k,96,1)+'<b>'+h.nm+'</b><span>'+h.bio+'</span></button>';}).join("")+'</div>'
  +'<h3 style="margin:16px 0 8px">¿Qué carácter tiene hoy?</h3><div class="aggrid">'+AG_TEMPER.map(function(x,i){if(i===2&&!agTeen())return"";return '<button class="agcard'+(a.temper===i?" on":"")+'" onclick="agPickTemper('+i+')"><span style="font-size:2rem">'+x[0]+'</span><b>'+x[1]+'</b><span>'+x[2]+'</span></button>';}).join("")+'</div>'
- +'<p class="'+(agTeen()?"mut":"")+'" style="margin:14px 2px;font-size:.85rem;line-height:1.5">El carácter también vale para el Profe Magma. Es puro teatro: el drama nunca es contra ti, y siempre termina ayudándote.</p>'
+ +'<p class="'+(agTeen()?"mut":"")+'" style="margin:14px 2px;font-size:.85rem;line-height:1.5">'+(agDe()?"":"El carácter también vale para el Profe Magma. ")+'Es puro teatro: el drama nunca es contra ti, y siempre termina ayudándote.</p>'
  +'<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="'+AG_BACK+'">Listo</button>');agPortraits();}
 let AG_BACK=null;
-function agPickCh(k){agSt().ch=k;save();sOK();screenAgents();agSay([["es",k==="zuri"?"Miau. Excelente elección.":k==="nimbo"?"¡Hola! Hoy amanecí despejado.":"¡Glub! ¡Vamos a hablar inglés!"]]);}
+function agPickCh(k){agSt().ch=k;save();sOK();screenAgents();agSay([["es",k==="zuri"?"Miau. Excelente elección.":k==="nimbo"?"¡Hola! Hoy amanecí despejado.":"¡Glub! ¡Vamos a hablar "+agLN()+"!"]]);}
 function agPickTemper(i){agSt().temper=i;save();sOK();screenAgents();}
