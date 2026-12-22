@@ -165,7 +165,7 @@ const PROB_NAMES=["Ana","Pedro","Lucía","Mateo","Sara","Tomás","Valentina","Sa
 function pn(no){let x;do{x=pick(PROB_NAMES);}while(x===no);return x;}
 function genProblema2(){
  const tipo=rnd(10),A=pn(),B=pn(A);
- if(tipo===0){const a=10+rnd(40),b=5+rnd(30);const o=opsFor(a+b);return{q:A+" tiene "+a+" stickers y le regalan "+b+" más. ¿Cuántos stickers tiene ahora?",ops:o.ops,a:o.a,pic:"⭐",tip:"Le DAN más → se SUMA: "+a+" + "+b};}
+ if(tipo===0){const a=10+rnd(40),b=5+rnd(30);const o=opsFor(a+b);return{q:A+" tiene "+a+" calcomanías y le regalan "+b+" más. ¿Cuántas calcomanías tiene ahora?",ops:o.ops,a:o.a,pic:"⭐",tip:"Le DAN más → se SUMA: "+a+" + "+b};}
  if(tipo===1){const a=20+rnd(50),b=5+rnd(15);const o=opsFor(a-b);return{q:"Hay "+a+" galletas en la caja y se comen "+b+". ¿Cuántas galletas quedan?",ops:o.ops,a:o.a,pic:"🍪",tip:"Se QUITAN → se RESTA: "+a+" − "+b};}
  if(tipo===2){const g=2+rnd(4),c=2+rnd(5);const o=opsFor(g*c);return{q:"Hay "+g+" cajas con "+c+" pelotas cada una. ¿Cuántas pelotas en total?",ops:o.ops,a:o.a,pic:"⚽",tip:"Grupos iguales → se MULTIPLICA: "+g+" × "+c};}
  if(tipo===3){const total=20+rnd(30),parte=5+rnd(10);const o=opsFor(total-parte);return{q:A+" tenía "+total+" dulces y les dio "+parte+" a sus amigos. ¿Cuántos dulces le quedan?",ops:o.ops,a:o.a,pic:"🍬",tip:"Repartió (se van) → se RESTA: "+total+" − "+parte};}

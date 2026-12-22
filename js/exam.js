@@ -135,7 +135,7 @@ const EXAM_BANK={
   {q:"¿Cuál es la capa del CENTRO?",ops:["El núcleo 🔥","La corteza","La atmósfera","El manto"],a:0},
   {q:"¿Cuál es la capa del medio?",ops:["El manto 🌋","La corteza","El núcleo","La atmósfera"],a:0},
   {q:"El núcleo de la Tierra es…",ops:["Muy caliente 🔥","Muy frío","De hielo","De agua"],a:0},
-  {q:"De estas tres capas, ¿cuál es la más delgada?",ops:["La corteza","El manto","El núcleo"],a:0}]),
+  {q:"¿Cuál de estas capas de la Tierra es la más delgada?",ops:["La corteza","El manto","El núcleo externo","El núcleo interno"],a:0}]),
  movs:()=>pick([
   {q:"¿Cómo se llama el giro de la Tierra sobre sí misma?",ops:["Rotación 🔄","Traslación","Evaporación","Gravedad"],a:0},
   {q:"¿Qué produce la ROTACIÓN?",ops:["El día y la noche 🌗","Las estaciones","La lluvia","El viento"],a:0},
