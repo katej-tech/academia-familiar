@@ -41,19 +41,20 @@ const AG_LINES={
 
 /* ---------- idioma que se practica ----------
    En todo el motor el código "en" significa «el idioma que se estudia». Con AG_LG="de" (solo perfil adulto) la voz, el
-   micrófono, el diccionario y los bancos pasan a alemán y el progreso va aparte, en prof().agDe. */
-let AG_LG="en";
-function agSetLang(l){AG_LG=l==="de"?"de":"en";}
-function agDe(){return AG_LG==="de"&&profType()==="adulto";}
-function agLN(){return agDe()?"alemán":"inglés";}
-function agSubj(){return agDe()?"Alemán":"Inglés";}
+   micrófono, el diccionario y los bancos pasan a ese idioma y el progreso va aparte (prof().agDe, agPt, agIt).
+   Cada idioma es un paquete AG_PK.xx (agent-de2.js, agent-pt.js, agent-it.js). agDe() = «no es inglés». */
+let AG_LG="en";const AG_PK={};function agP(){return AG_PK[AG_LG];}
+function agSetLang(l){AG_LG=AG_PK[l]?l:"en";}
+function agDe(){return AG_LG!=="en"&&profType()==="adulto";}
+function agLN(){return agDe()?agP().nm:"inglés";}
+function agSubj(){return agDe()?agP().Nm:"Inglés";}
 /* ---------- estado del perfil ---------- */
 function agTeen(){return profType()!=="kid";}
-function agSt(){const p=prof(),de=agDe();if(!p.ag)p.ag={};if(de&&!p.agDe)p.agDe={temper:1};const a=de?p.agDe:p.ag;
- if(!a.ch||!AG_CHARS[a.ch]||a.ch==="magma")a.ch=agTeen()?"zuri":"globo";
+function agSt(){const p=prof(),de=agDe();if(!p.ag)p.ag={};const kk=de?"ag"+AG_LG.charAt(0).toUpperCase()+AG_LG.slice(1):"ag";if(!p[kk])p[kk]={temper:1};const a=p[kk];
+ if(!a.ch||!AG_CHARS[a.ch]||a.ch==="magma")a.ch=de&&agP().ch||(agTeen()?"zuri":"globo");
  if(a.temper==null)a.temper=agTeen()?2:1;if(!agTeen()&&a.temper>1)a.temper=1;
  if(!a.talk)a.talk={};if(!a.fix)a.fix=[];if(!a.pron)a.pron={};if(!a.m)a.m={};if(!a.st)a.st={};if(!a.phr)a.phr=[];return a;}
-function agLine(ch,kind,n){const s=agLine0(ch,kind,n);return agDe()?s.replace(/inglés/g,"alemán"):s;}
+function agLine(ch,kind,n){const s=agLine0(ch,kind,n);return agDe()?s.replace(/inglés/g,agLN()):s;}
 function agLine0(ch,kind,n){const L=AG_LINES[ch]||AG_LINES.soft,tp=agSt().temper;
  if(tp===0)return kind==="m"?pick(AG_LINES.soft.m[Math.min(2,n)]):pick(AG_LINES.soft[kind]);
  if(kind==="m")return pick((tp===2&&L.g?L.g:L.m)[Math.min(2,n)]);
@@ -79,15 +80,15 @@ function agSay(list,done,opt){
   let ended=false;const fin=function(){if(ended||run!==AGV.run)return;ended=true;clearTimeout(AGV.tm);setTimeout(next,120);};
   if(AGS){AGS.talk=true;AGS.sayLang=it[0];}
   if(muted()||!("speechSynthesis"in window)){AGV.tm=setTimeout(fin,Math.min(1200,300+txt.length*12));return;}
-  const u=new SpeechSynthesisUtterance(txt),de=it[0]==="en"&&agDe(),v=de?pickVoiceFor("de"):it[0]==="en"?pickEnVoice():pickLatinVoice();
-  u.lang=v?v.lang:(de?"de-DE":it[0]==="en"?"en-US":"es-419");if(v)u.voice=v;
+  const u=new SpeechSynthesisUtterance(txt),de=it[0]==="en"&&agDe(),v=de?pickVoiceFor(AG_LG):it[0]==="en"?pickEnVoice():pickLatinVoice();
+  u.lang=v?v.lang:(de?agP().bcp:it[0]==="en"?"en-US":"es-419");if(v)u.voice=v;
   const ang=AGS?AGS.angT:0;
   u.pitch=Math.max(.5,Math.min(1.9,it[0]==="en"&&opt.model?1:ch.pitch+(it[0]==="es"?ang*.35:0)));
   u.rate=(it[2]||(it[0]==="en"?(agTeen()?.9:.8):ch.rate+ang*.12));
   u.onend=fin;u.onerror=fin;
   AGV.tm=setTimeout(fin,1800+txt.length*150/Math.min(1,u.rate)); /* algunos teléfonos no avisan el final */
   AGV.u=u;const dev=function(){try{window.speechSynthesis.speak(u);}catch(e){fin();}};
-  /* alemán sin voz instalada: usa la voz de Gemini del curso de idiomas, si hay clave */
+  /* idioma sin voz instalada: usa la voz de Gemini del curso de idiomas, si hay clave */
   if(de&&!v&&S.geminiKey){AGV.gem=true;geminiTTS(txt,fin,++SPEAK_SEQ).then(function(ok){if(!ok&&run===AGV.run)dev();});}else dev();};
  setTimeout(next,40);}
 function agMathSpeech(s){return String(s).replace(/<\/?[a-z][^>]*>/gi," ").replace(/≤/g," menor o igual que ").replace(/≥/g," mayor o igual que ").replace(/</g," menor que ").replace(/>/g," mayor que ")
@@ -100,7 +101,7 @@ function agListen(lang,cb,fail){
  if(!micAvailable()){if(fail)fail("no");return;}
  if(AGM.on){agMicStop();if(fail)fail("stop");return;}
  agHush();const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=new SR();
- rec.lang=lang==="en-US"&&agDe()?"de-DE":lang;rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;AGM.rec=rec;AGM.on=true;if(AGS)AGS.listen=true;
+ rec.lang=lang==="en-US"&&agDe()?agP().bcp:lang;rec.maxAlternatives=5;rec.interimResults=false;rec.continuous=false;AGM.rec=rec;AGM.on=true;if(AGS)AGS.listen=true;
  let got=false;const end=function(why){if(AGM.rec!==rec)return;AGM.rec=null;AGM.on=false;if(AGS)AGS.listen=false;if(!got&&fail)fail(why||"empty");};
  rec.onresult=function(e){got=true;const a=[];for(let i=0;i<e.results[0].length;i++)a.push(e.results[0][i].transcript);end();cb(a);};
  rec.onerror=function(e){end(e&&/not-allowed|service/.test(e.error)?"denied":"empty");};rec.onend=function(){end("empty");};

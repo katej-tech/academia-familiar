@@ -551,23 +551,25 @@ leipzig|Leipzig|
 zürich|Zúrich|`;
 const AGD_NAMES={jonas:1,lena:1,laura:1,mia:1,nora:1,paul:1,pauls:1,tim:1};
 const AGD_NOUN=AGD_NS.split("\n").map(function(l){const p=l.split("|"),w=p[0].split(" ");return{a:w[0],w:w[1],es:p[1],ic:p[2],f:p[3]?p[3].split(" "):[]};});
-const AGD_DIC={};
-(function(){
- const put=function(k,v){k=k.toLowerCase();if(!AGD_DIC[k])AGD_DIC[k]=v;};
+/* arma el diccionario de un idioma: nombres [artículo palabra, español, formas], otras palabras «base|español|formas» y nombres propios */
+function agdDic(NN,WW,names){const dic={},put=function(k,v){k=k.toLowerCase();if(!dic[k])dic[k]=v;const j=k.replace(/-/g,"");if(!dic[j])dic[j]=v;};
  /* verbos y palabras pequeñas primero: «arbeiten», «essen», «morgen» son más útiles así */
- const W=AGD_W.split("\n").map(function(l){return l.split("|");});
+ const W=WW.split("\n").map(function(l){return l.split("|");});
  W.forEach(function(p){put(p[0].replace(/ \(.*|-$/g,""),{base:p[0],es:p[1]});});
- const N=AGD_NOUN.map(function(n){return[n.a+" "+n.w,n.es,n.f];}).concat(AGD_N2.split("\n").map(function(l){const p=l.split("|");return[p[0],p[1],p[2]?p[2].split(" "):[]];}));
- N.forEach(function(n){const w=n[0].split(" ");put(w[1],{base:n[0],es:n[1],art:w[0]});});
+ const N=NN;
+ N.forEach(function(n){const w=/^(l')(.+)$/.exec(n[0])||[0].concat(n[0].split(" "));put(w[2],{base:n[0],es:n[1],art:w[1]});});
  N.forEach(function(n){const a=n[0].split(" ")[0];n[2].forEach(function(f){put(f,{base:n[0],es:n[1],art:a,note:"viene de "+n[0]});});});
  W.forEach(function(p){(p[2]||"").split(" ").forEach(function(f){if(f)put(f,{base:p[0],es:p[1],note:"forma de «"+p[0].replace(/-$/,"…")+"»"});});});
- Object.keys(AGD_NAMES).forEach(function(k){put(k,{base:k,es:"nombre de una persona",name:1});});
-})();
-function agdLook(w){return AGD_DIC[String(w).toLowerCase()]||null;}
-const AGD_COL={der:"#2563EB",die:"#DC2626",das:"#15803D"};
-function agdArt(b){const m=/^(der|die|das) (.+)$/.exec(b);return m?'<i style="font-style:normal;background:'+AGD_COL[m[1]]+';color:#fff;border-radius:8px;padding:1px 8px;margin-right:6px">'+m[1]+'</i>'+esc(m[2]):esc(b);}
+ Object.keys(names).forEach(function(k){put(k,{base:k,es:"nombre de una persona",name:1});});
+ return dic;}
+function agdN2(s){return s.split("\n").map(function(l){const p=l.split("|");return[p[0],p[1],p[2]?p[2].split(" "):[]];});}
+const AGD_DIC=agdDic(AGD_NOUN.map(function(n){return[n.a+" "+n.w,n.es,n.f];}).concat(agdN2(AGD_N2)),AGD_W,AGD_NAMES);
+/* busca la palabra; si trae apóstrofo (l'amico, dell'acqua, c'è) prueba también lo que sigue */
+function agdLook(w){const D=agDe()?agP().dic:AGD_DIC;w=String(w).toLowerCase().replace(/’/g,"'");return D[w]||D[w.replace(/'$/,"")]||(w.indexOf("'")>0?D[w.slice(w.indexOf("'")+1)]:null)||null;}
+const AGD_COL={der:"#2563EB",die:"#DC2626",das:"#15803D",o:"#2563EB",a:"#DC2626",il:"#2563EB",lo:"#7C3AED",la:"#DC2626","l'":"#15803D",i:"#2563EB",gli:"#7C3AED",le:"#DC2626",os:"#2563EB",as:"#DC2626"};
+function agdArt(b){const m=/^(der|die|das|os?|as?|il|lo|la|gli|i|le) (.+)$|^(l')(.+)$/.exec(b);if(m&&m[3]){m[1]=m[3];m[2]=m[4];}return m?'<i style="font-style:normal;background:'+AGD_COL[m[1]]+';color:#fff;border-radius:8px;padding:1px 8px;margin-right:6px">'+m[1]+'</i>'+esc(m[2]):esc(b);}
 function agdCard(w){const r=agdLook(w);if(!r)return '<div class="agword"><b>'+esc(w)+'</b><span>No la tengo en el diccionario. Toca «Traducir» para ver la frase.</span></div>';
- const has=isInVault("de",r.base);return '<div class="agword"><b>'+agdArt(r.base)+'</b><span>'+esc(r.es)+(r.note?'<small>'+esc(w)+": "+esc(r.note)+'</small>':'')+'</span>'+(r.name?'':'<button '+(has?"disabled":"")+' onclick="toggleWordVault(\'de\','+agQ(r.base)+','+agQ(r.es)+');this.disabled=true;this.textContent=\'Guardada\'">'+(has?"Guardada":"+ Guardar")+'</button>')+'</div>';}
+ const has=isInVault(AG_LG,r.base);return '<div class="agword"><b>'+agdArt(r.base)+'</b><span>'+esc(r.es)+(r.note?'<small>'+esc(w)+": "+esc(r.note)+'</small>':'')+'</span>'+(r.name?'':'<button '+(has?"disabled":"")+' onclick="toggleWordVault(AG_LG,'+agQ(r.base)+','+agQ(r.es)+');this.disabled=true;this.textContent=\'Guardada\'">'+(has?"Guardada":"+ Guardar")+'</button>')+'</div>';}
 /* al escribir: sustantivos que quedaron en minúscula */
 function agdCaps(t){return String(t).split(/\s+/).map(function(w){return w.replace(/[^A-Za-zÄÖÜäöüßé]/g,"");}).filter(function(w){const r=agdLook(w);return w&&r&&r.art&&!/^(reise|frage|schloss|leben)$/i.test(w)&&w.charAt(0)===w.charAt(0).toLowerCase();}).map(agdCap);}
 
@@ -706,9 +708,9 @@ const AGD_DR={
  pal:{ic:"🗃️",nm:"Mis palabras guardadas",s:"Repasa lo que marcaste",tip:"Estas son las palabras que tú guardaste al leer y conversar.",
   gen:function(){const L=agdMine(),v=pick(L),inv=Math.random()<.5;if(inv)return{id:"i"+v.word,k:"op",q:v.es,lg:"es",ops:agdOps(v.word,L.map(function(x){return x.word;}).concat(AGD_NOUN.map(function(n){return n.a+" "+n.w;})).filter(function(w){return w!==v.word;})),r:v.word,why:v.word+" = "+v.es+".",full:v.word,es:v.es};
    return{id:"d"+v.word,k:"op",q:v.word,lg:"en",say:v.word,ops:agdOps(v.es,L.map(function(x){return x.es;}).concat(AGD_NOUN.map(agdEs)).filter(function(w){return w!==v.es;})),r:v.es,why:v.word+" = "+v.es+".",full:v.word,es:v.es};}}};
-function agdMine(){return wordVaultList().filter(function(v){return v.lang==="de"&&v.es;});}
+function agdMine(){return wordVaultList().filter(function(v){return v.lang===AG_LG&&v.es;});}
 let AGDs=null;
-function agdStart(k){agTheme();const D=AGD_DR[k];if(!D)return;if(k==="pal"&&!agdMine().length)return toast("Guarda palabras tocándolas en las historias 🗃️",false,1800);
+function agdStart(k){agTheme();const D=agP().dr[k];if(!D)return;if(k==="pal"&&!agdMine().length)return toast("Guarda palabras tocándolas en las historias 🗃️",false,1800);
  agtFrame("screenAgentTalk()");agOpen("agBox",{ch:agSt().ch,scene:D.ic,title:D.nm});
  AGDs={k:k,D:D,l:agdLv(),n:0,N:k==="pal"?Math.min(10,agdMine().length*2):k==="dic"?6:10,ok:0,re:[],seen:{},rep:false};
  agText(D.tip,"es");document.getElementById("agCtl").innerHTML='<button class="tbtn acc" style="text-align:center" onclick="agdNext()">Empezar →</button>';agSay([["es",D.tip]]);}
@@ -719,28 +721,31 @@ function agdNext(){const T=AGDs;if(!T||!AGS)return;let q;
  else return agdEnd();
  T.q=q;T.lock=false;T.t0=Date.now();AGS.prog=(T.n-1)/T.N;AGS.onWord=null;agMood("calm",0);agText(q.q,q.lg,q.tr);agtW("");agtFb(T.rep?'<p class="agnote">🔁 Esta la habías fallado. Va otra vez.</p>':'');
  if(q.k==="ord"){T.pool=shuffled(agdBare(q.r).split(" "));if(T.pool.join(" ")===agdBare(q.r))T.pool.reverse();T.sel=[];agdOrd();agHush();}
- else if(q.k==="wr"){document.getElementById("agCtl").innerHTML='<form class="agtype" onsubmit="event.preventDefault();agdWr()"><input id="agIn" lang="de" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Escribe en alemán" aria-label="Escribe lo que oíste"><button aria-label="Enviar">➤</button></form><div class="agmarks">'+["ä","ö","ü","ß"].map(function(c){return '<button onclick="agdKey(\''+c+'\')">'+c+'</button>';}).join("")+'</div><div class="agtools"><button onclick="agSay([[\'en\',AGDs.q.say]],null,{model:1})">🔊 Oír</button><button onclick="agSay([[\'en\',AGDs.q.say,.55]],null,{model:1})">🐢 Lento</button></div>';agSay([["en",q.say,.8]],null,{model:1});}
+ else if(q.k==="wr"){document.getElementById("agCtl").innerHTML='<form class="agtype" onsubmit="event.preventDefault();agdWr()"><input id="agIn" lang="'+AG_LG+'" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Escribe en '+agLN()+'" aria-label="Escribe lo que oíste"><button aria-label="Enviar">➤</button></form><div class="agmarks">'+agP().keys.split("").map(function(c){return '<button onclick="agdKey(\''+c+'\')">'+c+'</button>';}).join("")+'</div><div class="agtools"><button onclick="agSay([[\'en\',AGDs.q.say]],null,{model:1})">🔊 Oír</button><button onclick="agSay([[\'en\',AGDs.q.say,.55]],null,{model:1})">🐢 Lento</button></div>';agSay([["en",q.say,.8]],null,{model:1});}
  else{document.getElementById("agCtl").innerHTML=(q.say?'<div class="agtools"><button onclick="agSay([[\'en\',AGDs.q.say]],null,{model:1})">🔊 Oír otra vez</button><button onclick="agSay([[\'en\',AGDs.q.say,.6]],null,{model:1})">🐢 Lento</button></div>':'')
-   +(q.col?'<div class="agpair" style="grid-template-columns:repeat(3,1fr)">'+q.ops.map(function(o,i){return '<button id="agdo'+i+'" style="background:'+AGD_COL[o]+';color:#fff;border-color:transparent" onclick="agdA('+i+')"><b>'+o+'</b></button>';}).join("")+'</div>':q.ops.map(function(o,i){return '<button class="agchoice" id="agdo'+i+'" onclick="agdA('+i+')"><b>'+esc(String(o))+'</b></button>';}).join(""));
+   +(q.col?'<div class="agpair" style="grid-template-columns:repeat('+Math.min(4,q.ops.length)+',1fr)">'+q.ops.map(function(o,i){return '<button id="agdo'+i+'" style="background:'+AGD_COL[o]+';color:#fff;border-color:transparent" onclick="agdA('+i+')"><b>'+o+'</b></button>';}).join("")+'</div>':q.ops.map(function(o,i){return '<button class="agchoice" id="agdo'+i+'" onclick="agdA('+i+')"><b>'+esc(String(o))+'</b></button>';}).join(""));
   if(q.say)agSay([["en",q.say,.85]],null,{model:1});else agHush();}}
 function agdBare(s){return s.replace(/[.,!?]/g,"");}
 function agdKey(c){const e=document.getElementById("agIn");if(!e)return;const p=e.selectionStart==null?e.value.length:e.selectionStart;e.value=e.value.slice(0,p)+c+e.value.slice(e.selectionEnd==null?p:e.selectionEnd);e.focus();try{e.setSelectionRange(p+1,p+1);}catch(x){}}
-function agdOrd(){const T=AGDs,e=document.getElementById("agCtl");e.innerHTML='<div class="agread" lang="de" style="min-height:58px">'+(T.sel.map(function(k){return esc(T.pool[k]);}).join(" ")||"…")+'</div><div class="agmarks">'+T.pool.map(function(w,i){return '<button '+(T.sel.indexOf(i)>=0?"disabled":"")+' onclick="AGDs.sel.push('+i+');agdOrd()">'+esc(w)+'</button>';}).join("")+'</div><div class="agtools"><button onclick="AGDs.sel.pop();agdOrd()">⌫ Quitar</button></div>'+(T.sel.length===T.pool.length?'<button class="tbtn acc" style="text-align:center" onclick="agdDone(AGDs.sel.map(function(k){return AGDs.pool[k];}).join(\' \')===agdBare(AGDs.q.r)||(AGDs.q.alt||[]).indexOf(AGDs.sel.map(function(k){return AGDs.pool[k];}).join(\' \'))>=0)">Listo →</button>':'');}
+function agdOrd(){const T=AGDs,e=document.getElementById("agCtl");e.innerHTML='<div class="agread" lang="'+AG_LG+'" style="min-height:58px">'+(T.sel.map(function(k){return esc(T.pool[k]);}).join(" ")||"…")+'</div><div class="agmarks">'+T.pool.map(function(w,i){return '<button '+(T.sel.indexOf(i)>=0?"disabled":"")+' onclick="AGDs.sel.push('+i+');agdOrd()">'+esc(w)+'</button>';}).join("")+'</div><div class="agtools"><button onclick="AGDs.sel.pop();agdOrd()">⌫ Quitar</button></div>'+(T.sel.length===T.pool.length?'<button class="tbtn acc" style="text-align:center" onclick="agdDone(AGDs.sel.map(function(k){return AGDs.pool[k];}).join(\' \')===agdBare(AGDs.q.r)||(AGDs.q.alt||[]).indexOf(AGDs.sel.map(function(k){return AGDs.pool[k];}).join(\' \'))>=0)">Listo →</button>':'');}
 function agdA(i){const T=AGDs;if(!T||T.lock)return;const q=T.q,ok=q.ops[i]===q.r,g=document.getElementById("agdo"+q.ops.indexOf(q.r)),b=document.getElementById("agdo"+i);if(q.col)q.ops.forEach(function(o,k){const e=document.getElementById("agdo"+k);if(e&&o!==q.r)e.style.opacity=.3;});else{if(g)g.classList.add("ok");if(!ok&&b)b.classList.add("no");}agdDone(ok);}
 /* dictado: igual salvo puntuación; si solo falla la mayúscula o la diéresis, cuenta y se avisa */
-function agdWr(){const T=AGDs,e=document.getElementById("agIn");if(!T||T.lock||!e||!e.value.trim())return;const a=agdBare(e.value.trim()).replace(/\s+/g," "),b=agdBare(T.q.r),f=function(s){return s.toLowerCase().replace(/ä|ae/g,"a").replace(/ö|oe/g,"o").replace(/ü|ue/g,"u").replace(/ß/g,"ss");};
+function agdWr(){const T=AGDs,e=document.getElementById("agIn");if(!T||T.lock||!e||!e.value.trim())return;const a=agdBare(e.value.trim()).replace(/\s+/g," "),b=agdBare(T.q.r),f=function(s){return s.toLowerCase().replace(/ä|ae/g,"a").replace(/ö|oe/g,"o").replace(/ü|ue/g,"u").replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");};
  const A=a.split(" "),B=b.split(" ");T.diff='<div class="agmarks">'+B.map(function(w,i){return '<button class="'+(A[i]===w?"ok":"no")+'" onclick="agSay([[\'en\','+agQ(w)+',.6]],null,{model:1})">'+esc(w)+'</button>';}).join("")+'</div>'+(a!==b?'<p class="agnote">Escribiste: «'+esc(e.value.trim())+'»</p>':'');
  T.near=a!==b&&f(a)===f(b);agdDone(a===b||T.near);}
-function agdDone(ok){const T=AGDs;if(!T||T.lock||!AGS)return;T.lock=true;const q=T.q,ch=AGS.ch;recordAnswer("Alemán",ok,Math.min(60,Math.round((Date.now()-T.t0)/1000)));
+function agdDone(ok){const T=AGDs;if(!T||T.lock||!AGS)return;T.lock=true;const q=T.q,ch=AGS.ch;recordAnswer(agSubj(),ok,Math.min(60,Math.round((Date.now()-T.t0)/1000)));
  if(ok){if(!T.rep)T.ok++;T.bad=0;sOK();}else{T.bad=(T.bad||0)+1;if(!T.rep)T.re.push(q);sNO();}
  const l=ok?agLine(ch,"ok"):agLine(ch,"m",Math.min(2,T.bad-1));agMood(ok?"happy":"calm",ok?0:T.bad);agText(l,"es");
- const wr=q.k==="wr";agtFb((wr?T.diff:'')+'<div class="'+(ok?"agsay ok":"agfix")+'"><b>'+esc(q.full)+'</b>'+(ok?(q.es?'<small>'+esc(q.es)+'</small>':''):'<span>'+[q.es,wr?"":q.why].filter(Boolean).map(esc).join('<br>')+'</span>')+'</div>'+(ok&&!wr&&(T.k==="art"||T.k==="ord")?'<p class="agnote">'+esc(q.why)+'</p>':'')+(wr&&T.near?'<p class="agnote">¡Bien oído! Revisa la mayúscula o los puntos de la vocal en lo que está en rojo.</p>':''));
+ const wr=q.k==="wr";agtFb((wr?T.diff:'')+'<div class="'+(ok?"agsay ok":"agfix")+'"><b>'+esc(q.full)+'</b>'+(ok?(q.es?'<small>'+esc(q.es)+'</small>':''):'<span>'+[q.es,wr?"":q.why].filter(Boolean).map(esc).join('<br>')+'</span>')+'</div>'+(ok&&!wr&&(T.k==="art"||T.k==="ord")?'<p class="agnote">'+esc(q.why)+'</p>':'')+(wr&&T.near?'<p class="agnote">¡Bien oído! Revisa la mayúscula, la tilde o los signos de la vocal en lo que está en rojo.</p>':''));
  document.getElementById("agCtl").insertAdjacentHTML("beforeend",'<button class="tbtn acc" id="agdGo" style="text-align:center" onclick="agdNext()">Seguir →</button>');
  const go=document.getElementById("agdGo");if(go&&go.scrollIntoView)go.scrollIntoView({behavior:"smooth",block:"nearest"});
  agSay([["es",l],["en",q.full,.85]].concat(ok||wr?[]:[["es",q.why]]),null,{model:1});}
 function agdEnd(){const T=AGDs,a=agSt(),p=prof(),pct=Math.round(T.ok/T.N*100);if(!a.dr)a.dr={};a.dr[T.k]=Math.max(a.dr[T.k]||0,pct);agStreak();const co=T.ok+2;p.coins+=co;p.xp+=20;save();if(pct>=70){sWIN();confetti(22);}agCleanup();const k=T.k;AGDs=null;agTheme();
- render(topbar("screenAgentTalk()")+'<div class="card endcard">'+agPic(a.ch,120,pct>=60?0:.6)+'<h2>'+pct+'%</h2><p style="margin-bottom:12px">'+T.ok+' de '+T.N+' a la primera · +'+co+' 🪙<br>'+(pct>=90?"Sehr gut! Ya puedes subir de nivel.":pct>=60?"Vas bien. Otra ronda y queda.":"Es lo más raro del alemán para nosotros. Otra vez, sin afán.")+'</p><button class="tbtn acc" style="text-align:center" onclick="agdStart(\''+k+'\')">Otra ronda</button><button class="tbtn" style="text-align:center" onclick="screenAgentTalk()">Volver a mi alemán</button></div>');agPortraits();}
+ render(topbar("screenAgentTalk()")+'<div class="card endcard">'+agPic(a.ch,120,pct>=60?0:.6)+'<h2>'+pct+'%</h2><p style="margin-bottom:12px">'+T.ok+' de '+T.N+' a la primera · +'+co+' 🪙<br>'+(pct>=90?agP().bravo+" Ya puedes subir de nivel.":pct>=60?"Vas bien. Otra ronda y queda.":"Es de lo más difícil del "+agLN()+" para nosotros. Otra vez, sin afán.")+'</p><button class="tbtn acc" style="text-align:center" onclick="agdStart(\''+k+'\')">Otra ronda</button><button class="tbtn" style="text-align:center" onclick="screenAgentTalk()">Volver a mi '+agLN()+'</button></div>');agPortraits();}
 
 /* ---------- entrada y nivel ---------- */
-function screenDeutsch(){agSetLang("de");screenAgentTalk();}
+function screenIdioma(l){agSetLang(l);screenAgentTalk();}
+function screenDeutsch(){screenIdioma("de");}
+AG_PK.de={nm:"alemán",Nm:"Alemán",bcp:"de-DE",eng:"German",hint:"standard German, use du",sc:AGD_SCENES,fix:AGD_FIX,es:AGD_ES,pron:AGDP,pairs:AGDP_PAIRS,tx:AGDT,ex:AGDX,bank:AGD_BANK,top:AGD_TOPICS,dr:AGD_DR,dic:AGD_DIC,gk:"cas",keys:"äöüß",bravo:"Sehr gut!",
+ dig:{"2":"zwei","3":"drei","4":"vier","5":"fünf","6":"sechs","7":"sieben","8":"acht","9":"neun","10":"zehn","11":"elf","12":"zwölf","20":"zwanzig","30":"dreissig","40":"vierzig"}};
 function agdSetLv(l){agSt().lv=l;save();screenAgentTalk();}

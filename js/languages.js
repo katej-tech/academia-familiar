@@ -45,7 +45,7 @@ function screenLangLevels(id){setTheme("adulto");
  render(topbar("screenLangHub()")
   +'<h2 style="text-align:center">'+info.flag+' '+info.name+'</h2>'
   +'<p class="mut center" style="margin-bottom:6px">Completa las '+LANG_SITUATIONS.length+' lecciones de cada nivel (80% en el quiz) para subir</p>'
-  +((id==="de"||id==="en")&&typeof screenDeutsch==="function"?'<button class="abtn" onclick="'+(id==="de"?'screenDeutsch()':'screenAgentTalk()')+'">💬 Conversar, escuchar, leer y hablar en '+info.name.toLowerCase()+'</button>':'')
+  +(typeof screenIdioma==="function"?'<button class="abtn" onclick="screenIdioma(\''+id+'\')">💬 Conversar, escuchar, leer y hablar en '+info.name.toLowerCase()+'</button>':'')
   +'<button class="abtn ghost" onclick="screenLangBook(\''+id+'\')">📖 Ver como libro</button>'
   +roadmapHTML(nodes));}
 
