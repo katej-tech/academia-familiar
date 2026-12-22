@@ -94,8 +94,9 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
  +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>Mi '+kidG()+'.º grado</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
+ +(typeof screenAgentTalk==="function"&&!(typeof examLocked==="function"&&examLocked())?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>en inglés</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas</small></button></div>':"")
  +hubApps());
- if(typeof stageMascot==="function")stageMascot("heroM","kid");}
+ if(typeof stageMascot==="function")stageMascot("heroM","kid");if(typeof agPortraits==="function")agPortraits();}
 /* ===== apps por iconos, como la pantalla de un celular ===== */
 function appIcon(onclick,ic,label,bg,opts){
  opts=opts||{};
@@ -197,6 +198,7 @@ function screenCole(){setTheme("kid");const p=prof();
 function screenEnglishHub(){setTheme("kid");const p=prof();
  const ws=KID_WORLDS.filter(w=>w.cat==="en"&&wOK(w));
  render(topbar("screenKidMap()")+subHeader("🇬🇧 Inglés")
+  +(typeof screenAgentTalk==="function"?'<button class="kbtn yellow" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenAgentTalk()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">'+AG_CHARS[agSt().ch].ic+'</span><span style="flex:1"><span>Habla con '+AG_CHARS[agSt().ch].nm+'</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Conversación, sonidos, historias y examen</span></span></button>':"")
   +(typeof screenCapsules==="function"?'<button class="kbtn purple" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenCapsules()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎞️</span><span style="flex:1"><span>Cápsulas</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Mini-lecciones con dibujos, voz y guía 3D</span></span></button>':"")
   +(typeof screenEnglishScenes==="function"?'<button class="kbtn blue" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenEnglishScenes()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎭</span><span style="flex:1"><span>Inglés en acción</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Restaurante, aeropuerto, taxi… con personajes 3D 🌟</span></span></button>':"")
   +'<button class="kbtn red" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenAcademyKid()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎓</span><span style="flex:1"><span>Academia de Inglés</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Unidades y coronas 👑</span></span></button>'

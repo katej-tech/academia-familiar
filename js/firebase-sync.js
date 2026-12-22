@@ -33,7 +33,10 @@ function afPush(){var u=afUser();if(!u)return;
  try{
   if(afMember){ // hijo invitado: guarda SOLO su propio perfil
    var pid=S.childProfile||u.uid;var prof=S.profiles&&S.profiles[pid];
-   if(prof){prof.updatedAt=Date.now();afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid).set(JSON.parse(JSON.stringify(prof))).catch(function(){});}
+   if(prof){prof.updatedAt=Date.now();var pd=JSON.parse(JSON.stringify(prof));
+    // lo que decide el padre (tipo, permiso de IA, claves, cursos, videos) no se sube desde el hijo: con su app abierta pisaba el cambio recién hecho
+    var mf=Object.keys(pd).filter(function(k){return k&&["type","agAI","geminiKey","groqKey","courses","videos"].indexOf(k)<0;}).map(function(k){return new firebase.firestore.FieldPath(k);});
+    afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid).set(pd,{mergeFields:mf}).catch(function(){});}
    return;}
   // merge: no borra memberIndex/memberAuth (datos de los hijos invitados) que no están en S.
   // La clave de Gemini SÍ se guarda en el doc PRIVADO de la familia (solo la familia lo lee por las reglas),
@@ -230,6 +233,14 @@ function afDoSignup(){var e=document.getElementById("acmail").value.trim(),p=doc
  fb.innerHTML='⏳ Creando tu cuenta…';
  afSignup(e,p,function(err){if(err)fb.innerHTML='<b style="color:#DC2626">'+esc(afErr(err))+'</b>';else{fb.innerHTML='<b style="color:var(--par-acc)">✓ ¡Cuenta creada!</b>';setTimeout(screenParentDash,900);}});}
 /* el padre cambia el tipo de contenido (niño ↔ adolescente) de un hijo con cuenta propia */
+/* permiso de los padres para la charla libre con IA (Groq) del hijo con cuenta propia */
+function afSetMemberAI(childUid,on,cb){
+ var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}
+ var mi={};mi[childUid]={agAI:!!on};
+ Promise.all([
+  afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set({agAI:!!on,updatedAt:Date.now()},{merge:true}),
+  afDB.collection("families").doc(u.uid).set({memberIndex:mi},{merge:true})
+ ]).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
 function afSetMemberType(childUid,type,cb){
  var u=afUser();if(!u||!afReady||(type!=="kid"&&type!=="teen")){if(cb)cb(false);return;}
  var mi={};mi[childUid]={type:type};

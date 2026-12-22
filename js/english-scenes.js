@@ -102,7 +102,7 @@ const EN_SCENES=[
 ];
 
 /* ---------- estado y utilidades ---------- */
-let ENS={};
+let ENSC={};
 const EN_WIN={noWorld:true,replay:"screenEnglishScenes()",replayLabel:"Más escenas 🎭",backFn:"screenEnglishHub()",backLabel:"Volver a Inglés 🇬🇧"};
 const EN_BOX_DAYS=[0,1,2,4,8,16];
 function enDay(){return Math.floor(Date.now()/86400000);}
@@ -120,9 +120,9 @@ function enSrs(word,es,ic,ok){
  w[word]=r;}
 function enEsc(s){return esc(enFill(s));}
 function enJs(s){return jsStr(s);}
-function enStopAll(){try{window.speechSynthesis.cancel();}catch(e){}if(typeof stopGemAudio==="function")stopGemAudio();if(ENS)ENS.timers&&ENS.timers.forEach(clearTimeout);if(ENS)ENS.timers=[];}
+function enStopAll(){try{window.speechSynthesis.cancel();}catch(e){}if(typeof stopGemAudio==="function")stopGemAudio();if(ENSC)ENSC.timers&&ENSC.timers.forEach(clearTimeout);if(ENSC)ENSC.timers=[];}
 function enSceneCleanup(){enStopAll();if(typeof disposeScene3D==="function")disposeScene3D();}
-function enLater(fn,ms){const t=setTimeout(fn,ms);(ENS.timers=ENS.timers||[]).push(t);return t;}
+function enLater(fn,ms){const t=setTimeout(fn,ms);(ENSC.timers=ENSC.timers||[]).push(t);return t;}
 function enSay(text,onEnd){
  let done=false;const fin=function(){if(done)return;done=true;if(onEnd)onEnd();};
  speakEN(enFill(text),fin);
@@ -154,42 +154,42 @@ function enSceneStart(i){setTheme("kid");
  const ti=t&&typeof TAMA_STARTERS!=="undefined"?TAMA_STARTERS.findIndex(function(s){return s[0]===t.sp;}):-1;
  const youPet=ti>=0?ti:8;
  const npcPet=(sc.pets&&sc.pets[0]!=null)?sc.pets[0]:(youPet+3)%10;
- ENS={sc:sc,idx:i,stage:0,ok:0,total:0,youPet:youPet,npcPet:npcPet===youPet?(npcPet+1)%10:npcPet,showEs:true,timers:[],played:-1};
+ ENSC={sc:sc,idx:i,stage:0,ok:0,total:0,youPet:youPet,npcPet:npcPet===youPet?(npcPet+1)%10:npcPet,showEs:true,timers:[],played:-1};
  render(topbar("screenEnglishScenes()")
   +'<h2 style="font-size:clamp(1.2rem,5.5vw,1.5rem);text-align:center;margin:0 0 2px">'+sc.ic+' '+esc(sc.nm)+'</h2>'
   +'<p class="center" id="ensWho" style="margin:0 0 6px;font-size:.85rem;opacity:.8">Hablas con: '+esc(sc.npc)+'</p>'
   +'<div class="card center" style="padding:0;overflow:hidden;border-radius:18px"><div id="ensStage" style="width:100%;height:clamp(190px,34vh,260px)"></div></div>'
   +'<div class="progressdots" id="ensDots" style="margin:8px 0"></div>'
   +'<div id="ensBody"></div>');
- if(typeof renderScene3D==="function")ENS.stage3d=renderScene3D("ensStage",{pets:[ENS.npcPet,ENS.youPet],bg:sc.bg,props:sc.props,sign:sc.ic});
+ if(typeof renderScene3D==="function")ENSC.stage3d=renderScene3D("ensStage",{pets:[ENSC.npcPet,ENSC.youPet],bg:sc.bg,props:sc.props,sign:sc.ic});
  enStage(0);}
-function enDots(){const d=document.getElementById("ensDots");if(d)d.innerHTML=dots(4,ENS.stage+1);}
+function enDots(){const d=document.getElementById("ensDots");if(d)d.innerHTML=dots(4,ENSC.stage+1);}
 function enStage(n){
- enStopAll();ENS.stage=n;enDots();
+ enStopAll();ENSC.stage=n;enDots();
  if(n===0)enWatch();else if(n===1)enWordsStart();else if(n===2)enRoleStart();else if(n===3)enOrderStart();else enFinish();}
 function enBody(h){const b=document.getElementById("ensBody");if(b)b.innerHTML=h;}
-function enSpeak3d(who,text){if(ENS.stage3d)ENS.stage3d.say(who,Math.min(8,text.length*.07+.8));}
+function enSpeak3d(who,text){if(ENSC.stage3d)ENSC.stage3d.say(who,Math.min(8,text.length*.07+.8));}
 
 /* ---------- 1) mira y escucha ---------- */
 function enBubble(l,i,live){
  const you=l.who===1;
- return '<div id="ensL'+i+'" onclick="enReplayLine('+i+')" style="display:flex;justify-content:'+(you?'flex-end':'flex-start')+';margin:6px 0;cursor:pointer;'+(live?'':'opacity:1')+'"><div style="max-width:84%;padding:9px 12px;border-radius:'+(you?'16px 16px 4px 16px':'16px 16px 16px 4px')+';background:'+(you?'#DBEAFE':'#FEF3C7')+';border:2px solid '+(you?'#93C5FD':'#FCD34D')+'"><div style="font-family:Fredoka;font-weight:600;font-size:1.05rem;line-height:1.3">'+(you?'':'🔊 ')+enEsc(l.en)+'</div><div class="ensEs" style="font-size:.82rem;opacity:.7;margin-top:2px;display:'+(ENS.showEs?'block':'none')+'">'+enEsc(l.es)+'</div></div></div>';}
+ return '<div id="ensL'+i+'" onclick="enReplayLine('+i+')" style="display:flex;justify-content:'+(you?'flex-end':'flex-start')+';margin:6px 0;cursor:pointer;'+(live?'':'opacity:1')+'"><div style="max-width:84%;padding:9px 12px;border-radius:'+(you?'16px 16px 4px 16px':'16px 16px 16px 4px')+';background:'+(you?'#DBEAFE':'#FEF3C7')+';border:2px solid '+(you?'#93C5FD':'#FCD34D')+'"><div style="font-family:Fredoka;font-weight:600;font-size:1.05rem;line-height:1.3">'+(you?'':'🔊 ')+enEsc(l.en)+'</div><div class="ensEs" style="font-size:.82rem;opacity:.7;margin-top:2px;display:'+(ENSC.showEs?'block':'none')+'">'+enEsc(l.es)+'</div></div></div>';}
 function enWatch(){
- const lines=ENS.sc.lines;
+ const lines=ENSC.sc.lines;
  enBody('<div class="card" style="padding:10px 12px"><b>1️⃣ Mira y escucha</b><p class="mut" style="margin:2px 0 6px;font-size:.88rem">Toca ▶ para ver la escena. Toca cualquier frase para oírla otra vez.</p>'
   +'<div id="ensChat">'+lines.map(function(l,i){return enBubble(l,i);}).join("")+'</div></div>'
   +'<button class="kbtn blue" onclick="enPlayAll()">▶ Reproducir la escena</button>'
   +'<button class="kbtn white" style="min-height:44px;font-size:.95rem" onclick="enToggleEs()">🇪🇸 Mostrar / ocultar español</button>'
   +'<button class="kbtn green" onclick="enStage(1)">Siguiente: palabras →</button>');}
-function enToggleEs(){ENS.showEs=!ENS.showEs;document.querySelectorAll(".ensEs").forEach(function(e){e.style.display=ENS.showEs?"block":"none";});}
+function enToggleEs(){ENSC.showEs=!ENSC.showEs;document.querySelectorAll(".ensEs").forEach(function(e){e.style.display=ENSC.showEs?"block":"none";});}
 function enHi(i,on){const e=document.getElementById("ensL"+i);if(e)e.firstChild.style.boxShadow=on?"0 0 0 4px #3B82F6":"none";}
-function enReplayLine(i){const l=ENS.sc.lines[i];if(!l)return;enStopAll();enHi(i,true);enSpeak3d(l.who===1?1:0,l.en);enSay(l.en,function(){enHi(i,false);});}
+function enReplayLine(i){const l=ENSC.sc.lines[i];if(!l)return;enStopAll();enHi(i,true);enSpeak3d(l.who===1?1:0,l.en);enSay(l.en,function(){enHi(i,false);});}
 function enPlayAll(){
  enStopAll();let i=0;
  const step=function(){
-  if(ENS.stage!==0)return;
-  if(i>=ENS.sc.lines.length){return;}
-  const l=ENS.sc.lines[i],k=i;i++;
+  if(ENSC.stage!==0)return;
+  if(i>=ENSC.sc.lines.length){return;}
+  const l=ENSC.sc.lines[i],k=i;i++;
   enHi(k,true);const e=document.getElementById("ensL"+k);if(e)e.scrollIntoView({block:"nearest",behavior:"smooth"});
   enSpeak3d(l.who===1?1:0,l.en);
   enSay(l.en,function(){enHi(k,false);enLater(step,350);});};
@@ -197,42 +197,42 @@ function enPlayAll(){
 
 /* ---------- 2) palabras (oído → imagen, imagen → palabra) ---------- */
 function enWordsStart(){
- const v=ENS.sc.vocab.slice();
- ENS.wq=shuffled(v).map(function(w,i){return{w:w,type:i%2};});ENS.wi=0;ENS.total+=ENS.wq.length;ENS.wTried=false;
+ const v=ENSC.sc.vocab.slice();
+ ENSC.wq=shuffled(v).map(function(w,i){return{w:w,type:i%2};});ENSC.wi=0;ENSC.total+=ENSC.wq.length;ENSC.wTried=false;
  enWordRound();}
 function enWordRound(){
- if(ENS.wi>=ENS.wq.length)return enStage(2);
- const q=ENS.wq[ENS.wi],all=ENS.sc.vocab;
+ if(ENSC.wi>=ENSC.wq.length)return enStage(2);
+ const q=ENSC.wq[ENSC.wi],all=ENSC.sc.vocab;
  const others=shuffled(all.filter(function(x){return x[0]!==q.w[0];})).slice(0,q.type?2:3);
- const opts=shuffled(others.concat([q.w]));ENS.wOpts=opts;ENS.wTried=false;
+ const opts=shuffled(others.concat([q.w]));ENSC.wOpts=opts;ENSC.wTried=false;
  const head=q.type===0
   ?'<button class="speaker" onclick="enSay(\''+enJs(q.w[0])+'\')"><span class="ic">🔊</span> Escucha la palabra</button><div class="ensOpts" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'+opts.map(function(o,k){return '<button class="kbtn white" id="ensW'+k+'" style="font-size:2.4rem;min-height:84px" onclick="enWordAns('+k+')">'+o[2]+'</button>';}).join("")+'</div>'
   :'<div class="card center" style="padding:10px"><div style="font-size:4rem">'+q.w[2]+'</div><div class="mut">'+esc(q.w[1])+'</div></div><p class="center" style="margin:4px 0">¿Cómo se dice en inglés?</p>'+opts.map(function(o,k){return '<button class="kbtn white" id="ensW'+k+'" style="min-height:52px" onclick="enWordAns('+k+')">🔊 '+esc(o[0])+'</button>';}).join("");
- enBody('<div class="card" style="padding:10px 12px"><b>2️⃣ Palabras</b> <span class="mut" style="font-size:.85rem">('+(ENS.wi+1)+'/'+ENS.wq.length+')</span></div>'+head+'<div id="ensFb"></div>');
+ enBody('<div class="card" style="padding:10px 12px"><b>2️⃣ Palabras</b> <span class="mut" style="font-size:.85rem">('+(ENSC.wi+1)+'/'+ENSC.wq.length+')</span></div>'+head+'<div id="ensFb"></div>');
  if(q.type===0)enLater(function(){enSay(q.w[0]);},300);}
 function enWordAns(k){
- const q=ENS.wq[ENS.wi];if(!q||q.done)return;
- const ok=ENS.wOpts[k][0]===q.w[0];
+ const q=ENSC.wq[ENSC.wi];if(!q||q.done)return;
+ const ok=ENSC.wOpts[k][0]===q.w[0];
  const b=document.getElementById("ensW"+k);
- if(q.type===1)speakEN(ENS.wOpts[k][0]);
- if(ok){q.done=true;if(!ENS.wTried)ENS.ok++;enSrs(q.w[0],q.w[1],q.w[2],!ENS.wTried);save();sOK();if(b)b.style.background="#86EFAC";
+ if(q.type===1)speakEN(ENSC.wOpts[k][0]);
+ if(ok){q.done=true;if(!ENSC.wTried)ENSC.ok++;enSrs(q.w[0],q.w[1],q.w[2],!ENSC.wTried);save();sOK();if(b)b.style.background="#86EFAC";
   enBody0Fb('✅ '+esc(q.w[0])+' = '+esc(q.w[1]),true);speakEN(q.w[0]);
-  enLater(function(){ENS.wi++;enWordRound();},1400);}
- else{ENS.wTried=true;sNO();if(b){b.style.background="#FCA5A5";b.disabled=true;}enBody0Fb('Casi… ¡inténtalo otra vez!',false);}}
+  enLater(function(){ENSC.wi++;enWordRound();},1400);}
+ else{ENSC.wTried=true;sNO();if(b){b.style.background="#FCA5A5";b.disabled=true;}enBody0Fb('Casi… ¡inténtalo otra vez!',false);}}
 function enBody0Fb(t,ok){const f=document.getElementById("ensFb");if(f)f.innerHTML='<p style="text-align:center;font-weight:800;margin-top:8px;color:'+(ok?'#16A34A':'#DC2626')+'">'+t+'</p>';}
 
 /* ---------- 3) tú eres el protagonista ---------- */
 function enRoleStart(){
- ENS.li=0;ENS.roleTried=false;ENS.chat=[];
- ENS.total+=ENS.sc.lines.filter(function(l){return l.who===1;}).length;
+ ENSC.li=0;ENSC.roleTried=false;ENSC.chat=[];
+ ENSC.total+=ENSC.sc.lines.filter(function(l){return l.who===1;}).length;
  enRoleNext();}
-function enRoleChat(){return ENS.chat.map(function(i){return enBubble(ENS.sc.lines[i],i,true);}).join("");}
+function enRoleChat(){return ENSC.chat.map(function(i){return enBubble(ENSC.sc.lines[i],i,true);}).join("");}
 function enRoleNext(){
- const lines=ENS.sc.lines;
- if(ENS.li>=lines.length)return enStage(3);
- const l=lines[ENS.li],i=ENS.li;
+ const lines=ENSC.sc.lines;
+ if(ENSC.li>=lines.length)return enStage(3);
+ const l=lines[ENSC.li],i=ENSC.li;
  if(l.who===0){
-  ENS.chat.push(i);ENS.li++;
+  ENSC.chat.push(i);ENSC.li++;
   enBody('<div class="card" style="padding:10px 12px"><b>3️⃣ ¡Tú eres el protagonista!</b></div><div class="card" style="padding:8px 12px" id="ensChat">'+enRoleChat()+'</div>');
   enSpeak3d(0,l.en);
   enSay(l.en,function(){enLater(enRoleNext,300);});
@@ -240,77 +240,77 @@ function enRoleNext(){
  /* turno del niño: 3 respuestas posibles */
  const mine=lines.filter(function(x){return x.who===1&&x.en!==l.en;});
  const wrong=shuffled(mine).slice(0,2);
- ENS.rOpts=shuffled(wrong.concat([l]));ENS.roleTried=false;
+ ENSC.rOpts=shuffled(wrong.concat([l]));ENSC.roleTried=false;
  enBody('<div class="card" style="padding:10px 12px"><b>3️⃣ ¡Tú eres el protagonista!</b> <span class="mut" style="font-size:.85rem">Elige qué responder</span></div>'
   +'<div class="card" style="padding:8px 12px" id="ensChat">'+enRoleChat()+'</div>'
-  +ENS.rOpts.map(function(o,k){return '<button class="kbtn white" id="ensR'+k+'" style="min-height:54px;font-size:1rem;text-align:left" onclick="enRoleAns('+k+')">🔊 '+enEsc(o.en)+(ENS.showEs?'<br><span style="font-size:.78rem;opacity:.7;font-weight:500">'+enEsc(o.es)+'</span>':'')+'</button>';}).join("")
+  +ENSC.rOpts.map(function(o,k){return '<button class="kbtn white" id="ensR'+k+'" style="min-height:54px;font-size:1rem;text-align:left" onclick="enRoleAns('+k+')">🔊 '+enEsc(o.en)+(ENSC.showEs?'<br><span style="font-size:.78rem;opacity:.7;font-weight:500">'+enEsc(o.es)+'</span>':'')+'</button>';}).join("")
   +'<div id="ensFb"></div>');}
 function enRoleAns(k){
- const l=ENS.sc.lines[ENS.li],o=ENS.rOpts[k],b=document.getElementById("ensR"+k);
- if(!o||ENS.rDone)return;
- if(o.en!==l.en){ENS.roleTried=true;sNO();if(b){b.style.background="#FCA5A5";b.disabled=true;}speakEN(o.en);enBody0Fb('Escucha otra vez lo que dijo el personaje y piensa 🤔',false);return;}
- ENS.rDone=true;if(!ENS.roleTried)ENS.ok++;sOK();confetti(6);
- ENS.chat.push(ENS.li);ENS.li++;
+ const l=ENSC.sc.lines[ENSC.li],o=ENSC.rOpts[k],b=document.getElementById("ensR"+k);
+ if(!o||ENSC.rDone)return;
+ if(o.en!==l.en){ENSC.roleTried=true;sNO();if(b){b.style.background="#FCA5A5";b.disabled=true;}speakEN(o.en);enBody0Fb('Escucha otra vez lo que dijo el personaje y piensa 🤔',false);return;}
+ ENSC.rDone=true;if(!ENSC.roleTried)ENSC.ok++;sOK();confetti(6);
+ ENSC.chat.push(ENSC.li);ENSC.li++;
  const mic=typeof micAvailable==="function"&&micAvailable();
  enBody('<div class="card" style="padding:10px 12px"><b>3️⃣ ¡Muy bien!</b></div><div class="card" style="padding:8px 12px" id="ensChat">'+enRoleChat()+'</div>'
-  +(mic?'<button class="kbtn yellow" id="ensMic" style="min-height:50px" onclick="enMic('+(ENS.li-1)+')">🎤 Dilo tú con tu voz</button>':'')
-  +'<div id="ensFb"></div><button class="kbtn green" onclick="ENS.rDone=false;enRoleNext()">Continuar →</button>');
+  +(mic?'<button class="kbtn yellow" id="ensMic" style="min-height:50px" onclick="enMic('+(ENSC.li-1)+')">🎤 Dilo tú con tu voz</button>':'')
+  +'<div id="ensFb"></div><button class="kbtn green" onclick="ENSC.rDone=false;enRoleNext()">Continuar →</button>');
  enSpeak3d(1,l.en);enSay(l.en);}
 function enMic(i){
- const l=ENS.sc.lines[i];if(!l||ENS.listening)return;
+ const l=ENSC.sc.lines[i];if(!l||ENSC.listening)return;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
  const rec=new SR();rec.lang="en-US";rec.maxAlternatives=5;rec.interimResults=false;
- ENS.listening=true;enStopAll();
+ ENSC.listening=true;enStopAll();
  const btn=document.getElementById("ensMic");if(btn)btn.textContent="🔴 Te escucho… ¡habla!";
  let got=false;
- rec.onresult=function(e){got=true;ENS.listening=false;
+ rec.onresult=function(e){got=true;ENSC.listening=false;
   const alts=[];for(let k=0;k<e.results[0].length;k++)alts.push(e.results[0][k].transcript);
   const target=enFill(l.en).replace(/[.,!?]/g,"");
   const words=normSpeech(target).split(" ").filter(Boolean);
   let best=0;alts.forEach(function(a){const h=normSpeech(a).split(" ");const n=words.filter(function(w){return h.some(function(x){return x===w||lev(x,w)<=(w.length<=4?1:2);});}).length;if(n>best)best=n;});
   const ok=best>=Math.ceil(words.length*.7);
   recordAnswer("Pronunciación",ok,15);
-  if(ok){sOK();confetti(14);enBody0Fb('🎉 ¡Excelente pronunciación!',true);ENS.mic=(ENS.mic||0)+1;}
+  if(ok){sOK();confetti(14);enBody0Fb('🎉 ¡Excelente pronunciación!',true);ENSC.mic=(ENSC.mic||0)+1;}
   else{sNO();enBody0Fb('Escuché “'+esc(alts[0]||"…")+'”. Oye al personaje y prueba otra vez 🔊',false);}
   if(btn)btn.textContent="🎤 Intentar otra vez";};
- rec.onerror=function(){ENS.listening=false;if(btn)btn.textContent="🎤 Dilo tú con tu voz";};
- rec.onend=function(){ENS.listening=false;if(!got&&btn)btn.textContent="🎤 No te escuché — toca y habla";};
- try{rec.start();}catch(e){ENS.listening=false;}}
+ rec.onerror=function(){ENSC.listening=false;if(btn)btn.textContent="🎤 Dilo tú con tu voz";};
+ rec.onend=function(){ENSC.listening=false;if(!got&&btn)btn.textContent="🎤 No te escuché — toca y habla";};
+ try{rec.start();}catch(e){ENSC.listening=false;}}
 
 /* ---------- 4) ordena la frase ---------- */
 function enOrderStart(){
- const cand=ENS.sc.lines.filter(function(l){const n=enFill(l.en).split(" ").length;return l.who===1&&n>=3&&n<=8;});
- ENS.oq=shuffled(cand).slice(0,2);ENS.oi=0;ENS.total+=ENS.oq.length;enOrderRound();}
+ const cand=ENSC.sc.lines.filter(function(l){const n=enFill(l.en).split(" ").length;return l.who===1&&n>=3&&n<=8;});
+ ENSC.oq=shuffled(cand).slice(0,2);ENSC.oi=0;ENSC.total+=ENSC.oq.length;enOrderRound();}
 function enOrderRound(){
- if(ENS.oi>=ENS.oq.length)return enStage(4);
- const l=ENS.oq[ENS.oi],words=enFill(l.en).split(" ");
- ENS.oWords=words;ENS.oPool=shuffled(words.map(function(w,i){return{w:w,i:i};}));
+ if(ENSC.oi>=ENSC.oq.length)return enStage(4);
+ const l=ENSC.oq[ENSC.oi],words=enFill(l.en).split(" ");
+ ENSC.oWords=words;ENSC.oPool=shuffled(words.map(function(w,i){return{w:w,i:i};}));
  /* si quedó en el mismo orden, mézclalo otra vez */
- if(ENS.oPool.every(function(x,k){return x.i===k;})&&words.length>1)ENS.oPool.reverse();
- ENS.oPick=[];ENS.oTried=false;enOrderDraw();}
+ if(ENSC.oPool.every(function(x,k){return x.i===k;})&&words.length>1)ENSC.oPool.reverse();
+ ENSC.oPick=[];ENSC.oTried=false;enOrderDraw();}
 function enOrderDraw(){
- const l=ENS.oq[ENS.oi];
- enBody('<div class="card" style="padding:10px 12px"><b>4️⃣ Ordena la frase</b> <span class="mut" style="font-size:.85rem">('+(ENS.oi+1)+'/'+ENS.oq.length+')</span><p style="margin:6px 0 0">'+enEsc(l.es)+'</p></div>'
+ const l=ENSC.oq[ENSC.oi];
+ enBody('<div class="card" style="padding:10px 12px"><b>4️⃣ Ordena la frase</b> <span class="mut" style="font-size:.85rem">('+(ENSC.oi+1)+'/'+ENSC.oq.length+')</span><p style="margin:6px 0 0">'+enEsc(l.es)+'</p></div>'
   +'<button class="speaker small" onclick="enSay(\''+enJs(l.en)+'\')">🔊 Escúchala</button>'
-  +'<div class="card" style="min-height:64px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#F1F5F9">'+(ENS.oPick.length?ENS.oPick.map(function(x,k){return '<button class="kbtn blue" style="width:auto;margin:0;padding:8px 12px;min-height:44px;font-size:1.05rem" onclick="enOrderUndo('+k+')">'+esc(x.w)+'</button>';}).join(""):'<span class="mut">Toca las palabras en orden 👇</span>')+'</div>'
-  +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">'+ENS.oPool.map(function(x,k){return '<button class="kbtn white" style="width:auto;margin:0;padding:8px 14px;min-height:46px;font-size:1.1rem" onclick="enOrderTap('+k+')">'+esc(x.w)+'</button>';}).join("")+'</div>'
+  +'<div class="card" style="min-height:64px;display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#F1F5F9">'+(ENSC.oPick.length?ENSC.oPick.map(function(x,k){return '<button class="kbtn blue" style="width:auto;margin:0;padding:8px 12px;min-height:44px;font-size:1.05rem" onclick="enOrderUndo('+k+')">'+esc(x.w)+'</button>';}).join(""):'<span class="mut">Toca las palabras en orden 👇</span>')+'</div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">'+ENSC.oPool.map(function(x,k){return '<button class="kbtn white" style="width:auto;margin:0;padding:8px 14px;min-height:46px;font-size:1.1rem" onclick="enOrderTap('+k+')">'+esc(x.w)+'</button>';}).join("")+'</div>'
   +'<div id="ensFb"></div>');}
 function enOrderTap(k){
- const x=ENS.oPool.splice(k,1)[0];if(!x)return;ENS.oPick.push(x);speakEN(x.w);
- if(ENS.oPool.length===0){
-  const got=ENS.oPick.map(function(y){return y.w;}).join(" "),want=ENS.oWords.join(" ");
-  if(got===want){if(!ENS.oTried)ENS.ok++;sOK();confetti(14);enOrderDraw();enBody0Fb('✅ ¡Perfecto!',true);enSay(want);
-   enLater(function(){ENS.oi++;enOrderRound();},1900);return;}
-  ENS.oTried=true;sNO();enOrderDraw();enBody0Fb('Casi… ¡las devuelvo para que lo intentes otra vez!',false);
-  enLater(function(){ENS.oPool=shuffled(ENS.oPick);ENS.oPick=[];enOrderDraw();},1400);return;}
+ const x=ENSC.oPool.splice(k,1)[0];if(!x)return;ENSC.oPick.push(x);speakEN(x.w);
+ if(ENSC.oPool.length===0){
+  const got=ENSC.oPick.map(function(y){return y.w;}).join(" "),want=ENSC.oWords.join(" ");
+  if(got===want){if(!ENSC.oTried)ENSC.ok++;sOK();confetti(14);enOrderDraw();enBody0Fb('✅ ¡Perfecto!',true);enSay(want);
+   enLater(function(){ENSC.oi++;enOrderRound();},1900);return;}
+  ENSC.oTried=true;sNO();enOrderDraw();enBody0Fb('Casi… ¡las devuelvo para que lo intentes otra vez!',false);
+  enLater(function(){ENSC.oPool=shuffled(ENSC.oPick);ENSC.oPick=[];enOrderDraw();},1400);return;}
  enOrderDraw();}
-function enOrderUndo(k){const x=ENS.oPick.splice(k,1)[0];if(x)ENS.oPool.push(x);enOrderDraw();}
+function enOrderUndo(k){const x=ENSC.oPick.splice(k,1)[0];if(x)ENSC.oPool.push(x);enOrderDraw();}
 
 /* ---------- fin de la escena ---------- */
 function enFinish(){
  enStopAll();
- const stars=starsFor(ENS.ok,Math.max(1,ENS.total));
- const pr=enProgress(),sc=ENS.sc,prev=pr[sc.id]||{stars:0,plays:0};
+ const stars=starsFor(ENSC.ok,Math.max(1,ENSC.total));
+ const pr=enProgress(),sc=ENSC.sc,prev=pr[sc.id]||{stars:0,plays:0};
  pr[sc.id]={stars:Math.max(prev.stars||0,stars),plays:(prev.plays||0)+1};
  recordAnswer("Inglés",stars>=2,40);save();
  if(typeof disposeScene3D==="function")disposeScene3D();
@@ -326,26 +326,26 @@ function enReviewStart(){setTheme("kid");
    +'<div class="card center"><div style="font-size:3.5rem">'+(n?'🌟':'🌱')+'</div><p style="line-height:1.5">'+(n?'¡Estás al día! Tienes <b>'+n+'</b> palabras guardadas. Vuelve mañana: las palabras difíciles regresan pronto y las fáciles tardan más.':'Todavía no hay palabras. Juega una escena y las palabras nuevas aparecerán aquí para repasarlas justo cuando las ibas a olvidar.')+'</p></div>'
    +'<button class="kbtn green" onclick="screenEnglishScenes()">Ir a las escenas</button>');return;}
  const w=enWords();
- ENS={rv:due.map(function(k,i){return{k:k,type:i%2,es:w[k].es,ic:w[k].ic};}),ri:0,ok:0,timers:[],mode:"review"};
+ ENSC={rv:due.map(function(k,i){return{k:k,type:i%2,es:w[k].es,ic:w[k].ic};}),ri:0,ok:0,timers:[],mode:"review"};
  enReviewRound();}
 function enReviewRound(){
- if(ENS.ri>=ENS.rv.length){
-  const stars=starsFor(ENS.ok,ENS.rv.length);recordAnswer("Inglés",stars>=2,30);save();nodeWin(stars,"Inglés",EN_WIN);return;}
- const q=ENS.rv[ENS.ri],pool=Object.keys(enWords()).concat(EN_SCENES.reduce(function(a,s){return a.concat(s.vocab.map(function(v){return v[0];}));},[]));
+ if(ENSC.ri>=ENSC.rv.length){
+  const stars=starsFor(ENSC.ok,ENSC.rv.length);recordAnswer("Inglés",stars>=2,30);save();nodeWin(stars,"Inglés",EN_WIN);return;}
+ const q=ENSC.rv[ENSC.ri],pool=Object.keys(enWords()).concat(EN_SCENES.reduce(function(a,s){return a.concat(s.vocab.map(function(v){return v[0];}));},[]));
  const uniq=pool.filter(function(x,i){return pool.indexOf(x)===i&&x!==q.k;});
  const allV={};EN_SCENES.forEach(function(s){s.vocab.forEach(function(v){allV[v[0]]=v;});});
  const wr=enWords();Object.keys(wr).forEach(function(k){if(!allV[k])allV[k]=[k,wr[k].es,wr[k].ic];});
  const others=shuffled(uniq).slice(0,q.type?2:3).map(function(k){return allV[k];}).filter(Boolean);
- const me=[q.k,q.es,q.ic];ENS.rOptsV=shuffled(others.concat([me]));q.tried=false;q.done=false;
+ const me=[q.k,q.es,q.ic];ENSC.rOptsV=shuffled(others.concat([me]));q.tried=false;q.done=false;
  const head=q.type===0
-  ?'<button class="speaker" onclick="enSay(\''+enJs(q.k)+'\')"><span class="ic">🔊</span> Escucha la palabra</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'+ENS.rOptsV.map(function(o,k){return '<button class="kbtn white" id="ensV'+k+'" style="font-size:2.4rem;min-height:84px" onclick="enReviewAns('+k+')">'+o[2]+'</button>';}).join("")+'</div>'
-  :'<div class="card center" style="padding:10px"><div style="font-size:4rem">'+q.ic+'</div><div class="mut">'+esc(q.es)+'</div></div><p class="center" style="margin:4px 0">¿Cómo se dice en inglés?</p>'+ENS.rOptsV.map(function(o,k){return '<button class="kbtn white" id="ensV'+k+'" style="min-height:52px" onclick="enReviewAns('+k+')">🔊 '+esc(o[0])+'</button>';}).join("");
- render(topbar("screenEnglishScenes()")+'<div class="progressdots">'+dots(ENS.rv.length,ENS.ri)+'</div>'+subHeader("🔁 Repaso")+head+'<div id="ensFb"></div>');
+  ?'<button class="speaker" onclick="enSay(\''+enJs(q.k)+'\')"><span class="ic">🔊</span> Escucha la palabra</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">'+ENSC.rOptsV.map(function(o,k){return '<button class="kbtn white" id="ensV'+k+'" style="font-size:2.4rem;min-height:84px" onclick="enReviewAns('+k+')">'+o[2]+'</button>';}).join("")+'</div>'
+  :'<div class="card center" style="padding:10px"><div style="font-size:4rem">'+q.ic+'</div><div class="mut">'+esc(q.es)+'</div></div><p class="center" style="margin:4px 0">¿Cómo se dice en inglés?</p>'+ENSC.rOptsV.map(function(o,k){return '<button class="kbtn white" id="ensV'+k+'" style="min-height:52px" onclick="enReviewAns('+k+')">🔊 '+esc(o[0])+'</button>';}).join("");
+ render(topbar("screenEnglishScenes()")+'<div class="progressdots">'+dots(ENSC.rv.length,ENSC.ri)+'</div>'+subHeader("🔁 Repaso")+head+'<div id="ensFb"></div>');
  if(q.type===0)enLater(function(){enSay(q.k);},300);}
 function enReviewAns(k){
- const q=ENS.rv[ENS.ri];if(!q||q.done)return;const o=ENS.rOptsV[k],b=document.getElementById("ensV"+k);
+ const q=ENSC.rv[ENSC.ri];if(!q||q.done)return;const o=ENSC.rOptsV[k],b=document.getElementById("ensV"+k);
  if(q.type===1)speakEN(o[0]);
- if(o[0]===q.k){q.done=true;if(!q.tried)ENS.ok++;enSrs(q.k,q.es,q.ic,!q.tried);save();sOK();if(b)b.style.background="#86EFAC";enBody0Fb('✅ '+esc(q.k)+' = '+esc(q.es),true);speakEN(q.k);enLater(function(){ENS.ri++;enReviewRound();},1400);}
+ if(o[0]===q.k){q.done=true;if(!q.tried)ENSC.ok++;enSrs(q.k,q.es,q.ic,!q.tried);save();sOK();if(b)b.style.background="#86EFAC";enBody0Fb('✅ '+esc(q.k)+' = '+esc(q.es),true);speakEN(q.k);enLater(function(){ENSC.ri++;enReviewRound();},1400);}
  else{q.tried=true;sNO();if(b){b.style.background="#FCA5A5";b.disabled=true;}enBody0Fb('Casi… ¡inténtalo otra vez!',false);}}
 
 /* ---------- ⚔️ duelo de palabras ---------- */
@@ -355,17 +355,17 @@ function enDuelStart(){setTheme("kid");
  const wr=enWords();/* prioriza palabras que ya vio */
  const seen=pool.filter(function(v){return wr[v[0]];}),rest=pool.filter(function(v){return !wr[v[0]];});
  const pick6=shuffled(seen).slice(0,4).concat(shuffled(rest)).slice(0,6);
- ENS={mode:"duel",dq:pick6,di:0,me:0,bot:0,pool:pool,timers:[]};
+ ENSC={mode:"duel",dq:pick6,di:0,me:0,bot:0,pool:pool,timers:[]};
  render(topbar("screenEnglishScenes()")+subHeader("⚔️ Duelo de palabras")
   +'<div class="card center"><div style="font-size:3.5rem">🤖⚔️🧒</div><p style="line-height:1.5;margin:6px 0">Vas contra el <b>Robo-Rival</b>. Te muestro una imagen: ¡toca primero la palabra correcta en inglés!<br>Si aciertas antes que el robot, ganas el punto.</p></div>'
   +'<button class="kbtn green" onclick="enDuelRound()">¡Empezar el duelo!</button>');}
 function enDuelRound(){
- if(ENS.di>=ENS.dq.length)return enDuelEnd();
- const q=ENS.dq[ENS.di];
- const opts=shuffled(shuffled(ENS.pool.filter(function(v){return v[0]!==q[0];})).slice(0,3).concat([q]));
- ENS.dopts=opts;ENS.dstate="open";
+ if(ENSC.di>=ENSC.dq.length)return enDuelEnd();
+ const q=ENSC.dq[ENSC.di];
+ const opts=shuffled(shuffled(ENSC.pool.filter(function(v){return v[0]!==q[0];})).slice(0,3).concat([q]));
+ ENSC.dopts=opts;ENSC.dstate="open";
  render(topbar("screenEnglishScenes()")
-  +'<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-family:Fredoka;font-weight:700"><span>🧒 Tú: '+ENS.me+'</span><span>Ronda '+(ENS.di+1)+'/'+ENS.dq.length+'</span><span>🤖 Robot: '+ENS.bot+'</span></div>'
+  +'<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-family:Fredoka;font-weight:700"><span>🧒 Tú: '+ENSC.me+'</span><span>Ronda '+(ENSC.di+1)+'/'+ENSC.dq.length+'</span><span>🤖 Robot: '+ENSC.bot+'</span></div>'
   +'<div class="card center" style="padding:10px"><div style="font-size:4.2rem">'+q[2]+'</div><div class="mut">'+esc(q[1])+'</div></div>'
   +'<div style="height:10px;background:#E5E7EB;border-radius:6px;overflow:hidden;margin:2px 0 8px"><div id="ensBot" style="height:100%;width:0;background:#EF4444;transition:width 4s linear"></div></div>'
   +opts.map(function(o,k){return '<button class="kbtn white" id="ensD'+k+'" style="min-height:52px" onclick="enDuelAns('+k+')">'+esc(o[0])+'</button>';}).join("")
@@ -373,24 +373,24 @@ function enDuelRound(){
  enLater(function(){const b=document.getElementById("ensBot");if(b)b.style.width="100%";},60);
  /* el robot contesta entre 2.5 y 4 s, acierta ~65 % */
  enLater(function(){
-  if(ENS.dstate!=="open")return;
-  ENS.dstate="closed";
-  if(Math.random()<.65){ENS.bot++;sNO();enDuelReveal('🤖 ¡El robot fue más rápido! Era “'+esc(q[0])+'”.',false);}
+  if(ENSC.dstate!=="open")return;
+  ENSC.dstate="closed";
+  if(Math.random()<.65){ENSC.bot++;sNO();enDuelReveal('🤖 ¡El robot fue más rápido! Era “'+esc(q[0])+'”.',false);}
   else{enDuelReveal('🤖 El robot se equivocó… ¡era “'+esc(q[0])+'”! Nadie gana este punto.',null);}
  },2500+Math.random()*1500);}
 function enDuelAns(k){
- if(ENS.dstate!=="open")return;const q=ENS.dq[ENS.di];ENS.dstate="closed";
- const o=ENS.dopts[k];speakEN(o[0]);
- if(o[0]===q[0]){ENS.me++;enSrs(q[0],q[1],q[2],true);save();sOK();confetti(10);enDuelReveal('🎉 ¡Punto para ti! “'+esc(q[0])+'”',true);}
+ if(ENSC.dstate!=="open")return;const q=ENSC.dq[ENSC.di];ENSC.dstate="closed";
+ const o=ENSC.dopts[k];speakEN(o[0]);
+ if(o[0]===q[0]){ENSC.me++;enSrs(q[0],q[1],q[2],true);save();sOK();confetti(10);enDuelReveal('🎉 ¡Punto para ti! “'+esc(q[0])+'”',true);}
  else{enSrs(q[0],q[1],q[2],false);save();sNO();enDuelReveal('Era “'+esc(q[0])+'”. ¡La próxima!',false);}}
 function enDuelReveal(msg,good){
- const q=ENS.dq[ENS.di];
- ENS.dopts.forEach(function(o,k){const b=document.getElementById("ensD"+k);if(b){b.disabled=true;if(o[0]===q[0])b.style.background="#86EFAC";}});
+ const q=ENSC.dq[ENSC.di];
+ ENSC.dopts.forEach(function(o,k){const b=document.getElementById("ensD"+k);if(b){b.disabled=true;if(o[0]===q[0])b.style.background="#86EFAC";}});
  const f=document.getElementById("ensFb");if(f)f.innerHTML='<p style="text-align:center;font-weight:800;margin-top:8px;color:'+(good===true?'#16A34A':good===false?'#DC2626':'#475569')+'">'+msg+'</p>';
- enLater(function(){ENS.di++;enDuelRound();},1900);}
+ enLater(function(){ENSC.di++;enDuelRound();},1900);}
 function enDuelEnd(){
- const win=ENS.me>ENS.bot,tie=ENS.me===ENS.bot;
- const stars=win?(ENS.me-ENS.bot>=2?3:2):1;
+ const win=ENSC.me>ENSC.bot,tie=ENSC.me===ENSC.bot;
+ const stars=win?(ENSC.me-ENSC.bot>=2?3:2):1;
  recordAnswer("Inglés",win,30);save();
  nodeWin(stars,"Inglés",EN_WIN);}
 

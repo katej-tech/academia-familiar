@@ -159,6 +159,7 @@ function enhRead(id,page){setTheme("teen");
   +'<div class="card" style="line-height:2.15;font-size:1.14rem">'+html+'</div>'
   +'<div id="enhTr"></div><div id="enhWord"></div>'
   +'<div style="display:flex;gap:8px"><button class="tbtn" style="flex:1;margin:0;text-align:center" onclick="speakEN('+jsStr(en).replace(/"/g,"&quot;")+')">🔊 Escuchar</button><button class="tbtn" style="flex:1;margin:0;text-align:center" onclick="enhToggleTr()">🇪🇸 Traducción</button></div>'
+  +(typeof enhPhrases==="function"?'<button class="tbtn" style="margin:8px 0 0;text-align:center" onclick="enhPhrases()">💬 Traducir frase por frase</button>':"")
   +'<div style="display:flex;gap:8px;margin-top:8px">'+(pg>0?'<button class="tbtn" style="flex:1;margin:0;text-align:center" onclick="enhRead(\''+id+'\','+(pg-1)+')">← Anterior</button>':'')
   +'<button class="tbtn acc" style="flex:2;margin:0;text-align:center" onclick="'+(pg+1<b.paras.length?"enhRead('"+id+"',"+(pg+1)+")":"enhBookQuiz('"+id+"')")+'">'+(pg+1<b.paras.length?"Siguiente →":"Preguntas del libro →")+'</button></div>');}
 function enhToggleTr(){const b=ENH_BOOKS.find(function(x){return x.id===ENR.id;}),el=document.getElementById("enhTr");if(!el)return;ENR.tr=!ENR.tr;

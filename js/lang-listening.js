@@ -3,7 +3,7 @@
 /* Genera un dialogo/monologo corto CON VOZ (speakLang, sin depender de un video real de
    YouTube) y preguntas de comprension, como los examenes Cambridge (FCE/PET): opcion
    multiple + verdadero/falso/no se menciona. Reusa la maquinaria de preguntas ya existente
-   (CQ/nextCQ/ansCQ/finishCQ de js/lang-video.js) — es el mismo tipo de ejercicio, solo
+   (LVQ/nextCQ/ansCQ/finishCQ de js/lang-video.js) — es el mismo tipo de ejercicio, solo
    cambia de donde sale el texto. Practica complementaria, no bloquea el avance de nivel. */
 async function buildListeningPassage(id,lvl,situation){
  const vocab=LANG_VOCAB_SEED[id][situation];
@@ -44,5 +44,5 @@ function screenListeningPassage(){setTheme("adulto");
   +'<button class="abtn green" onclick="speakLang(\''+LZ.id+'\','+jsStr(LZ.passage)+')">▶️ Escuchar</button>'
   +'<button class="abtn" onclick="startListeningQuestions()">Empezar preguntas →</button>');}
 function startListeningQuestions(){
- CQ={id:LZ.id,lvl:LZ.lvl,items:LZ.items,k:0,ok:0,mode:"listening"};
+ LVQ={id:LZ.id,lvl:LZ.lvl,items:LZ.items,k:0,ok:0,mode:"listening"};
  nextCQ();}

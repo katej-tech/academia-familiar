@@ -13,6 +13,8 @@ function screenTeenHome(){setTheme("teen");
   +'<canvas id="heroT" aria-hidden="true" style="width:76px;height:76px;flex:0 0 auto"></canvas></div></div>'
  +(typeof teenNextStepHTML==="function"?teenNextStepHTML():"")
  +missionsHTML()+ai
+ +sec("🎭 Tus profes con carácter")
+ +(typeof screenAgentTalk==="function"?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>inglés · conversación diaria</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas paso a paso</small></button></div>':"")
  +sec("🇬🇧 Inglés")
  +'<div class="tgrid">'
   +(typeof screenEnglishApp==="function"?tile("screenEnglishApp()","🇬🇧","English App","libros · palabras · juegos · cursos","acc wide"):"")
@@ -40,7 +42,7 @@ function screenTeenHome(){setTheme("teen");
   +tile("startQuiz('Música',B_MUSICA)","🎼","Teoría musical",rec("Música"))
  +'</div>'
  +((typeof courses==="function"&&courses().length)?sec("🎓 Cursos")+'<div class="tgrid">'+tile("screenCourses()","🎓","Mis cursos","asignados por tu familia","wide")+'</div>':''));
- if(typeof stageMascot==="function")stageMascot("heroT","teen");}
+ if(typeof stageMascot==="function")stageMascot("heroT","teen");if(typeof agPortraits==="function")agPortraits();}
 
 /* ============ QUIZ TEEN: cronómetro + combos ============ */
 let QZ={};
@@ -207,11 +209,11 @@ function ansEar(k){
 function aiOn(){return !!(S.geminiKey||S.groqKey);}
 /* Groq (API compatible con OpenAI): respaldo cuando Gemini no está o se quedó sin cuota gratuita */
 async function groqJSON(promptText){
- const models=["llama-3.3-70b-versatile","llama-3.1-8b-instant"];let last="";
+ const models=["openai/gpt-oss-120b","openai/gpt-oss-20b"]; /* los llama-3.x se retiraron el 16-ago-2026 */let last="";
  for(const m of models){
   let res;
   try{res=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+S.groqKey},
-   body:JSON.stringify({model:m,temperature:0.8,response_format:{type:"json_object"},messages:[{role:"system",content:"Responde ÚNICAMENTE con un objeto JSON válido, sin markdown ni texto adicional."},{role:"user",content:promptText}]})});}
+   body:JSON.stringify({model:m,temperature:0.8,reasoning_effort:"low",response_format:{type:"json_object"},messages:[{role:"system",content:"Responde ÚNICAMENTE con un objeto JSON válido, sin markdown ni texto adicional."},{role:"user",content:promptText}]})});}
   catch(e){last="sin internet o bloqueado";continue;}
   if(!res.ok){try{const j=await res.json();last=(j.error&&j.error.message)||("HTTP "+res.status);}catch(e){last="HTTP "+res.status;}continue;}
   const data=await res.json();

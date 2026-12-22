@@ -39,32 +39,32 @@ async function genLangComprehension(id,lvl){
   const obj=await geminiJSON('Crea 5 preguntas de comprensión auditiva/lectora de '+langInfo(id).name+' nivel '+CEFR_LEVELS[lvl]+' sobre '+base+'. Opción múltiple, 4 opciones, 1 sola correcta; preguntas en español, citas en el idioma meta si aplica. Responde SOLO JSON: {"items":[{"q":"...","ops":["...","...","...","..."],"a":0}]} con 5 items.');
   const items=(obj.items||[]).map(it=>{const ops=(it.ops||[]).map(o=>stripHTML(o));const correct=ops[it.a];const sh=shuffled(ops);return{q:stripHTML(it.q),ops:sh,a:sh.indexOf(correct)};});
   if(!items.length)throw new Error("vacío");
-  CQ={id,lvl,items,k:0,ok:0};nextCQ();
+  LVQ={id,lvl,items,k:0,ok:0};nextCQ();
  }catch(e){render(topbar("screenLangVideos('"+id+"',"+lvl+")")+'<div class="card" style="border-color:#DC2626">No se pudo generar. '+esc(e.message||"Intenta de nuevo")+'</div><button class="abtn" onclick="screenLangComprehension(\''+id+'\','+lvl+')">Reintentar</button>');}}
-let CQ={};
+let LVQ={};
 function nextCQ(){
- const it=CQ.items[CQ.k];
+ const it=LVQ.items[LVQ.k];
  if(!it)return finishCQ();
- CQ.lock=false;
+ LVQ.lock=false;
  render(topbar(null)
-  +'<div class="progressdots">'+dots(CQ.items.length,CQ.k)+'</div>'
-  +'<h2 style="text-align:center">📝 Comprensión '+(CQ.k+1)+'/'+CQ.items.length+'</h2>'
-  +'<div class="bigq center">'+mdBold(it.q)+' <button class="spk" onclick="speakLang(\''+CQ.id+'\','+jsStr(it.q)+')">🔊</button></div>'
+  +'<div class="progressdots">'+dots(LVQ.items.length,LVQ.k)+'</div>'
+  +'<h2 style="text-align:center">📝 Comprensión '+(LVQ.k+1)+'/'+LVQ.items.length+'</h2>'
+  +'<div class="bigq center">'+mdBold(it.q)+' <button class="spk" onclick="speakLang(\''+LVQ.id+'\','+jsStr(it.q)+')">🔊</button></div>'
   +it.ops.map((o,i)=>'<div style="display:flex;gap:8px;align-items:center">'
-   +'<button class="spk" onclick="speakLang(\''+CQ.id+'\','+jsStr(o)+')">🔊</button>'
+   +'<button class="spk" onclick="speakLang(\''+LVQ.id+'\','+jsStr(o)+')">🔊</button>'
    +'<button class="abtn" style="flex:1" onclick="ansCQ('+i+')">'+mdBold(o)+'</button></div>').join(""));}
 function ansCQ(i){
- if(CQ.lock)return;CQ.lock=true;
- const it=CQ.items[CQ.k];const ok=i===it.a;
- recordAnswer(langInfo(CQ.id).name+" comprensión",ok,12);
- if(ok){CQ.ok++;sOK();confetti(6);}else sNO();
- CQ.k++;setTimeout(nextCQ,900);}
+ if(LVQ.lock)return;LVQ.lock=true;
+ const it=LVQ.items[LVQ.k];const ok=i===it.a;
+ recordAnswer(langInfo(LVQ.id).name+" comprensión",ok,12);
+ if(ok){LVQ.ok++;sOK();confetti(6);}else sNO();
+ LVQ.k++;setTimeout(nextCQ,900);}
 function finishCQ(){
- const pct=Math.round(CQ.ok/CQ.items.length*100);
+ const pct=Math.round(LVQ.ok/LVQ.items.length*100);
  prof().coins+=10;prof().xp+=15;save();
- const isListening=CQ.mode==="listening";
+ const isListening=LVQ.mode==="listening";
  render(topbar("screenLangHub()")
   +'<div class="card center"><div style="font-size:3rem">'+(pct>=70?"🌟":"📚")+'</div><h2>Comprensión: '+pct+'%</h2>'
   +'<p style="margin-top:10px">Práctica complementaria — no afecta tu avance de nivel del curso.</p></div>'
-  +'<button class="abtn green" onclick="'+(isListening?"screenLangListening('"+CQ.id+"',"+CQ.lvl+")":"screenLangVideos('"+CQ.id+"',"+CQ.lvl+")")+'">'+(isListening?"Otro listening":"Otro video")+'</button>'
+  +'<button class="abtn green" onclick="'+(isListening?"screenLangListening('"+LVQ.id+"',"+LVQ.lvl+")":"screenLangVideos('"+LVQ.id+"',"+LVQ.lvl+")")+'">'+(isListening?"Otro listening":"Otro video")+'</button>'
   +'<button class="abtn ghost" onclick="screenLangHub()">Volver a idiomas</button>');}
