@@ -111,7 +111,7 @@ function eqFigDraw(f){if(f.t==="tabla")return;const cv=document.getElementById("
  let st=Math.pow(10,Math.floor(Math.log10(mx/3)));while(mx/st>5)st*=mx/st>10?5:2;c.textAlign="right";c.strokeStyle="#E2E8F0";for(let v=0;v<=mx;v+=st){c.beginPath();c.moveTo(x0,Y(v));c.lineTo(W-6,Y(v));c.stroke();c.fillText(String(Math.round(v*10)/10),x0-6,Y(v)+4);}
  c.textAlign="center";const X=function(i){return x0+(i+.5)*w/n;};
  if(f.t==="linea"){c.strokeStyle="#4F46E5";c.lineWidth=3;c.beginPath();f.v.forEach(function(v,i){c.lineTo(X(i),Y(v));});c.stroke();f.v.forEach(function(v,i){c.fillStyle="#4F46E5";c.beginPath();c.arc(X(i),Y(v),5,0,7);c.fill();});}
- else f.v.forEach(function(v,i){c.fillStyle=["#4F46E5","#0EA5E9","#22C55E","#F59E0B","#EC4899","#8B5CF6"][i%6];agRR(c,X(i)-w/n*.32,Y(v),w/n*.64,y0-Y(v),6);c.fill();});
+ else f.v.forEach(function(v,i){c.fillStyle=["#4F46E5","#0EA5E9","#22C55E","#F59E0B","#EC4899","#8B5CF6"][i%6];agRR(c,X(i)-w/n*.32,Y(v),w/n*.64,y0-Y(v),6);c.fill();/* en primaria el valor va escrito: nadie debe adivinar entre dos líneas */if(typeof mgKid==="function"&&mgKid()){c.save();c.fillStyle="#1E1B4B";c.font="800 15px "+AG_FONT;c.fillText(String(v),X(i),Y(v)-5);c.restore();}});
  c.fillStyle="#334155";f.l.forEach(function(l,i){c.fillText(l,X(i),H-11);});}
 
 /* ================= PLAN DE HOY ================= */

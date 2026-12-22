@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="13.5.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="13.6.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -212,7 +212,8 @@ function speechText(t){
  t=t.replace(/([=+×÷−]\s*)\?/g,"$1cuánto ").replace(/\b(\d+)\.?º/g,function(m,n){return ["","primero","segundo","tercero","cuarto","quinto","sexto","séptimo","octavo","noveno","décimo"][+n]||n;});
  t=t.replace(/\s*\+\s*/g," más ").replace(/(\d)\s*[−–-]\s*(?=\d)/g,"$1 menos ").replace(/\s*[×✖]\s*/g," por ").replace(/\s*÷\s*/g," dividido entre ").replace(/\s*=\s*/g," es igual a ");
  t=t.replace(/\b\d{1,3}(?:\.\d{3})+\b/g,function(m){return numToEs(+m.replace(/\./g,""));});
- t=t.replace(/\d+/g,function(m){return m.length<=9?numToEs(+m):m;});
+ t=t.replace(/(\d),(0*)(\d*)(?=\D|$)/g,function(m,a,z,r){return z||r?a+" coma "+"cero ".repeat(z.length)+r:m;});
+ t=t.replace(/(\d)(?=[a-zA-Z])/g,"$1 ").replace(/\d+/g,function(m){return m.length<=9?numToEs(+m):m;});
  return t.replace(/[°º]/g,"").replace(/\s+/g," ").trim();}
 /* voz INSTANTÁNEA del dispositivo (ejercicios que deben sonar justo cuando aparecen; Gemini tarda varios segundos) */
 function speakFast(text,onEnd){
