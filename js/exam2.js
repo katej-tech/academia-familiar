@@ -56,7 +56,9 @@ EXAM_BANK.restapres=function(){
  do{if(huge){a=2000+rnd(7000);b=1000+rnd(a-1000);}else if(big){a=200+rnd(790);b=100+rnd(a-100);}else{a=31+rnd(68);b=11+rnd(a-11);}t++;}while((!exHasBorrow(a,b)||a<=b)&&t<200);
  return exCol(a,b,"-","");};
 const EXP_NAMES=["Sofía","Mateo","Valentina","Samuel","Camila","Santiago","Luna","Tomás","Isabela","Emilio","Mariana","Daniel"];
-const EXP_THINGS=[["canicas","una caja","f"],["cromos","un álbum","m"],["lápices","un estuche","m"],["galletas","una bandeja","f"],["calcomanías","un cuaderno","f"],["monedas","una alcancía","f"],["globos","una bolsa","m"],["libros","una repisa","m"],["flores","un jardín","f"],["manzanas","una canasta","f"]];
+const EXP_THINGS=[["canicas","una caja","f"],["láminas","un álbum","f"],["lápices","un estuche","m"],["galletas","una bandeja","f"],["calcomanías","un cuaderno","f"],["monedas","una alcancía","f"],["globos","una bolsa","m"],["libros","una repisa","m"],["flores","un jardín","f"],["manzanas","una canasta","f"]];
+/* 8590 → «? + 500 + 90»: pregunta el valor de una cifra sin la frase ambigua «¿cuánto vale el 8?» */
+function exGap(d,p){return d.map(function(x,i){return i===p?"?":x*Math.pow(10,3-i);}).filter(function(x){return x!==0;}).join(" + ");}
 EXAM_BANK.problemas=function(){
  const nm=pick(EXP_NAMES),th=pick(EXP_THINGS),n2=pick(EXP_NAMES.filter(function(x){return x!==nm;})),big=Math.random()<.5;
  const C_=th[2]==="f"?"Cuántas":"Cuántos",c_=C_.toLowerCase();
@@ -97,9 +99,9 @@ EXAM_BANK.num4lect=function(){
   const ops=shuffled(out);return{q:"¿Cómo se lee el número <b>"+n+"</b>?",ops:ops,a:ops.indexOf(ans),say:String(n)};}
  if(T===1){
   const pos=rnd(4),val=d[pos]*Math.pow(10,3-pos),nm=["unidades de mil","centenas","decenas","unidades"][pos];
-  if(d[pos]===0){n+=Math.pow(10,3-pos);return EXAM_BANK.num4lect();}
+  if(d[pos]===0||exGap(d,pos)==="?"){n+=Math.pow(10,3-pos);return EXAM_BANK.num4lect();}
   const o=exOpts(val,[d[pos],d[pos]*10,d[pos]*100,d[pos]*1000,d[pos]*Math.pow(10,2-pos>=0?2-pos:0)],String);
-  return{q:"En el número <b>"+n+"</b>, ¿qué valor tiene la cifra <b>"+d[pos]+"</b>?",ops:o.ops,a:o.a,say:"En el número "+n+", ¿qué valor tiene la cifra "+d[pos]+"?"};}
+  return{q:"<b>"+n+" = "+exGap(d,pos)+"</b><br>¿Qué número falta?",ops:o.ops,a:o.a,say:"¿Qué número falta para formar "+n+"?"};}
  if(T===2){
   const pos=rnd(4),names=["las unidades de mil","las centenas","las decenas","las unidades"];
   const others=[0,1,2,3].filter(function(x){return x!==pos;}).map(function(x){return d[x];});
@@ -115,11 +117,11 @@ const EXS_PERSON=["Mi mamá","La maestra","Mi hermano","Mi abuela","La niña","L
 const EXS_PERSON_PL=["Los niños","Sofía y Camilo","Mis amigos"];
 const EXS_ANIMAL=["El perro","El caballo","Los gatos","La vaca","Los conejos"];
 const EXS_ANIMAL_PL=["Los gatos","Los conejos"];
-const EXS_FLY=["El pájaro","Las mariposas","La abeja","Las aves"];
-const EXS_FLY_PL=["Las mariposas","Las aves"];
+const EXS_FLY=["El pájaro","Las aves"];
+const EXS_FLY_PL=["Las aves"];
 const EXS_PRED={
  person:[["juega","juegan","con la pelota"],["lee","leen","un libro nuevo"],["camina","caminan","hacia la escuela"],["escribe","escriben","en el cuaderno"],["pinta","pintan","un dibujo de colores"],["canta","cantan","una canción bonita"],["bebe","beben","agua fría"],["corre","corren","por el parque"]],
- animal:[["duerme","duermen","bajo el árbol"],["corre","corren","por el campo"],["bebe","beben","agua del río"],["salta","saltan","muy alto"],["come","comen","hierba fresca"]],
+ animal:[["duerme","duermen","bajo el árbol"],["corre","corren","por el campo"],["bebe","beben","agua del río"],["descansa","descansan","a la sombra"],["come","comen","en la finca"]],
  fly:[["vuela","vuelan","sobre las flores"],["canta","cantan","en la rama"],["descansa","descansan","en el jardín"],["busca","buscan","su comida"]]};
 function exSent(){
  const ty=pick(["person","person","animal","fly"]),S=ty==="person"?EXS_PERSON:ty==="animal"?EXS_ANIMAL:EXS_FLY,PL=ty==="person"?EXS_PERSON_PL:ty==="animal"?EXS_ANIMAL_PL:EXS_FLY_PL;
@@ -403,22 +405,24 @@ EXAM_BANK.num4lect=function(l){
  l=l||1;if(l>=3)return _lecOld();
  let n=l===1?(1+rnd(9))*1000+rnd(10)*100:(1+rnd(9))*1000+rnd(10)*100+rnd(10)*10;
  const d=[Math.floor(n/1000),Math.floor(n/100)%10,Math.floor(n/10)%10,n%10];
- const T=l===1?pick([0,0,1]):rnd(3);
+ let T=l===1?pick([0,0,1]):rnd(3);if(T===1&&exGap(d,0)==="?")T=0;
  if(T===0){
   const wr=[n+100,n-100,n+1000,n-1000,n+10,n-10].filter(function(x){return x>=1000&&x<=9999&&x!==n;}).map(exNumEs);
   const ans=exNumEs(n),seen={};seen[ans]=1;const out=[ans];shuffled(wr).forEach(function(w){if(out.length<4&&!seen[w]){seen[w]=1;out.push(w);}});
   const ops=shuffled(out);const it={q:"¿Cómo se lee el número <b>"+n+"</b>?",ops:ops,a:ops.indexOf(ans),say:String(n)};return l===1?exTrimOps(it,3):it;}
  if(T===1){
   const val=d[0]*1000,o=exOpts(val,[d[0],d[0]*10,d[0]*100,d[0]*10000],String);
-  const it={q:"En el número <b>"+n+"</b>, ¿qué valor tiene la cifra <b>"+d[0]+"</b>?",ops:o.ops,a:o.a,say:"En el número "+n+", ¿qué valor tiene la cifra "+d[0]+"?"};return l===1?exTrimOps(it,3):it;}
+  const it={q:"<b>"+n+" = "+exGap(d,0)+"</b><br>¿Qué número falta?",ops:o.ops,a:o.a,say:"¿Qué número falta para formar "+n+"?"};return l===1?exTrimOps(it,3):it;}
  const k=exNumEs(n),wr=[n+1000,n-1000,n+100,n-100,n+10,n-10].filter(function(x){return x>=1000&&x<=9999;});
  const o=exOpts(n,wr,exFmt4);return{q:"¿Qué número es: <b>"+k+"</b>?",ops:o.ops,a:o.a,say:k};};
 
 /* ---- Lenguaje ---- */
+/* verbos que solos ya dicen algo completo («Mi abuela canta.»); «Mi abuela compra.» deja la duda de qué compra */
+const EXS_SOLO=["juega","lee","camina","escribe","pinta","canta","corre","salta","come","dibuja","baila","duerme","descansa","vuela","regresa"];
 const _orOld=EXAM_BANK.oracion,_suOld=EXAM_BANK.sujeto,_prOld=EXAM_BANK.predicado,_veOld=EXAM_BANK.verbo,_maOld=EXAM_BANK.mayuscula,_tvOld=EXAM_BANK.tverbales,_reOld=EXAM_BANK.reinos;
 function exSentShort(){
  const ty=pick(["person","person","animal","fly"]),S=ty==="person"?EXS_PERSON:ty==="animal"?EXS_ANIMAL:EXS_FLY,PL=ty==="person"?EXS_PERSON_PL:ty==="animal"?EXS_ANIMAL_PL:EXS_FLY_PL;
- const sj=pick(S),pr=pick(EXS_PRED[ty]),pl=PL.indexOf(sj)>=0,verb=pl?pr[1]:pr[0];
+ const sj=pick(S),pr=pick(EXS_PRED[ty].filter(function(p){return EXS_SOLO.indexOf(p[0])>=0;})),pl=PL.indexOf(sj)>=0,verb=pl?pr[1]:pr[0];
  return{subj:sj,verb:verb,comp:"",pred:verb,text:sj+" "+verb+"."};}
 EXAM_BANK.oracion=function(l){
  l=l||1;if(l>=3)return _orOld();
@@ -476,7 +480,7 @@ EXAM_BANK.mayuscula=function(l){
   return pick([
    {q:"Los nombres de personas (Ana, Luis) empiezan con…",ops:["Mayúscula","minúscula","un número"],a:0},
    {q:"Una oración empieza con…",ops:["Mayúscula","minúscula","una coma"],a:0},
-   {q:"Después de un punto escribimos con…",ops:["Mayúscula","minúscula","un dibujo"],a:0}]);}
+   {q:"Después de un punto escribimos con…",ops:["Mayúscula","minúscula","otro punto"],a:0}]);}
  let it,g=0;do{it=_maOld();g++;}while(/lunes|Lunes/.test(it.q+it.ops.join(""))&&g<10);return exTrimOps(it,3);};
 EXAM_BANK.tverbales=function(l){
  l=l||1;if(l>=3)return _tvOld();
@@ -499,8 +503,8 @@ EXAM_BANK.reinos=function(l){
   {q:"¿Cuál es un ANIMAL?",ops:["El perro 🐕","La roca 🪨","La rosa 🌹"],a:0},
   {q:"¿Cuál es una PLANTA?",ops:["El árbol 🌳","El gato 🐱","La sal 🧂"],a:0},
   {q:"¿Cuál NO está vivo? (es mineral)",ops:["La piedra 🪨","La mariposa 🦋","La flor 🌼"],a:0},
-  {q:"Las plantas necesitan agua y…",ops:["Sol ☀️","Dulces 🍬","Juguetes 🧸"],a:0},
-  {q:"Los animales necesitan…",ops:["Comida y agua 🍖💧","Solo piedras","Nada"],a:0},
+  {q:"¿Qué usan las plantas para fabricar su alimento?",ops:["La luz del sol ☀️","La luz de la Luna 🌙","La arena 🏖️","El humo 💨"],a:0},
+  {q:"¿Qué hacen los animales para alimentarse?",ops:["Comen plantas u otros animales","Fabrican su alimento con el sol","Toman el alimento con raíces","No necesitan alimento"],a:0},
   {q:"¿Cuál es del reino vegetal?",ops:["El mango 🥭","El pez 🐟","El oro 🪙"],a:0}]);};
 
 /* ---- fin de la práctica: sube/baja de nivel y cuenta el tema solo en el nivel 2 o 3 ---- */
@@ -648,12 +652,12 @@ function exTrimOps(it,n){
 /* ---- bancos más grandes ---- */
 EXS_PERSON.push("Mi tío","Mi prima","La señora","El doctor","Mi vecino","Los abuelos","Ana y Juan","Mis primos","La profesora","El panadero");
 EXS_PERSON_PL.push("Los abuelos","Ana y Juan","Mis primos");
-EXS_ANIMAL.push("La tortuga","El pato","Las ovejas","El conejo","Los patos","La gallina","Los peces");
-EXS_ANIMAL_PL.push("Las ovejas","Los patos","Los peces");
-EXS_FLY.push("La mariposa","Los pájaros","El loro","Los loros");
+EXS_ANIMAL.push("La cabra","El burro","Las ovejas","El conejo","Las cabras","La yegua");
+EXS_ANIMAL_PL.push("Las ovejas","Las cabras");
+EXS_FLY.push("El canario","Los pájaros","El loro","Los loros");
 EXS_FLY_PL.push("Los pájaros","Los loros");
 EXS_PRED.person.push(["salta","saltan","la cuerda"],["come","comen","pan con queso"],["dibuja","dibujan","una casa"],["mira","miran","la televisión"],["ayuda","ayudan","en la cocina"],["baila","bailan","con alegría"],["toma","toman","jugo de naranja"],["abre","abren","la ventana"],["lava","lavan","los platos"],["compra","compran","frutas"]);
-EXS_PRED.animal.push(["camina","caminan","despacio"],["nada","nadan","en el lago"],["come","comen","su comida"],["juega","juegan","en el jardín"],["mira","miran","a todos lados"]);
+EXS_PRED.animal.push(["camina","caminan","despacio"],["espera","esperan","en la puerta"],["regresa","regresan","a la finca"],["juega","juegan","en el jardín"],["mira","miran","a todos lados"]);
 EXS_PRED.fly.push(["vuela","vuelan","muy alto"],["come","comen","semillas"],["salta","saltan","en el árbol"],["duerme","duermen","en el nido"]);
 EXM_NAMES.push("Julián","Paula","Nicolás","Gabriela","Juan","María","Simón","Antonella");
 EXM_PLACES.push("Pereira","Manizales","Cúcuta","Leticia","Popayán","Villavicencio","Tunja","Neiva");
@@ -753,7 +757,7 @@ EXAM_BANK.oracion=function(l){
 const _may2=EXAM_BANK.mayuscula;
 EXAM_BANK.mayuscula=function(l){
  const it=_may2(l);
- if(it&&it.ops&&it.ops.length<4){const ok=it.ops[it.a];let extra=/escrit/.test(it.q||"")?(ok===ok.toUpperCase()?ok.toLowerCase():ok.toUpperCase()):"Ninguna de las anteriores";
+ if(it&&it.ops&&it.ops.length<4){const ok=it.ops[it.a];let extra=/escrit/.test(it.q||"")?(ok===ok.toUpperCase()?ok.toLowerCase():ok.toUpperCase()):"un signo de pregunta";
   if(it.ops.indexOf(extra)<0){it.ops=shuffled(it.ops.concat([extra]));it.a=it.ops.indexOf(ok);}}
  return it;};
 /* ---- memoria: no repetir lo ya preguntado (últimas 60 por tema) ---- */

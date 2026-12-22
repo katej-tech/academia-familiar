@@ -14,27 +14,31 @@
  const R=function(a,b){return a+Math.floor(Math.random()*(b-a+1));};
  const opts=function(ans,wr){const o=[ans];shuffled(wr).forEach(function(w){if(o.length<4&&o.indexOf(w)<0&&w!=null&&w!==""&&(typeof w!=="number"||w>=0))o.push(w);});let g=1;while(o.length<4&&typeof ans==="number"){if(o.indexOf(ans+g)<0)o.push(ans+g);g++;}const s=shuffled(o.map(String));return{ops:s,a:s.indexOf(String(ans))};};
  KID_TOPICS.num3={name:"Números hasta 999",emoji:"💯",noAI:true,fallback:function(){
-  const n=R(100,999),c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10,T=R(0,3);
-  if(T===0){const o=opts(n,[c*100+u*10+d,d*100+c*10+u,n+10,n-10,n+100]);return{q:c+" centenas, "+d+" decenas y "+u+" unidades. ¿Qué número es?",ops:o.ops,a:o.a,pic:"🧮"};}
-  if(T===1){const o=opts(c*100,[c,c*10,d*10,u]);return{q:"En el número "+n+", ¿cuánto vale el "+c+"?",ops:o.ops,a:o.a,pic:"🔢"};}
-  if(T===2){const o=opts(n+1,[n-1,n+10,n+100,n]);return{q:"¿Qué número va DESPUÉS de "+n+"?",ops:o.ops,a:o.a,pic:"➡️"};}
+  let n=R(100,999);if(n%100===0)n+=R(11,99);const c=Math.floor(n/100),d=Math.floor(n/10)%10,u=n%10,T=R(0,3);
+  if(T===0){const o=opts(n,[c*100+u*10+d,d*100+c*10+u,n+10,n-10,n+100]);return{q:"¿Qué número tiene "+c+(c===1?" centena, ":" centenas, ")+d+(d===1?" decena y ":" decenas y ")+u+(u===1?" unidad":" unidades")+"?",ops:o.ops,a:o.a,pic:"🧮"};}
+  if(T===1){const D=shuffled([1,2,3,4,5,6,7,8,9]).slice(0,3),m=D[0]*100+D[1]*10+D[2],k=R(0,2),P=["centenas","decenas","unidades"];if(Math.random()<.5){const s=shuffled(P);return{q:"En el número "+m+", ¿en qué puesto está el "+D[k]+"?",ops:s,a:s.indexOf(P[k]),pic:"🔢"};}
+   const h=R(0,1),L=[D[0]*100,D[1]*10,D[2]],o=opts(L[h],[D[h],h?D[h]*100:D[h]*10,L[h]+(h?10:100)]);return{q:m+" = "+L.map(function(x,z){return z===h?"?":x;}).join(" + ")+". ¿Qué número falta?",ops:o.ops,a:o.a,pic:"🔢"};}
+  if(T===2){const o=opts(n+1,[n-1,n+10,n+100,n]);return{q:"¿Qué número sigue justo después de "+n+"?",ops:o.ops,a:o.a,pic:"➡️"};}
   const parts=[c*100,d*10,u].filter(function(x){return x>0;});const o=opts(n,[n+1,n-1,c*100+u,n+10]);return{q:parts.join(" + ")+" = ?",ops:o.ops,a:o.a,pic:"🧱"};}};
  KID_TOPICS.parimpar={name:"Pares e impares",emoji:"⚖️",noAI:true,fallback:function(){
   const T=R(0,2);
   if(T===0){const n=R(2,99),par=n%2===0,o=par?["Par","Impar"]:["Impar","Par"];const s=shuffled(o);return{q:"¿El número "+n+" es par o impar?",ops:s,a:s.indexOf(par?"Par":"Impar"),pic:"🔢"};}
   if(T===1){let ps=[];while(ps.length<3){const x=R(1,49)*2+1;if(ps.indexOf(x)<0)ps.push(x);}const ok=R(1,49)*2,s=shuffled([ok].concat(ps).map(String));return{q:"¿Cuál de estos números es PAR?",ops:s,a:s.indexOf(String(ok)),pic:"👟"};}
-  const n=R(2,12),o=opts(n%2===0?"Sí, todos tienen pareja":"No, sobra uno",[]);const s=shuffled(["Sí, todos tienen pareja","No, sobra uno"]);return{q:"Hay "+n+" niños y se hacen en parejas. ¿Quedan todos con pareja?",ops:s,a:s.indexOf(n%2===0?"Sí, todos tienen pareja":"No, sobra uno"),pic:"👫"};}};
+  const n=R(2,12),o=opts(n%2===0?"Sí, todos tienen pareja":"No, sobra uno",[]);const s=shuffled(["Sí, todos tienen pareja","No, sobra uno"]);return{q:"Hay "+n+" niños y forman parejas de 2. ¿Todos quedan con pareja?",ops:s,a:s.indexOf(n%2===0?"Sí, todos tienen pareja":"No, sobra uno"),pic:"👫"};}};
  KID_TOPICS.medidas={name:"Medidas",emoji:"📏",noAI:true,fallback:function(){
   return pick([
    {q:"¿Con qué medimos el largo de un lápiz?",ops:["Con una regla","Con un reloj","Con una balanza","Con un termómetro"],a:0,pic:"✏️"},
-   {q:"¿Qué es más largo, 1 metro o 1 centímetro?",ops:["1 metro","1 centímetro","Son iguales"],a:0,pic:"📏"},
+   {q:"¿Qué mide más?",ops:["1 metro","90 centímetros","50 centímetros","10 centímetros"],a:0,pic:"📏"},
    {q:"Un metro tiene…",ops:["100 centímetros","10 centímetros","1000 centímetros","50 centímetros"],a:0,pic:"📐"},
    {q:"¿Con qué medimos cuánto pesa algo?",ops:["Con una balanza","Con una regla","Con un reloj","Con un vaso"],a:0,pic:"⚖️"},
-   {q:"¿Qué pesa más?",ops:["Un elefante 🐘","Un ratón 🐭","Una pluma 🪶","Una hoja 🍃"],a:0,pic:"⚖️"},
+   {q:"¿Qué pesa cerca de 1 kilo?",ops:["Una bolsa de arroz","Una hoja de papel","Un carro","Un lápiz"],a:0,pic:"⚖️"},
+   {q:"¿En qué conviene medir lo que pesa un perro?",ops:["En kilos","En litros","En metros","En minutos"],a:0,pic:"🐶"},
+   {q:"Un lápiz mide más o menos…",ops:["15 centímetros","15 metros","1 metro","1 centímetro"],a:0,pic:"✏️"},
+   {q:"Una puerta mide más o menos…",ops:["2 metros","2 centímetros","20 metros","20 centímetros"],a:0,pic:"🚪"},
    {q:"¿En qué medimos lo que dura una clase?",ops:["En minutos","En metros","En kilos","En litros"],a:0,pic:"⏰"},
-   {q:"Una semana tiene…",ops:["7 días","5 días","10 días","12 días"],a:0,pic:"📅"},
+   {q:"¿Cuántos días hay en 3 semanas?",ops:["21","10","14","30"],a:0,pic:"📅"},
    {q:"¿En qué medimos la leche de una botella?",ops:["En litros","En metros","En horas","En centímetros"],a:0,pic:"🥛"},
-   {q:"¿Qué es más corto?",ops:["Una hormiga 🐜","Un bus 🚌","Una casa 🏠","Un árbol 🌳"],a:0,pic:"📏"},
+   {q:"Un lazo mide 1 metro y otro mide 60 centímetros. ¿Cuántos centímetros más mide el largo?",ops:["40","60","59","160"],a:0,pic:"📏"},
    {q:"Una hora tiene…",ops:["60 minutos","100 minutos","30 minutos","10 minutos"],a:0,pic:"🕐"}]);}};
  KID_TOPICS.dinero={name:"El dinero",emoji:"💰",noAI:true,fallback:function(){
   const coins=[50,100,200,500,1000],T=R(0,2);
@@ -43,7 +47,7 @@
   const n=R(2,5),c=pick([100,200,500]),o=opts(n*c,[n*c+c,n*c-c,n+c]);return{q:"Tengo "+n+" monedas de $"+c+". ¿Cuánto dinero tengo?",ops:o.ops.map(function(x){return"$"+x;}),a:o.a,pic:"🐷"};}};
  KID_TOPICS.repartir={name:"Repartir (división)",emoji:"🍪",noAI:true,fallback:function(){
   const k=R(2,5),e=R(2,6),tot=k*e,th=pick([["galletas","🍪"],["dulces","🍬"],["lápices","✏️"],["manzanas","🍎"],["canicas","🔵"]]),o=opts(e,[e+1,e-1,tot,k]);
-  return{q:"Reparto "+tot+" "+th[0]+" entre "+k+" niños por partes iguales. ¿Cuántas le tocan a cada uno?",ops:o.ops,a:o.a,pic:th[1]};}};
+  return{q:"Reparto "+tot+" "+th[0]+" entre "+k+" niños, por partes iguales. ¿"+(th[0]==="dulces"||th[0]==="lápices"?"Cuántos ":"Cuántas ")+th[0]+" le tocan a cada niño?",ops:o.ops,a:o.a,pic:th[1]};}};
  KID_TOPICS.solidos={name:"Figuras y sólidos",emoji:"🧊",noAI:true,fallback:function(){
   return pick([
    {q:"Un dado tiene forma de…",ops:["Cubo","Esfera","Cono","Cilindro"],a:0,pic:"🎲"},

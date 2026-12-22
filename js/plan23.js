@@ -1,15 +1,17 @@
 "use strict";
 /* ============ PROGRAMA DE 2.º Y 3.º (contenido) ============ mismo formato que plan10.js; frases cortas y voz para todo. */
-const MG_NK=["Sara","Tomás","Luna","Mateo","Emi","Juan","Vale","Nico"];
+const MG_NK=["Sara","Tomás","Luna","Mateo","Emi","Juan","Valentina","Nico"];
 /* ---- 2.º ---- */
 mgT("a1",2,"MA",1,"🔢","Unidades, decenas y centenas",`
 e:🍬 >> Un dulce es una unidad. Es lo más pequeño para contar.
 e:🍬🍬 📦 🔟 >> Si juntas 10 dulces en una bolsa, tienes una decena.
 f:10 decenas = 1 centena >> Y si juntas 10 bolsas, tienes 100 dulces: una centena.
 f:345 = 300 + 40 + 5 >> En 345 hay 3 centenas, 4 decenas y 5 unidades.
-t:El lugar importa >> El 3 vale 300 porque está en el lugar de las centenas. ¡El puesto lo cambia todo!`,"527 = 500 + 20 + 7. El 2 vale 20 porque está en las decenas.");
-MG_G.a1=[function(){const a=mgR(1,9),b=mgR(1,9),c=mgR(1,9),n=a*100+b*10+c;return mgN("Descomponer","¿Qué número es "+a+" centenas, "+b+" decenas y "+c+" unidades?",n,[a*100+c*10+b,b*100+a*10+c,a+b+c],a*100+" + "+b*10+" + "+c+" = "+n+".");},
- function(){const D=shuffled([1,2,3,4,5,6,7,8,9]).slice(0,3),i=mgR(0,2),n=D[0]*100+D[1]*10+D[2],v=D[i]*[100,10,1][i];return mgN("Valor del dígito","En el número "+n+", ¿cuánto vale el "+D[i]+"?",v,[D[i],D[i]*10,D[i]*100,n],"El "+D[i]+" está en las "+["centenas","decenas","unidades"][i]+": vale "+v+".");},
+t:El lugar importa >> El 3 está en el puesto de las centenas: son 3 grupos de cien, o sea 300. ¡El puesto lo cambia todo!`,"527 = 500 + 20 + 7. El 2 está en las decenas: son 2 decenas, o sea 20.");
+MG_G.a1=[function(){const a=mgR(2,9),b=mgR(2,9),c=mgR(2,9),n=a*100+b*10+c;return mgN("Descomponer","¿Qué número es "+a+" centenas, "+b+" decenas y "+c+" unidades?",n,[a*100+c*10+b,b*100+a*10+c,a+b+c],a*100+" + "+b*10+" + "+c+" = "+n+".");},
+ function(){const D=shuffled([2,3,4,5,6,7,8,9]).slice(0,3),i=mgR(0,2),n=D[0]*100+D[1]*10+D[2],P=["centenas","decenas","unidades"];return mgS("El puesto de cada cifra","En el número "+n+", ¿en qué puesto está el "+D[i]+"?","En las "+P[i],[0,1,2].filter(function(k){return k!==i;}).map(function(k){return["En las "+P[k],"Confundes los puestos: de derecha a izquierda van unidades, decenas y centenas"];}),n+" tiene "+D[0]+" centenas, "+D[1]+" decenas y "+D[2]+" unidades.");},
+ function(){const D=shuffled([2,3,4,5,6,7,8,9]).slice(0,3),i=mgR(0,1),L=[D[0]*100,D[1]*10,D[2]],n=L[0]+L[1]+L[2],v=L[i],T=L.map(function(x,k){return k===i?"?":x;}).join(" + ");return mgN("Separar el número",n+" = "+T+". ¿Qué número falta?",v,[[D[i],"Das la cifra sola y falta mirar si son decenas o centenas"],[i?D[i]*100:D[i]*10,"Confundes las decenas con las centenas"],v+(i?10:100)],n+" = "+L.join(" + ")+".");},
+ function(){const d=mgR(2,9);return mgN("Decenas y unidades","Tienes "+d+" bolsas con 10 canicas cada una. ¿Cuántas canicas tienes?",d*10,[[d+10,"Sumas en vez de contar de 10 en 10"],[d,"Cuentas las bolsas y no las canicas"],d*10+10],d+" decenas son "+d*10+" unidades.");},
  function(){const n=mgR(11,98)*10+9;return mgN("El que sigue","¿Qué número sigue después de "+n+"?",n+1,[n-1,n+10,n+2],"Se completa otra decena: "+n+" + 1 = "+(n+1)+".");}];
 mgT("a2",2,"MA",1,"➕","Sumar llevando",`
 f:27 + 15 >> Vamos a sumar 27 más 15. Empieza siempre por las unidades.
@@ -18,7 +20,7 @@ li:Escribe el 2¦Lleva 1 a las decenas >> Dejas el 2 y llevas una decena al otro
 f:1 + 2 + 1 = 4 >> Ahora las decenas: 2 más 1, más la que llevabas: 4.
 f:27 + 15 = 42 >> ¡Listo! 42. No olvides sumar la que llevas.`,"38 + 26: 8 + 6 = 14, dejo 4 y llevo 1. 3 + 2 + 1 = 6. Resultado: 64.");
 MG_G.a2=[function(){const u=mgR(4,9),v=mgR(11-u,9),a=mgR(1,4)*10+u,b=mgR(1,4)*10+v;return mgN("Sumar llevando","¿Cuánto es "+a+" + "+b+"?",a+b,[[a+b-10,"Olvidas sumar la decena que llevas"],a+b+1,[a+b+10,"Llevas una decena de más"]],u+" + "+v+" = "+(u+v)+": dejas "+(u+v-10)+" y llevas 1. Total "+(a+b)+".");},
- function(){const a=mgR(15,48),b=mgR(13,45),n=pick(MG_NK);return mgN("Problema",n+" tiene "+a+" láminas y le regalan "+b+". ¿Cuántas tiene ahora?",a+b,[[Math.abs(a-b),"Restas cuando el problema pide sumar"],[a+b-10,"Olvidas sumar la decena que llevas"],a+b+1],"Le regalan, entonces tiene más: se suma. "+a+" + "+b+" = "+(a+b)+".");}];
+ function(){const u=mgR(4,9),v=mgR(11-u,9),a=mgR(1,4)*10+u,b=mgR(1,4)*10+v,n=pick(MG_NK);return mgN("Problema",n+" tiene "+a+" láminas y le regalan "+b+" más. ¿Cuántas láminas tiene ahora?",a+b,[[Math.abs(a-b),"Restas cuando el problema pide sumar"],[a+b-10,"Olvidas sumar la decena que llevas"],a+b+1],"Le regalan, entonces tiene más: se suma. "+a+" + "+b+" = "+(a+b)+".");}];
 mgT("a3",2,"MA",2,"➖","Restar prestando",`
 f:42 − 17 >> Vamos a restar 42 menos 17. Empieza por las unidades.
 e:2️⃣ 🤔 7️⃣ >> A 2 no le puedo quitar 7. ¿Qué hago? ¡Pido prestado!
@@ -26,14 +28,14 @@ li:El 4 presta 1 y queda en 3¦El 2 se vuelve 12 >> La decena de al lado me pres
 f:12 − 7 = 5¦3 − 1 = 2 >> Ahora sí: 12 menos 7 da 5. Y 3 menos 1 da 2.
 f:42 − 17 = 25 >> Quedan 25. Para revisar, suma 25 más 17 y te debe dar 42.`,"53 − 28: 13 − 8 = 5 y 4 − 2 = 2. Resultado: 25.");
 MG_G.a3=[function(){const u=mgR(0,6),v=mgR(u+1,9),A=mgR(4,9),B=mgR(1,A-2),a=A*10+u,b=B*10+v;return mgN("Restar prestando","¿Cuánto es "+a+" − "+b+"?",a-b,[[a-b+10,"Olvidas quitar la decena que prestas"],[(A-B)*10+(v-u),"Restas el dígito menor del mayor en vez de pedir prestado"],a-b+1],"A "+u+" no le puedo quitar "+v+": pido prestado. "+(u+10)+" − "+v+" = "+(u+10-v)+". Total "+(a-b)+".");},
- function(){const a=mgR(41,90),b=mgR(12,38),n=pick(MG_NK);return mgN("Problema",n+" tenía "+a+" canicas y perdió "+b+". ¿Cuántas le quedan?",a-b,[[a+b,"Sumas cuando el problema pide restar"],[a-b+10,"Olvidas quitar la decena que prestas"],a-b-1],"Perdió, entonces tiene menos: se resta. "+a+" − "+b+" = "+(a-b)+".");}];
+ function(){const u=mgR(0,6),v=mgR(u+1,9),A=mgR(4,9),a=A*10+u,b=mgR(1,A-2)*10+v,n=pick(MG_NK);return mgN("Problema",n+" tenía "+a+" canicas y perdió "+b+". ¿Cuántas le quedan?",a-b,[[a+b,"Sumas cuando el problema pide restar"],[a-b+10,"Olvidas quitar la decena que prestas"],a-b-1],"Perdió, entonces tiene menos: se resta. "+a+" − "+b+" = "+(a-b)+".");}];
 mgT("a4",2,"MA",1,"✖️","Multiplicar es sumar repetido",`
 arr:2,3,🍪 >> Hay 2 platos con 3 galletas cada uno. ¿Cuántas hay?
 f:3 + 3 = 6 >> Puedes sumar: 3 más 3 son 6.
 f:2 × 3 = 6 >> O decirlo más corto: 2 veces 3 es 6. ¡Eso es multiplicar!
 f:3 × 2 = 2 × 3 >> Si cambias el orden, da lo mismo. Así te aprendes la mitad.
 li:× 1: queda igual¦× 2: el doble¦× 10: agrega un cero >> Y hay trucos: por 1 queda igual, por 2 es el doble y por 10 se agrega un cero.`,"4 bolsas con 5 dulces: 5 + 5 + 5 + 5 = 20. Es lo mismo que 4 × 5 = 20.");
-MG_G.a4=[function(){const a=mgR(2,5),b=pick([2,3,4,5,10]);return mgN("Grupos iguales","Hay "+a+" cajas con "+b+" colores cada una. ¿Cuántos colores hay?",a*b,[[a+b,"Sumas los dos números en vez de multiplicar"],a*b+b,a*b-1],a+" veces "+b+" es "+a*b+".");},
+MG_G.a4=[function(){const a=mgR(2,5),b=pick([2,3,4,5,10]);return mgN("Grupos iguales","Hay "+a+" cajas y cada caja tiene "+b+" crayones. ¿Cuántos crayones hay en total?",a*b,[[a+b,"Sumas los dos números en vez de multiplicar"],a*b+b,a*b-1],a+" veces "+b+" es "+a*b+".");},
  function(){const a=mgR(2,9),b=pick([2,5,10,3]);return mgN("Tablas","¿Cuánto es "+a+" × "+b+"?",a*b,[a+b,a*b+a,a*b-b],"Suma "+a+" veces el "+b+": "+a*b+".");},
  function(){const a=mgR(3,5),b=mgR(2,6);return mgS("Suma repetida","¿Cuál es lo mismo que "+Array(a).fill(b).join(" + ")+"?",a+" × "+b,[a+" + "+b,(a+1)+" × "+b,b+" × "+b,a+" × "+(b+2)],"El "+b+" está repetido "+a+" veces.");}];
 mgT("a5",2,"MA",4,"📊","Leer gráficas",`
@@ -117,11 +119,11 @@ e:👩‍🚒 👮 👩‍⚕️ 🧑‍🌾 >> Cada persona ayuda con su trabaj
 e:💬 😌 >> Si hay un problema, lo mejor es hablar, escuchar y buscar un acuerdo.`,"Dos niños quieren el mismo balón. Acuerdan jugar por turnos: resolvieron el conflicto hablando.",`
 ¿Para qué sirven las normas?|Para convivir mejor|Para aburrirnos|Para ganar siempre|Para castigar|Ayudan a que todos estemos bien.
 ¿Cuál es un derecho de los niños?|Estudiar|Conducir un carro|Trabajar|No dormir|Todos los niños tienen derecho a la educación.
-¿Cuál es un deber en el salón?|Escuchar cuando otro habla|Gritar|Correr entre las sillas|Quitar los colores|Es respeto por los demás.
+¿Cuál es un deber en el salón?|Escuchar cuando otro habla|Gritar|Correr entre las sillas|Usar las cosas de otros sin permiso|Es respeto por los demás.
 ¿Quién apaga los incendios?|Los bomberos|Los panaderos|Los músicos|Los pintores|También hacen rescates.
 Un compañero empuja a otro en la fila. ¿Qué es mejor hacer?|Hablar y buscar a un adulto|Empujarlo más fuerte que él|Reírse del que se cayó|Irse sin decirle a nadie|Se resuelve con palabras y con ayuda.
 ¿Quién siembra la comida que llega a la mesa?|El campesino|El bombero|El piloto|El cantante|Gracias al campo comemos.
-En la biblioteca, ¿qué norma ayuda a todos?|Hablar en voz baja|Correr entre las mesas|Guardar todos los libros|Comer sobre los cuentos|Así los demás pueden leer.
+En la biblioteca, ¿qué norma ayuda a todos?|Hablar en voz baja|Correr entre las mesas|Rayar los libros|Comer sobre los cuentos|Así los demás pueden leer.
 Se dañó un tubo y sale agua en la calle. ¿Quién ayuda?|El plomero|El panadero|El cartero|El dentista|Cada oficio ayuda a la comunidad.
 Rompiste sin querer el vaso de un amigo. ¿Qué haces?|Digo la verdad y ayudo|Lo escondo rápido|Culpo a otro niño|Me voy sin hablar|Decir la verdad y reparar arregla las cosas.
 El semáforo está en rojo para los carros. ¿Qué hacen?|Se detienen|Van más rápido|Pitan y pasan|Dan la vuelta|El rojo protege a quienes cruzan.`);
@@ -132,7 +134,7 @@ e:🥔 🚚 🛒 >> El campo le manda comida a la ciudad.
 e:👕 🔧 🚚 >> Y la ciudad le manda ropa, herramientas y máquinas al campo. ¡Se necesitan!
 vs:RURAL: el campo¦URBANO: la ciudad >> Al campo se le dice zona rural. A la ciudad, zona urbana.`,"El huevo de tu desayuno salió de una finca, viajó en camión y llegó a la tienda.",`
 ¿Cómo se llama la zona del campo?|Rural|Urbana|Marina|Lunar|Urbana es la ciudad.
-¿Qué hay más en la ciudad?|Edificios y buses|Cultivos y vacas|Bosques y ríos|Gallinas y huertas|Viven muchas personas juntas.
+¿Qué se ve más en la ciudad que en el campo?|Edificios y buses|Cultivos y vacas|Bosques y ríos|Gallinas y huertas|Viven muchas personas juntas.
 ¿De dónde viene la papa?|De un cultivo en el campo|De una fábrica de carros|Del mar|De una nube|La siembran los campesinos.
 ¿Por qué se necesitan el campo y la ciudad?|Intercambian productos|Son lugares iguales|Compiten por ganar|No tienen caminos|Uno manda alimentos y la otra, máquinas y servicios.
 ¿Qué trabajo es del campo?|Ordeñar vacas|Manejar el metro|Vender en un centro comercial|Pilotar un avión|Es una labor de la finca.
@@ -192,7 +194,7 @@ e:🟦🟦🟦 >> El área es lo que cabe adentro: cuántos cuadritos la cubren.
 f:5 × 3 = 15 cuadritos >> En un rectángulo multiplicas largo por ancho.
 vs:PERÍMETRO: una cerca¦ÁREA: un tapete >> Piensa así: la cerca va por el borde, el tapete cubre adentro.`,"Un cuarto de 4 m por 3 m: perímetro 14 m, área 12 metros cuadrados.");
 MG_G.c4=[function(){const a=mgR(4,12),b=mgR(2,a-1);return mgN("Perímetro","Un rectángulo mide "+a+" m de largo y "+b+" m de ancho. ¿Cuál es su perímetro?",2*(a+b),[a+b,a*b,2*a+b],a+" + "+b+" + "+a+" + "+b+" = "+2*(a+b)+" m.","m");},
- function(){const a=mgR(3,10),b=mgR(2,8);return mgN("Área","¿Cuántas baldosas de 1 metro cubren un piso de "+a+" m por "+b+" m?",a*b,[2*(a+b),a+b,a*b+a],a+" × "+b+" = "+a*b+".");},
+ function(){const a=mgR(3,10),b=mgR(2,8);return mgN("Área","Un piso mide "+a+" metros de largo y "+b+" metros de ancho. ¿Cuántas baldosas cuadradas de 1 metro de lado lo cubren?",a*b,[2*(a+b),a+b,a*b+a],a+" × "+b+" = "+a*b+".");},
  function(){const x=pick([["poner una cerca alrededor de la finca",1],["cubrir el piso con un tapete",0],["pegar una cinta en el borde de un cuadro",1],["pintar toda una pared",0]]);return mgS("¿Cuál uso?","Quieres "+x[0]+". ¿Qué debes calcular?",x[1]?"El perímetro":"El área",["El perímetro","El área","El peso","La hora"],x[1]?"Va por el borde.":"Cubre todo lo de adentro.");}];
 mgT("c5",3,"MA",4,"🎲","Datos y azar",`
 bar:6,9,4|Lun,Mar,Mié >> Los datos se organizan en tablas y gráficas para entenderlos rápido.
@@ -201,7 +203,7 @@ li:Seguro: siempre pasa¦Posible: puede pasar¦Imposible: nunca pasa >> Y hay co
 e:🔴🔴🔴 🔵 >> En una bolsa con 3 rojas y 1 azul, es más probable sacar una roja.
 e:🎲 >> En un dado, todos los números tienen la misma posibilidad.`,"Sacar un 7 con un dado normal es imposible: solo llega hasta 6.");
 MG_G.c5=[MG_G.a5[0],function(){const a=mgR(4,8),b=mgR(1,3);return mgS("Más probable","En una bolsa hay "+a+" bolas rojas y "+b+" azules. Sin mirar, ¿qué es más probable?","Sacar una roja",["Sacar una azul","Es igual","Sacar una verde"],"Hay más rojas que azules.");},
- function(){const x=pick([["sacar 7 con un dado normal","Imposible"],["que después del lunes sea martes","Seguro"],["que mañana llueva","Posible"],["que un pez viva sin agua un año","Imposible"],["sacar sello con una moneda","Posible"]]);return mgS("Seguro, posible o imposible","¿Cómo es "+x[0]+"?",x[1],["Seguro","Posible","Imposible","No tiene respuesta"],"Seguro pasa siempre, posible puede pasar e imposible no pasa nunca.");}];
+ function(){const x=pick([["Lanzas un dado y sale 7","Imposible"],["Después del lunes sigue el martes","Seguro"],["Mañana llueve","Posible"],["Lanzas una moneda y cae sello","Posible"],["Sacas una bola verde de una bolsa que solo tiene bolas verdes","Seguro"],["Sacas una bola roja de una bolsa con bolas rojas y azules","Posible"],["Sacas una bola negra de una bolsa que solo tiene bolas blancas","Imposible"]]);return mgS("Seguro, posible o imposible","«"+x[0]+"». ¿Eso es seguro, posible o imposible?",x[1],["Seguro","Posible","Imposible"],"Seguro pasa siempre, posible puede pasar e imposible no pasa nunca.");}];
 mgT("c6",3,"CN",1,"🌻","Las plantas trabajan",`
 li:Raíz: toma agua¦Tallo: la lleva¦Hoja: hace el alimento¦Flor: forma semillas >> Cada parte de la planta tiene un trabajo.
 e:☀️ 💧 🌬️ ➡️ 🍬 >> En las hojas ocurre la fotosíntesis: con sol, agua y aire hacen azúcar.
@@ -329,4 +331,4 @@ e:👩 💪 >> También lucharon mujeres valientes, como Policarpa Salavarrieta.
 ¿Qué objeto se recuerda en la historia del 20 de julio de 1810?|Un florero|Una corona|Una espada|Una campana|El Florero de Llorente encendió la pelea en Bogotá.
 ¿Qué batalla se celebra el 7 de agosto?|La Batalla de Boyacá|La Batalla de Waterloo|La Batalla de Troya|La Batalla de Lepanto|Fue en 1819 y aseguró la independencia.
 ¿Quién dirigió el ejército libertador?|Simón Bolívar|Cristóbal Colón|El rey de España|Gonzalo Jiménez de Quesada|Lo llamaron el Libertador.
-¿Qué pasó primero?|Vivían aquí los pueblos indígenas|Llegó Cristóbal Colón|Fue el grito de independencia|Fue la Batalla de Boyacá|Vivían aquí miles de años antes.`);
+¿Qué pasó primero en la historia de Colombia?|Vivían aquí los pueblos indígenas|Llegó Cristóbal Colón|Fue el grito de independencia|Fue la Batalla de Boyacá|Vivían aquí miles de años antes.`);

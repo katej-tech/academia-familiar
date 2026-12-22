@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="13.3.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="13.4.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -209,6 +209,7 @@ function numToEs(n){
 function speechText(t){
  t=String(t==null?"":t).replace(/<br\s*\/?>/gi,". ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g," y ");
  t=t.replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu," ").replace(/_{2,}/g," … ");
+ t=t.replace(/([=+×÷−]\s*)\?/g,"$1cuánto ").replace(/\b(\d+)\.?º/g,function(m,n){return ["","primero","segundo","tercero","cuarto","quinto","sexto","séptimo","octavo","noveno","décimo"][+n]||n;});
  t=t.replace(/\s*\+\s*/g," más ").replace(/(\d)\s*[−–-]\s*(?=\d)/g,"$1 menos ").replace(/\s*[×✖]\s*/g," por ").replace(/\s*÷\s*/g," dividido entre ").replace(/\s*=\s*/g," es igual a ");
  t=t.replace(/\b\d{1,3}(?:\.\d{3})+\b/g,function(m){return numToEs(+m.replace(/\./g,""));});
  t=t.replace(/\d+/g,function(m){return m.length<=9?numToEs(+m):m;});
@@ -257,103 +258,123 @@ function speakLangDevice(langId,text,onEnd){
 /* ============ MOTOR DE CONTENIDO INFINITO (IA + banco fijo + adaptativo) ============ */
 /* Cada "tema" sabe pedirle a Gemini preguntas nuevas, y tiene un respaldo fijo. */
 const KID_TOPICS={
- sumas2:{name:"Sumas",emoji:"➕",prompt:"sumas de 2 cifras (resultado menor a 100) para un niño de 6-7 años en primero",
+ sumas2:{name:"Sumas",emoji:"➕",prompt:"sumas de 2 cifras (resultado menor a 100)",
    fallback:()=>{const M=diffMax([10,20,30,45,60]);const a=2+rnd(M),b=2+rnd(M);return mcq(a+" + "+b+" = ?",a+b);}},
- restas2:{name:"Restas",emoji:"➖",prompt:"restas simples sin prestar para un niño de 6-7 años, resultado positivo",
+ restas2:{name:"Restas",emoji:"➖",prompt:"restas simples sin prestar, resultado positivo",
    fallback:()=>{const M=diffMax([10,20,30,45,60]);const a=5+rnd(M),b=1+rnd(a-1);return mcq(a+" − "+b+" = ?",a-b);}},
- restapres:{name:"Restas prestando",emoji:"🔄",prompt:"restas de 2 cifras que requieren prestar/llevar, para niño de 7 años, resultado positivo",
+ restapres:{name:"Restas prestando",emoji:"🔄",prompt:"restas de 2 cifras que requieren prestar/llevar, resultado positivo",
    fallback:()=>{let a,b;do{a=20+rnd(70);b=5+rnd(a-5);}while((a%10)>=(b%10));return mcq(a+" − "+b+" = ?",a-b);}},
- sumas3:{name:"Sumas de 3 cifras",emoji:"🧮",prompt:"sumas de 3 cifras (100-999) para niño de 7 años",
+ sumas3:{name:"Sumas de 3 cifras",emoji:"🧮",prompt:"sumas de 3 cifras (100-999)",
    fallback:()=>{const a=100+rnd(400),b=100+rnd(400);return mcq(a+" + "+b+" = ?",a+b);}},
- multi:{name:"Inicio multiplicación",emoji:"✖️",prompt:"multiplicaciones muy fáciles (tablas del 2, 3 y 5, factores hasta 5) explicadas como grupos, para niño de 7 años",
+ multi:{name:"Inicio multiplicación",emoji:"✖️",prompt:"multiplicaciones muy fáciles (tablas del 2, 3 y 5, factores hasta 5) explicadas como grupos",
    fallback:()=>{const tablas=diffMax([[2],[2,5],[2,3,5],[2,3,4,5],[2,3,4,5,6,10]]);const t=pick(tablas),n=1+rnd(diffMax([3,4,5,5,9]));return mcq(t+" × "+n+" = ?",t*n,t+" grupos de "+n);}},
- ordinales:{name:"Ordinales",emoji:"🥇",prompt:"preguntas de números ordinales (primero a décimo) con ejemplos de carreras o filas, para niño de 6-7 años",
-   fallback:()=>pick([mcq("Si llegas después del 1°, ¿en qué lugar vas?","2°",null,["2°","3°","1°","4°"]),mcq("El que gana la carrera llega…","1°",null,["1°","3°","5°","2°"]),mcq("Después del 3° viene el…","4°",null,["4°","2°","5°","6°"])])},
- izqder:{name:"Ubicación",emoji:"↔️",prompt:"preguntas sobre izquierda/derecha, arriba/abajo y sobre/debajo de objetos, con animalitos y emojis, para niño de 6 años",
+ ordinales:{name:"Ordinales",emoji:"🥇",prompt:"preguntas de números ordinales (primero a décimo) con ejemplos de carreras o filas",
+   fallback:()=>genOrdinal()},
+ izqder:{name:"Ubicación",emoji:"↔️",prompt:"preguntas sobre izquierda/derecha, arriba/abajo y sobre/debajo de objetos, con animalitos y emojis",
    fallback:()=>genSpatial()},
- mayorMenor:{name:"Mayor y menor",emoji:"🐊",prompt:"comparar números con mayor que (>), menor que (<) e igual (=), números hasta 100, explicado como el cocodrilo que se come al más grande, para niño de 6-7 años",
+ mayorMenor:{name:"Mayor y menor",emoji:"🐊",prompt:"comparar números con mayor que (>), menor que (<) e igual (=), números hasta 100, explicado como el cocodrilo que se come al más grande",
    fallback:()=>genCompare()},
- diasES:{name:"Días (español)",emoji:"📅",prompt:"preguntas sobre los días de la semana en español (orden, antes/después) para niño de 6-7 años",
-   fallback:()=>pick([mcq("¿Qué día viene después del lunes?","Martes",null,["Martes","Domingo","Viernes","Jueves"]),mcq("¿Qué día va antes del sábado?","Viernes",null,["Viernes","Domingo","Lunes","Martes"]),mcq("¿Cuántos días tiene la semana?","7",null,["7","5","10","30"])])},
- mesesES:{name:"Meses (español)",emoji:"🗓️",prompt:"preguntas sobre los meses del año en español (orden, cuál va antes/después) para niño de 7 años",
-   fallback:()=>pick([mcq("¿Qué mes viene después de enero?","Febrero",null,["Febrero","Marzo","Diciembre","Abril"]),mcq("¿Con qué mes empieza el año?","Enero",null,["Enero","Diciembre","Junio","Marzo"]),mcq("¿Cuántos meses tiene el año?","12",null,["12","10","7","24"])])},
- logica:{name:"Lógica",emoji:"🧩",prompt:"acertijos de lógica simple (cuál no pertenece, el más grande, secuencias cortas) con emojis, para niño de 6-7 años",
+ diasES:{name:"Días (español)",emoji:"📅",prompt:"preguntas sobre los días de la semana en español (orden, antes/después)",
+   fallback:()=>genCiclo("día",["lunes","martes","miércoles","jueves","viernes","sábado","domingo"])},
+ mesesES:{name:"Meses (español)",emoji:"🗓️",prompt:"preguntas sobre los meses del año en español (orden, cuál va antes/después)",
+   fallback:()=>genCiclo("mes",["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"])},
+ logica:{name:"Lógica",emoji:"🧩",prompt:"acertijos de lógica simple (cuál no pertenece, el más grande, secuencias cortas) con emojis",
    fallback:()=>{const q=pick(LOGIC_KID);return{q:q.q,pic:q.scene,ops:q.ops.slice(),a:q.a};}},
- acertijos:{name:"Acertijos",emoji:"🕵️",prompt:"adivinanzas infantiles clásicas en español, cortas, con rima y respuesta de objeto o animal cotidiano, para niño de 6-7 años",
+ acertijos:{name:"Acertijos",emoji:"🕵️",prompt:"adivinanzas infantiles clásicas en español, cortas, con rima y respuesta de objeto o animal cotidiano",
    fallback:()=>genRiddle()},
- ciclo_agua:{name:"Ciclo del agua",emoji:"💧",prompt:"preguntas sobre el ciclo del agua (el sol evapora el agua, se forman las nubes, llueve, el agua vuelve al río y al mar) explicado muy simple para niño de 6-7 años",
+ ciclo_agua:{name:"Ciclo del agua",emoji:"💧",prompt:"preguntas sobre el ciclo del agua (el sol evapora el agua, se forman las nubes, llueve, el agua vuelve al río y al mar)",
    fallback:()=>{const x=pick(CICLO_AGUA_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}},
- cuerpo_es:{name:"El cuerpo",emoji:"🫀",prompt:"preguntas sobre las partes del cuerpo humano y para qué sirven (ojos para ver, oídos para oír, corazón, huesos, pulmones) para niño de 6-7 años",
+ cuerpo_es:{name:"El cuerpo",emoji:"🫀",prompt:"preguntas sobre las partes del cuerpo humano y para qué sirven (ojos para ver, oídos para oír, corazón, huesos, pulmones)",
    fallback:()=>{const x=pick(CUERPO_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}},
- natura:{name:"Naturaleza",emoji:"🌿",prompt:"preguntas de ciencias naturales muy simples (animales y dónde viven, qué necesitan las plantas, día y noche, reciclaje) para niño de 6-7 años",
+ natura:{name:"Naturaleza",emoji:"🌿",prompt:"preguntas de ciencias naturales muy simples (animales y dónde viven, qué necesitan las plantas, día y noche, reciclaje)",
    fallback:()=>{const x=pick(NATURA_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}},
- secuencias:{name:"Secuencias",emoji:"➡️",prompt:"completar secuencias numéricas con patrones (sumar 2, 4, 5 o 10, o restar de 2 en 2) para niño de 7 años, como '2, 6, 10, 14, ___'",
+ secuencias:{name:"Secuencias",emoji:"➡️",prompt:"completar secuencias numéricas con patrones (sumar 2, 4, 5 o 10, o restar de 2 en 2), como '2, 6, 10, 14, ___'",
    fallback:()=>Math.random()<.7?genSecuenciaNum():(()=>{const q=pick(SEQUENCES);return{q:"¿Qué sigue? "+q.show.join(" "),ops:q.ops.slice(),a:q.a};})()},
- sustantivos:{name:"Sustantivos",emoji:"🏷️",prompt:"identificar sustantivos (nombres de personas, animales o cosas) frente a verbos o adjetivos, para niño de 6-7 años de primero",
+ sustantivos:{name:"Sustantivos",emoji:"🏷️",prompt:"identificar sustantivos (nombres de personas, animales o cosas) frente a verbos o adjetivos",
    fallback:()=>genSustantivo()},
- silabas:{name:"Sílabas trabadas",emoji:"🔤",prompt:"sílabas trabadas o combinadas (fr, br, cr, tr, pl, bl, cl, gl, gr, pr, fl, dr) reconociéndolas en palabras, para niño de 6-7 años",
+ silabas:{name:"Sílabas trabadas",emoji:"🔤",prompt:"sílabas trabadas o combinadas (fr, br, cr, tr, pl, bl, cl, gl, gr, pr, fl, dr) reconociéndolas en palabras",
    fallback:()=>genSilaba()},
- ortografia:{name:"Ortografía",emoji:"✏️",prompt:"escritura correcta de palabras comunes (b/v, c/s/z, ll/y, g/j, h) eligiendo la forma bien escrita, para niño de 7 años",
+ ortografia:{name:"Ortografía",emoji:"✏️",prompt:"escritura correcta de palabras comunes (b/v, c/s/z, ll/y, g/j, h) eligiendo la forma bien escrita",
    fallback:()=>genOrtografia()},
- narracion:{name:"La narración",emoji:"📖",prompt:"elementos de la narración (qué es una narración, personajes, narrador, y los géneros narrativo, dramático y lírico de forma muy simple) para niño de 7 años",
+ narracion:{name:"La narración",emoji:"📖",prompt:"elementos de la narración (qué es una narración, personajes, narrador, y los géneros narrativo, dramático y lírico de forma muy simple)",
    fallback:()=>genNarracion()},
- numpalabra:{name:"Leer números",emoji:"🔢",prompt:"leer números del 10 al 99 escritos en palabras (por ejemplo 54 = cincuenta y cuatro) para niño de 7 años",
+ numpalabra:{name:"Leer números",emoji:"🔢",prompt:"leer números del 10 al 99 escritos en palabras (por ejemplo 54 = cincuenta y cuatro)",
    fallback:()=>genNumPalabra()},
- palabra_num:{name:"Letras a números",emoji:"✍️",prompt:"convertir un número escrito en palabras a su cifra (por ejemplo cincuenta y cuatro = 54), del 10 al 99, para niño de segundo de primaria",
+ palabra_num:{name:"Letras a números",emoji:"✍️",prompt:"convertir un número escrito en palabras a su cifra (por ejemplo cincuenta y cuatro = 54), del 10 al 99",
    fallback:()=>genPalabraNum()},
- problemas2:{name:"Problemas",emoji:"🧩",prompt:"problemas matemáticos cortos con contexto de la vida diaria (sumar, restar o multiplicar grupos) con números hasta 99, indicando la técnica (cuándo sumar, restar o multiplicar), para niño de segundo de primaria",
+ problemas2:{name:"Problemas",emoji:"🧩",prompt:"problemas matemáticos cortos con contexto de la vida diaria (sumar, restar o multiplicar grupos) con números hasta 99, indicando la técnica (cuándo sumar, restar o multiplicar)",
    fallback:()=>genProblema2()},
- cuerpo_partes:{name:"Partes del cuerpo",emoji:"🧍",prompt:"identificar partes del cuerpo y dónde quedan (espalda, codo, rodilla, hombro, tobillo, muñeca, nuca, talón, mejillas, frente, pantorrilla) para niño de segundo de primaria",
+ cuerpo_partes:{name:"Partes del cuerpo",emoji:"🧍",prompt:"identificar partes del cuerpo y dónde quedan (espalda, codo, rodilla, hombro, tobillo, muñeca, nuca, talón, mejillas, frente, pantorrilla)",
    fallback:()=>genCuerpoParte()},
- sistemas:{name:"Sistemas del cuerpo",emoji:"🫀",prompt:"sistemas del cuerpo humano y para qué sirven (respiratorio-pulmones, digestivo-estómago, circulatorio-corazón, óseo-huesos, nervioso-cerebro) para niño de segundo de primaria",
+ sistemas:{name:"Sistemas del cuerpo",emoji:"🫀",prompt:"sistemas del cuerpo humano y para qué sirven (respiratorio-pulmones, digestivo-estómago, circulatorio-corazón, óseo-huesos, nervioso-cerebro)",
    fallback:()=>genSistema()},
- geografia:{name:"Geografía",emoji:"🌎",prompt:"trivia de geografía para niño de segundo de primaria en Colombia (continentes, océanos, el mapa, la brújula, planeta Tierra, capital de Colombia, países vecinos, montañas, desierto y río) muy sencillo",
+ geografia:{name:"Geografía",emoji:"🌎",prompt:"trivia de geografía (continentes, océanos, el mapa, la brújula, planeta Tierra, capital de Colombia, países vecinos, montañas, desierto y río) muy sencillo",
    fallback:()=>genGeo()},
- sociales:{name:"Sociales",emoji:"🏙️",prompt:"trivia de ciencias sociales para niño de segundo de primaria en Colombia (normas de convivencia, la familia, profesiones y oficios, símbolos del país, ciudad y campo, cuidar el ambiente, respeto) muy sencillo",
+ sociales:{name:"Sociales",emoji:"🏙️",prompt:"trivia de ciencias sociales (normas de convivencia, la familia, profesiones y oficios, símbolos del país, ciudad y campo, cuidar el ambiente, respeto) muy sencillo",
    fallback:()=>genSociales()},
- cultura:{name:"Cultura general",emoji:"💡",prompt:"trivia de cultura general para niño de 7-8 años (animales, naturaleza, datos curiosos sencillos, conteo básico) con una sola respuesta correcta",
+ cultura:{name:"Cultura general",emoji:"💡",prompt:"trivia de cultura general (animales, naturaleza, datos curiosos sencillos, conteo básico) con una sola respuesta correcta",
    fallback:()=>genCultura()},
- informatica:{name:"Informática",emoji:"💻",prompt:"informática básica para niño de segundo de primaria (mouse, teclado, pantalla, portátil, parlantes, internet, guardar archivos, apps, y seguridad básica en internet) muy sencillo",
+ informatica:{name:"Informática",emoji:"💻",prompt:"informática básica (mouse, teclado, pantalla, portátil, parlantes, internet, guardar archivos, apps, y seguridad básica en internet) muy sencillo",
    fallback:()=>genInfo()},
- poligonos:{name:"Polígonos",emoji:"🔷",prompt:"tipos de polígonos (triángulo, cuadrado, rectángulo, pentágono, hexágono, octágono, sus lados y vértices, y que el círculo NO es polígono) para niño de segundo de primaria",
+ poligonos:{name:"Polígonos",emoji:"🔷",prompt:"tipos de polígonos (triángulo, cuadrado, rectángulo, pentágono, hexágono, octágono, sus lados y vértices, y que el círculo NO es polígono)",
    fallback:()=>genPoligono()},
  diagramas:{name:"Diagramas de barras",emoji:"📊",noAI:true,prompt:"leer diagramas de barras",
    fallback:()=>genBarrasQ()}, // siempre usa el generador local: dibuja un diagrama SVG real (la IA no puede dibujarlo)
- alimentos:{name:"Los alimentos",emoji:"🥗",prompt:"la pirámide alimenticia, clasificación de los alimentos (frutas, verduras, proteínas, lácteos), qué son los carbohidratos y las grasas, y la cadena alimenticia (herbívoros, carnívoros, omnívoros, las plantas producen su alimento) para niño de segundo de primaria",
+ alimentos:{name:"Los alimentos",emoji:"🥗",prompt:"la pirámide alimenticia, clasificación de los alimentos (frutas, verduras, proteínas, lácteos), qué son los carbohidratos y las grasas, y la cadena alimenticia (herbívoros, carnívoros, omnívoros, las plantas producen su alimento)",
    fallback:()=>genAlimentos()},
- tierra:{name:"La Tierra y el espacio",emoji:"🌍",prompt:"la Tierra y sus movimientos (rotación=día y noche, traslación=el año), la Luna, el Sol, las estrellas y el sistema solar (planetas, Mercurio más cerca, Júpiter el más grande) para niño de segundo de primaria",
+ tierra:{name:"La Tierra y el espacio",emoji:"🌍",prompt:"la Tierra y sus movimientos (rotación=día y noche, traslación=el año), la Luna, el Sol, las estrellas y el sistema solar (planetas, Mercurio más cerca, Júpiter el más grande)",
    fallback:()=>genTierra()},
- banderas:{name:"Banderas",emoji:"🏳️",prompt:"reconocer banderas de países conocidos (Colombia, México, Argentina, Brasil, España, Estados Unidos, Perú, Chile) para niño de segundo de primaria",
+ banderas:{name:"Banderas",emoji:"🏳️",prompt:"reconocer banderas de países conocidos (Colombia, México, Argentina, Brasil, España, Estados Unidos, Perú, Chile)",
    fallback:()=>genBandera()},
- capitales:{name:"Capitales",emoji:"🏛️",prompt:"capitales de países de América Latina y España (Colombia-Bogotá, Perú-Lima, México-Ciudad de México) para niño de segundo de primaria",
+ capitales:{name:"Capitales",emoji:"🏛️",prompt:"capitales de países de América Latina y España (Colombia-Bogotá, Perú-Lima, México-Ciudad de México)",
    fallback:()=>genCapital()},
- decenas:{name:"Decenas",emoji:"🔟",prompt:"sumas de decenas exactas (10+20, 40+30) para niño de 7 años",
+ decenas:{name:"Decenas",emoji:"🔟",prompt:"sumas de decenas exactas (10+20, 40+30)",
    fallback:()=>genDecenas()},
- tiempo:{name:"El tiempo",emoji:"🕐",prompt:"medición del tiempo (el reloj, 24 horas en un día, 12 meses, 7 días, y los tiempos pasado, presente y futuro) para niño de 7 años",
+ tiempo:{name:"El tiempo",emoji:"🕐",prompt:"medición del tiempo (el reloj, 24 horas en un día, 12 meses, 7 días, y los tiempos pasado, presente y futuro)",
    fallback:()=>genTiempo()},
  // INGLÉS (con audio)
- en_animals:{name:"Animales (EN)",emoji:"🐶",en:true,prompt:"vocabulario de animales en inglés MUY básicos y conocidos (dog, cat, fish, bird, cow, horse) para niño de 6 años principiante absoluto",
+ en_animals:{name:"Animales (EN)",emoji:"🐶",en:true,prompt:"vocabulario de animales en inglés MUY básicos y conocidos (dog, cat, fish, bird, cow, horse) para principiante absoluto",
    fallback:()=>enMCQ(EN_VOCAB.animals)},
- en_colors:{name:"Colores (EN)",emoji:"🎨",en:true,prompt:"colores en inglés básicos para niño de 6 años principiante",
+ en_colors:{name:"Colores (EN)",emoji:"🎨",en:true,prompt:"colores en inglés básicos para principiante",
    fallback:()=>enMCQ(EN_VOCAB.colors)},
- en_body:{name:"Cuerpo (EN)",emoji:"🧍",en:true,prompt:"partes del cuerpo en inglés básicas (hand, eye, nose, mouth, foot, ear, hair) para niño de 6 años",
+ en_body:{name:"Cuerpo (EN)",emoji:"🧍",en:true,prompt:"partes del cuerpo en inglés básicas (hand, eye, nose, mouth, foot, ear, hair)",
    fallback:()=>enMCQ(EN_VOCAB.body)},
- en_house:{name:"La casa (EN)",emoji:"🏠",en:true,prompt:"partes de la casa en inglés básicas (door, window, bed, table, chair, kitchen, bathroom) para niño de 7 años",
+ en_house:{name:"La casa (EN)",emoji:"🏠",en:true,prompt:"partes de la casa en inglés básicas (door, window, bed, table, chair, kitchen, bathroom)",
    fallback:()=>enMCQ([["door","puerta","🚪"],["window","ventana","🪟"],["bed","cama","🛏️"],["table","mesa","🪑"],["chair","silla","🪑"],["kitchen","cocina","🍳"]])},
  en_numbers:{name:"Números (EN)",emoji:"🔢",en:true,prompt:()=>enNumPromptText(),
    fallback:()=>enNumChallenge()},
- en_vowels:{name:"Vocales (EN)",emoji:"🔤",en:true,prompt:"las vocales en inglés (a-e-i-o-u) y su sonido, con palabras de ejemplo simples, para niño de 7 años",
+ en_vowels:{name:"Vocales (EN)",emoji:"🔤",en:true,prompt:"las vocales en inglés (a-e-i-o-u) y su sonido, con palabras de ejemplo simples",
    fallback:()=>pick([enMCQ([["apple","manzana","🍎"]]),enMCQ([["egg","huevo","🥚"]]),enMCQ([["orange","naranja","🍊"]])])},
- en_days:{name:"Días (EN)",emoji:"📆",en:true,prompt:"días de la semana en inglés (Monday-Sunday) para niño de 7 años principiante",
+ en_days:{name:"Días (EN)",emoji:"📆",en:true,prompt:"días de la semana en inglés (Monday-Sunday) para principiante",
    fallback:()=>enMCQ([["Monday","lunes","1️⃣"],["Tuesday","martes","2️⃣"],["Friday","viernes","5️⃣"],["Sunday","domingo","☀️"]])},
- en_phrases:{name:"Frases (EN)",emoji:"💬",en:true,prompt:"frases de saludo y cortesía MUY básicas en inglés (hello, thank you, good morning) para niño de 6-7 años",
+ en_phrases:{name:"Frases (EN)",emoji:"💬",en:true,prompt:"frases de saludo y cortesía MUY básicas en inglés (hello, thank you, good morning)",
    fallback:()=>{const p=pick(EN_PHRASES);return enMCQ([[p[0],p[1],"💬"]]);}}
 };
+/* reglas de claridad para TODA pregunta de la IA y filtro local: una pregunta que hace dudar a un adulto no sirve
+   («en 849, ¿cuánto vale el 4?» puede ser 4 o 40) */
+const Q_RULES="Reglas de claridad: la pregunta es una frase completa que se entiende sola y a la primera; solo una opción se puede defender como correcta, incluso para un adulto exigente; las otras tres son errores creíbles que un niño podría cometer, nunca absurdos ni chistosos; las cuatro opciones son del mismo tipo y de largo parecido; nada tan obvio que no enseñe algo; no uses «¿cuánto vale el [cifra]?»: di «¿en qué puesto está?» o muestra la suma con un número que falta; si hay cantidades, repite qué se cuenta (¿cuántas canicas…?); no nombres dibujos que el niño no ve; nada de «todas» o «ninguna de las anteriores».";
+function qOk(x){if(!x||!x.q||!x.ops||x.a==null||x.a<0||x.ops.length<3)return false;const q=String(x.q).trim(),o=x.ops.map(function(v){return String(v==null?"":v).trim();});
+ return q.length>=8&&o.every(Boolean)&&new Set(o).size===o.length&&!/cu[aá]nto vale (el|la cifra) \d/i.test(q)&&!/(todas|ninguna) (de )?las anteriores/.test(o.join("|").toLowerCase());}
+function genOrdinal(){const N=["primero","segundo","tercero","cuarto","quinto","sexto","séptimo","octavo","noveno","décimo"],T=rnd(4);
+ const near=function(i){return shuffled(N.filter(function(_,k){return k!==i&&Math.abs(k-i)<=3;})).slice(0,3);},Q=function(q,i){return mcq(q,N[i],null,[N[i]].concat(near(i)));};
+ if(T===0){const i=1+rnd(8);return Q("En una carrera llegas justo después del "+N[i-1]+". ¿En qué puesto llegas?",i);}
+ if(T===1){const i=rnd(9);return Q("En una carrera llegas justo antes del "+N[i+1]+". ¿En qué puesto llegas?",i);}
+ if(T===2){const i=1+rnd(9);return Q((i===1?"Llegó 1 corredor":"Llegaron "+i+" corredores")+" antes que tú. ¿En qué puesto llegas?",i);}
+ const i=2+rnd(7),o=numOps(i,[i+1,i-1,i+2]);return{q:"En una fila eres el "+N[i]+". ¿Cuántas personas hay delante de ti?",ops:o.ops,a:o.a};}
+function genCiclo(nm,L){const n=L.length,D=nm==="día",i=rnd(n),at=function(k){return L[(k+n*2)%n];},el=function(k){return(D?"el ":"")+at(k);},de=function(k){return(D?"del ":"de ")+at(k);},T=rnd(5);
+ /* no: lo que ya se nombra en la pregunta no puede ser opción */
+ const Q=function(q,k,no){return mcq(q,at(k),null,[at(k)].concat(shuffled([k-3,k-2,k-1,k+1,k+2,k+3].filter(function(x){return (no||[]).map(at).indexOf(at(x))<0;}).map(at)).filter(function(x,z,a){return a.indexOf(x)===z&&x!==at(k);}).slice(0,3)));};
+ if(T===0)return Q("¿Qué "+nm+" sigue después "+de(i)+"?",i+1,[i]);
+ if(T===1)return Q("¿Qué "+nm+" va justo antes "+de(i)+"?",i-1,[i]);
+ if(T===2)return Q("¿Qué "+nm+" va entre "+el(i-1)+" y "+el(i+1)+"?",i,[i-1,i+1]);
+ if(D)return T===3?Q("Hoy es "+at(i)+". ¿Qué día será pasado mañana?",i+2,[i]):Q("Hoy es "+at(i)+". ¿Qué día fue ayer?",i-1,[i]);
+ if(T===3){const k=1+rnd(11),o=numOps(k+1,[k,k+2,k+3]);return{q:"Enero es el mes 1. ¿Qué número de mes es "+L[k]+"?",ops:o.ops,a:o.a};}
+ return Q("Estamos en "+at(i)+". ¿En qué mes estaremos dentro de 2 meses?",i+2,[i]);}
 /* helpers para construir preguntas */
 function mcq(q,ans,hint,fixedOps){
  let ops;
  if(fixedOps)ops=fixedOps.slice();
- else{const set=new Set([ans]);while(set.size<4){const d=ans+(1+rnd(5))*(Math.random()<.5?-1:1);if(d>=0)set.add(d);}ops=[...set].map(String);}
+ else ops=numOps(ans).ops;
  ops=shuffled(ops);return{q,ops,a:ops.indexOf(String(ans)),hint};}
 function enMCQ(pool){const w=pick(pool);return{q:'¿Qué significa "'+w[0]+'"?',ops:shuffled([w[1],...pickN(["perro","casa","sol","agua","rojo","mano","mesa","cinco","gato","leche"].filter(x=>x!==w[1]),2)]),a:-1,word:w[0],pic:w[2]||"🔊",es:w[1],en:true,fixAns:w[1]};}
 function pickN(arr,n){return shuffled(arr).slice(0,n);}
@@ -420,7 +441,7 @@ async function buildChallenges(topicKey,n){
    const avoid=seen.slice(-18);
    const variedad=["la vida diaria","animales","comida","juguetes","deportes","la familia","la naturaleza","la escuela"][Math.floor(Math.random()*8)];
    const noRepetir=avoid.length?(' MUY IMPORTANTE: NO repitas ni parafrasees estas preguntas que ya se usaron: '+avoid.map(q=>'"'+q+'"').join("; ")+'. Inventa preguntas DISTINTAS y frescas.'):'';
-   const obj=await geminiJSON('Eres un tutor de primaria. Crea '+n+' preguntas de opción múltiple NUEVAS y variadas sobre: '+promptText+'. Usa contextos variados (por ejemplo: '+variedad+') para que cada vez sean diferentes. Ajusta la dificultad al nivel '+adlvl()+' de 5 (1 muy fácil, 5 reto) según cómo va el niño. Cada una con 4 opciones y una sola correcta. Lenguaje español sencillo y frases cortas.'+noRepetir+' Responde SOLO JSON válido sin markdown: {"items":[{"q":"pregunta","ops":["correcta","incorrecta","incorrecta","incorrecta"],"a":0}]} . El índice "a" indica cuál opción es correcta.');
+   const obj=await geminiJSON('Eres un tutor de primaria. Crea '+n+' preguntas de opción múltiple NUEVAS y variadas sobre: '+promptText+'. Usa contextos variados (por ejemplo: '+variedad+') para que cada vez sean diferentes. Ajusta la dificultad al nivel '+adlvl()+' de 5 (1 muy fácil, 5 reto) según cómo va el niño. Cada una con 4 opciones y una sola correcta. Lenguaje español sencillo y frases cortas. '+Q_RULES+noRepetir+' Responde SOLO JSON válido sin markdown: {"items":[{"q":"pregunta","ops":["correcta","incorrecta","incorrecta","incorrecta"],"a":0}]} . El índice "a" indica cuál opción es correcta.');
    if(obj.items&&obj.items.length){
     let items=obj.items.map(it=>{
      const q=stripHTML(it.q);
@@ -428,6 +449,7 @@ async function buildChallenges(topicKey,n){
      const correct=opsClean[it.a];const ops=shuffled(opsClean);
      return{q,ops,a:ops.indexOf(correct),word:topic.en?firstEnWord(q):null};});
     // descarta las que ya salieron antes
+    items=items.filter(qOk);if(!items.length)throw 0;
     const fresh=items.filter(it=>!seen.includes(String(it.q).toLowerCase().trim()));
     const finalItems=fresh.length?fresh:items;
     aiRemember(topicKey,finalItems.map(it=>it.q));

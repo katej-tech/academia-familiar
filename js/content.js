@@ -1,3 +1,8 @@
+/* banco compacto: pregunta|dibujo|correcta|otra|otra[|otra]; las opciones salen barajadas en cada uso */
+function qB(t){return t.trim().split("\n").map(function(l){const p=l.split("|");return{q:p[0],pic:p[1],ops:p.slice(2),a:0};});}
+function qMix(x){const ok=x.ops[x.a],s=shuffled(x.ops);return Object.assign({},x,{ops:s,a:s.indexOf(ok)});}
+/* opciones numéricas creíbles: errores típicos (±1, ±10, cifras al revés), nunca números al azar que se descartan de un vistazo */
+function numOps(ans,extra){const o=[ans],W=(extra||[]).concat(shuffled(ans>=20?[ans+10,ans-10,ans+1,ans-1]:[ans+1,ans-1,ans+2,ans-2]),[ans+3,ans+4,ans+5]);W.forEach(function(w){if(o.length<4&&w>=0&&w===Math.round(w)&&o.indexOf(w)<0)o.push(w);});const s=shuffled(o).map(String);return{ops:s,a:s.indexOf(String(ans))};}
 /* ============ CONTENIDO ============ */
 const MESES=[["enero","January"],["febrero","February"],["marzo","March"],["abril","April"],["mayo","May"],["junio","June"],["julio","July"],["agosto","August"],["septiembre","September"],["octubre","October"],["noviembre","November"],["diciembre","December"]];
 const VOCAL_WORDS=[["A","🐝 Abeja"],["A","🌳 Árbol"],["A","💍 Anillo"],["E","🐘 Elefante"],["E","⭐ Estrella"],["E","🪜 Escalera"],["I","🏝️ Isla"],["I","🧲 Imán"],["I","⛪ Iglesia"],["O","🐻 Oso"],["O","👁️ Ojo"],["O","🌊 Ola"],["U","🍇 Uva"],["U","💅 Uña"],["U","1️⃣ Uno"]];
@@ -35,14 +40,16 @@ const SEQUENCES=[
  {show:["5","10","15","❓"],ops:["20","25","16"],a:0},
  {show:["🐶","🐱","🐶","🐱","❓"],ops:["🐶","🐱","🐭"],a:0}];
 const LOGIC_KID=[
- {q:"¿Cuál NO pertenece al grupo?",scene:"🍎🍌🍇🚗",ops:["🚗","🍎","🍇"],a:0,say:"manzana, banano, uva… ¿y un carro?"},
- {q:"¿Cuál es el más grande?",scene:"🐘🐭🐜",ops:["🐘","🐭","🐜"],a:0,say:"¿elefante, ratón u hormiga?"},
- {q:"Si hoy es lunes, ¿qué día es mañana?",scene:"📅",ops:["Martes","Domingo","Viernes"],a:0},
- {q:"¿Qué usas cuando llueve?",scene:"🌧️",ops:["☂️","🕶️","🩴"],a:0},
- {q:"Primero te pones las medias. ¿Y después?",scene:"🧦",ops:["👟","🧤","🎩"],a:0},
- {q:"¿Cuál NO pertenece?",scene:"🐶🐱🛏️🐰",ops:["🛏️","🐶","🐰"],a:0},
- {q:"Ana es más alta que Luis. ¿Quién es más bajito?",scene:"👧🧒",ops:["Luis","Ana","Los dos"],a:0},
- {q:"¿Cuál flota en el agua?",scene:"💧",ops:["🛟","🪨","🔑"],a:0,say:"¿el salvavidas, la roca o la llave?"}];
+ {"q": "¿Cuál NO es del grupo?", "scene": "🍎🍌🍇🥕", "ops": ["🥕", "🍎", "🍇"], "a": 0, "say": "manzana, banano, uva y zanahoria. ¿Cuál no es una fruta?"},
+ {"q": "¿Cuál NO es del grupo?", "scene": "🐶🐱🐟🐰", "ops": ["🐟", "🐶", "🐰"], "a": 0, "say": "perro, gato, pez y conejo. ¿Cuál vive en el agua?"},
+ {"q": "¿Cuál NO es del grupo?", "scene": "🚗🚌✈️🚲", "ops": ["✈️", "🚗", "🚲"], "a": 0, "say": "carro, bus, avión y bicicleta. ¿Cuál no va por la calle?"},
+ {"q": "Ana es más alta que Luis. Luis es más alto que Sara. ¿Quién es la más baja?", "scene": "👧🧒👧", "ops": ["Sara", "Ana", "Luis"], "a": 0},
+ {"q": "Tomás llegó antes que Juan. Juan llegó antes que Emi. ¿Quién llegó de primero?", "scene": "🏁", "ops": ["Tomás", "Juan", "Emi"], "a": 0},
+ {"q": "Si hoy es jueves, ¿qué día es pasado mañana?", "scene": "📅", "ops": ["Sábado", "Viernes", "Domingo"], "a": 0},
+ {"q": "Todos los perros de la finca son cafés. Toby es un perro de la finca. ¿De qué color es Toby?", "scene": "🐶", "ops": ["Café", "Blanco", "No se puede saber"], "a": 0},
+ {"q": "En una caja hay 1 bola roja y 3 azules. Sacas una sin mirar. ¿Qué color es más fácil que salga?", "scene": "🔴🔵🔵🔵", "ops": ["Azul", "Rojo", "Verde"], "a": 0},
+ {"q": "Tengo 3 camisetas y 1 pantalón. ¿Cuántas camisetas más que pantalones tengo?", "scene": "👕👕👕👖", "ops": ["2", "4", "3"], "a": 0},
+ {"q": "En una fila, Vera es la tercera. ¿Cuántas personas hay delante de ella?", "scene": "🧍🧍🧍", "ops": ["2", "3", "4"], "a": 0}];
 const PROBLEMS_KID=[
  {q:"Ana tiene 3 globos 🎈🎈🎈 y le regalan 2 más 🎈🎈. ¿Cuántos tiene ahora?",ops:["5","4","6"],a:0},
  {q:"Hay 6 galletas 🍪 y te comes 2. ¿Cuántas quedan?",ops:["4","3","5"],a:0},

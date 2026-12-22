@@ -24,20 +24,20 @@ const SILABAS_TRABADAS={
  GR:[["grande","🐘"],["tigre","🐯"],["grillo","🦗"]],
  PR:[["primo","👦"],["premio","🏆"],["princesa","👸"]],
  FL:[["flor","🌸"],["flecha","🏹"],["flauta","🎶"]],
- DR:[["dragón","🐲"],["piedra","🪨"],["dragón","🐉"]]};
+ DR:[["dragón","🐲"],["piedra","🪨"],["cuadro","🖼️"]]};
 function genSilaba(){
  const keys=Object.keys(SILABAS_TRABADAS);
  const k=pick(keys);
  const w=pick(SILABAS_TRABADAS[k]);
  const others=shuffled(keys.filter(x=>x!==k)).slice(0,2);
  const ops=shuffled([k,...others]);
- return{q:'¿Qué sílaba trabada tiene la palabra "'+w[0]+'"?',pic:w[1],ops,a:ops.indexOf(k)};
+ return{q:'¿Qué dos letras suenan juntas en la palabra "'+w[0]+'"?',pic:w[1],ops,a:ops.indexOf(k)};
 }
 
 /* ---- ORTOGRAFÍA (¿cómo se escribe?) ---- */
 const ORTOGRAFIA=[
- ["lápiz","lapis","✏️"],["vaca","baca","🐄"],["gato","jato","🐱"],["queso","keso","🧀"],
- ["casa","caza","🏠"],["zapato","sapato","👟"],["árbol","arbol","🌳"],["jirafa","girafa","🦒"],
+ ["lápiz","lapis","✏️"],["ventana","bentana","🪟"],["gato","jato","🐱"],["queso","keso","🧀"],
+ ["cepillo","sepillo","🪥"],["zapato","sapato","👟"],["árbol","arbol","🌳"],["jirafa","girafa","🦒"],
  ["ballena","vallena","🐳"],["huevo","uevo","🥚"],["llave","yave","🔑"],["cebra","sebra","🦓"],
  ["bicicleta","vicicleta","🚲"],["abeja","aveja","🐝"],["guitarra","gitarra","🎸"],["nariz","naris","👃"]];
 function genOrtografia(){
@@ -47,15 +47,17 @@ function genOrtografia(){
 }
 
 /* ---- LA NARRACIÓN y sus elementos ---- */
-const NARRACION_QS=[
- {q:"¿Qué es una narración?",ops:["Un cuento o una historia 📖","Una canción 🎵","Un número 🔢"],a:0},
- {q:"¿Quiénes participan en una historia?",ops:["Los personajes 🧑","Los colores 🎨","Los números 🔢"],a:0},
- {q:"El que cuenta la historia es el…",ops:["Narrador 🗣️","Pintor 🎨","Cantante 🎤"],a:0},
- {q:"Las obras para ser REPRESENTADAS (teatro) son…",ops:["Dramáticas 🎭","Narrativas 📖","Líricas 🎵"],a:0},
- {q:"Las obras que NARRAN historias son…",ops:["Narrativas 📖","Dramáticas 🎭","Líricas 🎵"],a:0},
- {q:"Las obras que expresan SENTIMIENTOS (poemas) son…",ops:["Líricas 🎵","Narrativas 📖","Dramáticas 🎭"],a:0},
- {q:"Donde ocurre la historia se llama…",ops:["El lugar 🏞️","El número","El color"],a:0},
- {q:"Un cuento empieza, tiene un problema y…",ops:["un final ✅","un número","un color"],a:0}];
+const NARRACION_QS=qB(`
+¿Cómo se llama quien cuenta lo que pasa en un cuento?|🗣️|El narrador|El lector|El dibujante|El título
+¿Cómo se llaman las personas o los animales que viven la historia?|🧑|Los personajes|Los autores|Los títulos|Los lectores
+En un cuento, un perrito se pierde y al final vuelve a casa. ¿Cuál es el problema?|🐶|El perrito se perdió|El perrito es café|El perrito volvió a casa|El cuento es corto
+¿En qué orden van las partes de un cuento?|📖|Inicio, problema y final|Final, inicio y problema|Problema, final e inicio|Final, problema e inicio
+«Había una vez una niña que vivía en un bosque». ¿Qué parte del cuento es?|🌲|El inicio|El problema|El final|El título
+«Y desde ese día, los dos fueron amigos». ¿Qué parte del cuento parece?|🤝|El final|El inicio|El título|El problema
+¿Dónde ocurre la historia de un pulpo que busca una perla?|🐙|En el mar|En la selva|En un salón de clase|En la Luna
+Para presentar una historia en un teatro, ¿qué hacen los actores?|🎭|Representan a los personajes|Leen en silencio|Dibujan la portada|Escriben una noticia
+Un texto con versos y rimas que habla de lo que se siente es…|🎵|un poema|una noticia|una receta|un cuento
+¿Para qué sirve el título de un cuento?|🏷️|Para dar una idea de qué trata|Para contar el final|Para decir cuántas hojas tiene|Para nombrar al lector`);
 function genNarracion(){const x=pick(NARRACION_QS);return{q:x.q,ops:x.ops.slice(),a:x.a};}
 
 /* ---- LEER NÚMEROS (número ↔ palabra) ---- */
@@ -82,21 +84,25 @@ function genNumPalabra(){
 /* ---- DECENAS EXACTAS (20 + 30) ---- */
 function genDecenas(){
  const a=(1+rnd(7))*10;const b=(1+rnd(Math.min(8,(90-a)/10|0)||1))*10;
- return mcq(a+" + "+b+" = ?",a+b);
+ const s=a+b,o=numOps(s,shuffled([s+10,s-10,Math.abs(a-b)||s+20,s+20]));return{q:a+" + "+b+" = ?",ops:o.ops,a:o.a,hint:null};
 }
 
 /* ---- EL TIEMPO (reloj, horas, días, pasado/presente/futuro) ---- */
-const TIEMPO_QS=[
- {q:"¿Con qué medimos el tiempo?",pic:"🕐",ops:["El reloj","La regla 📏","La balanza ⚖️"],a:0},
- {q:"¿Cuántas horas tiene un día?",pic:"🌞🌙",ops:["24 horas","12 horas","10 horas"],a:0},
- {q:"¿Cuántos meses tiene el año?",pic:"🗓️",ops:["12 meses","6 meses","31 días"],a:0},
- {q:"¿Cuántos días tiene la semana?",pic:"📅",ops:["7 días","5 días","10 días"],a:0},
- {q:"El tiempo que YA pasó es el…",pic:"⏪",ops:["Pasado","Presente","Futuro"],a:0},
- {q:"El tiempo que vivimos AHORA es el…",pic:"⏺️",ops:["Presente","Pasado","Futuro"],a:0},
- {q:"El tiempo que AÚN no llega es el…",pic:"⏩",ops:["Futuro","Pasado","Presente"],a:0},
- {q:"\"Ayer jugué\" está en tiempo…",pic:"🌜",ops:["Pasado","Presente","Futuro"],a:0},
- {q:"\"Mañana iré\" está en tiempo…",pic:"🌅",ops:["Futuro","Pasado","Presente"],a:0},
- {q:"¿Qué día viene después del miércoles?",pic:"📆",ops:["Jueves","Lunes","Domingo"],a:0}];
+const TIEMPO_QS=qB(`
+¿Cuántas horas tiene un día completo?|🌞|24|12|10|60
+¿Cuántos minutos tiene una hora?|⏰|60|100|30|24
+¿Cuántos minutos son media hora?|⏰|30|15|50|60
+¿Cuántos meses tiene un año?|🗓️|12|10|7|30
+¿Cuántos días tienen dos semanas?|📅|14|7|10|12
+¿Qué dura más?|⏳|Un mes|Una semana|Un día|Una hora
+¿Qué dura menos?|⏱️|Un minuto|Una hora|Un día|Un recreo
+«Ayer jugué en el parque». ¿Cuándo pasó?|⏪|En el pasado|En el presente|En el futuro
+«Mañana iré al zoológico». ¿Cuándo pasa?|⏩|En el futuro|En el pasado|En el presente
+«Ahora estoy leyendo». ¿Cuándo pasa?|⏺️|En el presente|En el pasado|En el futuro
+Entras a clase a las 7 y sales a las 12. ¿Cuántas horas estuviste?|🏫|5|7|12|19
+Hoy es martes. ¿Qué día fue ayer?|📆|Lunes|Miércoles|Domingo|Jueves
+Hoy es viernes. ¿Qué día será pasado mañana?|📆|Domingo|Sábado|Lunes|Miércoles
+¿Qué comida haces por la mañana?|🌅|El desayuno|El almuerzo|La cena|Las onces`);
 function genTiempo(){const x=pick(TIEMPO_QS);return{q:x.q,pic:x.pic,ops:x.ops.slice(),a:x.a};}
 
 /* ---- SECUENCIAS NUMÉRICAS (patrones +2, +4, +5, +10, -2…) como en el examen ---- */
@@ -115,37 +121,34 @@ function genSecuenciaNum(){
 }
 
 /* ============ SEGUNDO GRADO: CUERPO HUMANO ============ */
-const CUERPO_PARTES=[
- {q:"¿Con qué parte VEMOS?",pic:"👀",ops:["Los ojos","La nariz","El codo"],a:0},
- {q:"¿Con qué parte OLEMOS?",pic:"👃",ops:["La nariz","Los ojos","Las manos"],a:0},
- {q:"¿Con qué parte ESCUCHAMOS?",pic:"👂",ops:["Las orejas","La boca","Los pies"],a:0},
- {q:"¿Con qué parte CAMINAMOS?",pic:"🦶",ops:["Los pies","Las manos","Las orejas"],a:0},
- {q:"¿Con qué parte AGARRAMOS las cosas?",pic:"✋",ops:["Las manos","Los pies","La espalda"],a:0},
- {q:"¿Con qué MASTICAMOS la comida?",pic:"😁",ops:["Los dientes","Los ojos","Las rodillas"],a:0},
- {q:"¿Dónde tienes el CODO?",pic:"💪",ops:["En el brazo","En el pie","En la cabeza"],a:0},
- {q:"¿Dónde tienes la RODILLA?",pic:"🦵",ops:["En la pierna","En la mano","En la cara"],a:0},
- {q:"La ESPALDA está…",pic:"🧍",ops:["Detrás del cuerpo","En la cara","En los pies"],a:0},
- {q:"El CUELLO une la cabeza con…",pic:"🧍",ops:["El cuerpo","El pie","La mano"],a:0},
- {q:"¿Dónde tienes los DEDOS?",pic:"✋",ops:["En las manos y los pies","En la cabeza","En la espalda"],a:0},
- {q:"¿Cuántos ojos tenemos?",pic:"👀",ops:["Dos","Uno","Cinco"],a:0},
- {q:"El pelo está en la…",pic:"🧑",ops:["Cabeza","Pierna","Mano"],a:0},
- {q:"¿Con qué parte HABLAMOS?",pic:"👄",ops:["La boca","La nariz","La oreja"],a:0}];
+const CUERPO_PARTES=qB(`
+¿Qué parte une el brazo con el tronco?|💪|El hombro|La rodilla|El tobillo|El cuello
+¿Qué parte se dobla en la mitad del brazo?|💪|El codo|La rodilla|El hombro|La muñeca
+¿Qué parte se dobla en la mitad de la pierna?|🦵|La rodilla|El codo|El tobillo|La cadera
+¿Qué parte une la pierna con el pie?|🦶|El tobillo|La muñeca|La rodilla|El talón
+¿Qué parte une la mano con el brazo?|✋|La muñeca|El tobillo|El codo|El hombro
+¿Qué parte queda detrás del pecho?|🧍|La espalda|El ombligo|La frente|La rodilla
+¿Qué parte une la cabeza con el tronco?|🧍|El cuello|La cintura|El hombro|El codo
+¿Dónde queda la frente?|🙂|Encima de los ojos|Debajo de la boca|Detrás de la cabeza|Al lado de la oreja
+¿Dónde queda el talón?|🦶|En la parte de atrás del pie|En la punta de los dedos|En la mitad de la pierna|En la mano
+¿Cuáles son las tres partes grandes del cuerpo?|🧍|Cabeza, tronco y extremidades|Ojos, nariz y boca|Manos, pies y dedos|Pelo, piel y uñas
+Los brazos y las piernas se llaman…|🏃|extremidades|articulaciones|órganos|sentidos
+El codo y la rodilla permiten doblar el cuerpo. Se llaman…|🤸|articulaciones|músculos|órganos|sentidos`);
 function genCuerpoParte(){const x=pick(CUERPO_PARTES);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
-const SISTEMAS_QS=[
- {q:"¿Qué órgano usamos para RESPIRAR?",pic:"🫁",ops:["Los pulmones","El estómago","Los huesos"],a:0},
- {q:"El sistema RESPIRATORIO sirve para…",pic:"🌬️",ops:["Respirar (tomar aire)","Comer","Caminar"],a:0},
- {q:"¿A dónde llega la comida cuando comemos?",pic:"🍎",ops:["Al estómago","A los pulmones","Al cerebro"],a:0},
- {q:"El sistema DIGESTIVO sirve para…",pic:"🍽️",ops:["Digerir la comida","Respirar","Pensar"],a:0},
- {q:"¿Qué órgano bombea la sangre?",pic:"🫀",ops:["El corazón","El estómago","Los huesos"],a:0},
- {q:"El sistema que lleva la sangre por el cuerpo es el…",pic:"❤️",ops:["Circulatorio","Digestivo","Respiratorio"],a:0},
- {q:"¿Qué le da forma y sostén al cuerpo?",pic:"🦴",ops:["Los huesos (sistema óseo)","La piel","El pelo"],a:0},
- {q:"¿Qué órgano usamos para PENSAR?",pic:"🧠",ops:["El cerebro","El corazón","El pie"],a:0},
- {q:"El cerebro es parte del sistema…",pic:"🧠",ops:["Nervioso","Digestivo","Óseo"],a:0},
- {q:"¿Por dónde entra el aire al respirar?",pic:"👃",ops:["La nariz y la boca","Las orejas","Los ojos"],a:0},
- {q:"¿Qué hacen los músculos?",pic:"💪",ops:["Nos ayudan a movernos","Nos hacen pensar","Digieren la comida"],a:0},
- {q:"¿Cuántos pulmones tenemos?",pic:"🫁",ops:["Dos","Uno","Cinco"],a:0},
- {q:"La sangre viaja por unos tubitos llamados…",pic:"🩸",ops:["Venas","Huesos","Dientes"],a:0},
- {q:"Los dientes son parte del sistema…",pic:"🦷",ops:["Digestivo (mastican la comida)","Respiratorio","Nervioso"],a:0}];
+const SISTEMAS_QS=qB(`
+¿Qué hacen los pulmones con el aire?|🫁|Toman el oxígeno|Lo convierten en comida|Lo guardan para siempre|Lo mandan a los huesos
+¿Por dónde pasa el aire antes de llegar a los pulmones?|🌬️|Por la tráquea|Por el estómago|Por las venas|Por el intestino
+¿Cuál es el camino de la comida?|🍎|Boca, estómago e intestino|Estómago, boca y pulmones|Boca, corazón y huesos|Nariz, pulmones e intestino
+¿Qué hace el estómago?|🍽️|Deshace la comida|Bombea la sangre|Toma el aire|Mueve los brazos
+¿Qué órgano empuja la sangre por todo el cuerpo?|🫀|El corazón|El estómago|El cerebro|El pulmón
+¿Por dónde viaja la sangre?|🩸|Por las venas y las arterias|Por los huesos y los dientes|Por la tráquea|Por el intestino
+¿Cómo se llama el conjunto de todos los huesos?|🦴|Esqueleto|Músculo|Cerebro|Tronco
+¿Qué huesos protegen el corazón y los pulmones?|🦴|Las costillas|Los del pie|Los de la mano|Los de la rodilla
+¿Qué hueso protege el cerebro?|🧠|El cráneo|La costilla|La rodilla|El codo
+¿Qué hace el cerebro?|🧠|Da las órdenes al cuerpo|Deshace la comida|Limpia el aire|Lleva la sangre
+Tocas algo muy caliente y quitas la mano rápido. ¿Quién dio la orden?|🔥|El sistema nervioso|El sistema digestivo|El sistema respiratorio|El esqueleto
+¿Qué jala los huesos para que te muevas?|💪|Los músculos|Los pulmones|Las venas|Los dientes
+Corres y tu corazón late más rápido. ¿Por qué?|🏃|Los músculos necesitan más oxígeno|El corazón se cansó de latir|Los huesos crecen al correr|El estómago tiene hambre`);
 function genSistema(){const x=pick(SISTEMAS_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
 
 /* letras → cifras (al revés de leer números) */
@@ -157,83 +160,87 @@ function genPalabraNum(){
  return{q:'¿Qué número es "'+numEs(n)+'"?',ops,a:ops.indexOf(correct)};}
 
 /* problemas matemáticos con contexto (segundo grado) — con técnica/pista */
-function opsFor(ans){const set=new Set([ans]);while(set.size<4){const d=ans+(1+rnd(4))*(Math.random()<.5?-1:1);if(d>=0)set.add(d);}const ops=shuffled([...set]).map(String);return{ops,a:ops.indexOf(String(ans))};}
+function opsFor(ans){return numOps(ans);}
 const PROB_NAMES=["Ana","Pedro","Lucía","Mateo","Sara","Tomás","Valentina","Samuel","Isabela","Nico"];
-function pn(){return pick(PROB_NAMES);}
+function pn(no){let x;do{x=pick(PROB_NAMES);}while(x===no);return x;}
 function genProblema2(){
- const tipo=rnd(10),A=pn(),B=pn();
- if(tipo===0){const a=10+rnd(40),b=5+rnd(30);const o=opsFor(a+b);return{q:A+" tiene "+a+" stickers y le regalan "+b+". ¿Cuántos tiene ahora?",ops:o.ops,a:o.a,pic:"⭐",tip:"Le DAN más → se SUMA: "+a+" + "+b};}
- if(tipo===1){const a=20+rnd(50),b=5+rnd(15);const o=opsFor(a-b);return{q:"Hay "+a+" galletas y se comen "+b+". ¿Cuántas quedan?",ops:o.ops,a:o.a,pic:"🍪",tip:"Se QUITAN → se RESTA: "+a+" − "+b};}
+ const tipo=rnd(10),A=pn(),B=pn(A);
+ if(tipo===0){const a=10+rnd(40),b=5+rnd(30);const o=opsFor(a+b);return{q:A+" tiene "+a+" stickers y le regalan "+b+" más. ¿Cuántos stickers tiene ahora?",ops:o.ops,a:o.a,pic:"⭐",tip:"Le DAN más → se SUMA: "+a+" + "+b};}
+ if(tipo===1){const a=20+rnd(50),b=5+rnd(15);const o=opsFor(a-b);return{q:"Hay "+a+" galletas en la caja y se comen "+b+". ¿Cuántas galletas quedan?",ops:o.ops,a:o.a,pic:"🍪",tip:"Se QUITAN → se RESTA: "+a+" − "+b};}
  if(tipo===2){const g=2+rnd(4),c=2+rnd(5);const o=opsFor(g*c);return{q:"Hay "+g+" cajas con "+c+" pelotas cada una. ¿Cuántas pelotas en total?",ops:o.ops,a:o.a,pic:"⚽",tip:"Grupos iguales → se MULTIPLICA: "+g+" × "+c};}
- if(tipo===3){const total=20+rnd(30),parte=5+rnd(10);const o=opsFor(total-parte);return{q:A+" tenía "+total+" dulces y repartió "+parte+". ¿Cuántos le quedan?",ops:o.ops,a:o.a,pic:"🍬",tip:"Repartió (se van) → se RESTA: "+total+" − "+parte};}
- if(tipo===4){const a=8+rnd(20),b=3+rnd(a-2);const o=opsFor(a-b);return{q:A+" tiene "+a+" carritos y "+B+" tiene "+b+". ¿Cuántos carritos MÁS tiene "+A+"?",ops:o.ops,a:o.a,pic:"🚗",tip:"¿Cuántos MÁS? → se RESTA: "+a+" − "+b};}
- if(tipo===5){const a=5+rnd(20);const o=opsFor(a*2);return{q:A+" tiene "+a+" figuritas y "+B+" tiene el DOBLE. ¿Cuántas tiene "+B+"?",ops:o.ops,a:o.a,pic:"🎴",tip:"El DOBLE → se multiplica por 2: "+a+" × 2"};}
- if(tipo===6){const gr=2+rnd(4),cu=(2+rnd(4));const total=gr*cu;const o=opsFor(cu);return{q:"Hay "+total+" manzanas para repartir en "+gr+" canastas iguales. ¿Cuántas van en cada canasta?",ops:o.ops,a:o.a,pic:"🍎",tip:"Repartir en partes iguales → se DIVIDE: "+total+" ÷ "+gr};}
+ if(tipo===3){const total=20+rnd(30),parte=5+rnd(10);const o=opsFor(total-parte);return{q:A+" tenía "+total+" dulces y les dio "+parte+" a sus amigos. ¿Cuántos dulces le quedan?",ops:o.ops,a:o.a,pic:"🍬",tip:"Repartió (se van) → se RESTA: "+total+" − "+parte};}
+ if(tipo===4){const a=8+rnd(20),b=3+rnd(a-2);const o=opsFor(a-b);return{q:A+" tiene "+a+" carritos y "+B+" tiene "+b+". ¿Cuántos carritos más que "+B+" tiene "+A+"?",ops:o.ops,a:o.a,pic:"🚗",tip:"¿Cuántos MÁS? → se RESTA: "+a+" − "+b};}
+ if(tipo===5){const a=5+rnd(20);const o=opsFor(a*2);return{q:A+" tiene "+a+" láminas y "+B+" tiene el doble. ¿Cuántas láminas tiene "+B+"?",ops:o.ops,a:o.a,pic:"🎴",tip:"El DOBLE → se multiplica por 2: "+a+" × 2"};}
+ if(tipo===6){const gr=2+rnd(4),cu=(2+rnd(4));const total=gr*cu;const o=opsFor(cu);return{q:"Guardas "+total+" manzanas en "+gr+" canastas, la misma cantidad en cada una. ¿Cuántas manzanas van en cada canasta?",ops:o.ops,a:o.a,pic:"🍎",tip:"Repartir en partes iguales → se DIVIDE: "+total+" ÷ "+gr};}
  if(tipo===7){const a=5+rnd(15),b=5+rnd(15),c=3+rnd(10);const o=opsFor(a+b+c);return{q:A+" leyó "+a+" páginas el lunes, "+b+" el martes y "+c+" el miércoles. ¿Cuántas leyó en total?",ops:o.ops,a:o.a,pic:"📖",tip:"En total (todo junto) → se SUMA: "+a+" + "+b+" + "+c};}
  if(tipo===8){const precio=3+rnd(8),cant=2+rnd(4);const o=opsFor(precio*cant);return{q:"Un helado cuesta "+precio+" monedas. ¿Cuánto cuestan "+cant+" helados?",ops:o.ops,a:o.a,pic:"🍦",tip:cant+" veces el precio → se MULTIPLICA: "+precio+" × "+cant};}
  const tenia=15+rnd(30),gasto=5+rnd(10);const o=opsFor(tenia-gasto);return{q:A+" tenía "+tenia+" monedas y gastó "+gasto+" en un juguete. ¿Cuántas le quedan?",ops:o.ops,a:o.a,pic:"🪙",tip:"Gastó (se van) → se RESTA: "+tenia+" − "+gasto};}
 
 /* ============ SEGUNDO GRADO: SOCIALES, GEOGRAFÍA Y CULTURA GENERAL (trivias) ============ */
-const GEO_QS=[
- {q:"¿Cómo se llama el planeta donde vivimos?",pic:"🌍",ops:["La Tierra","La Luna","El Sol"],a:0},
- {q:"¿En qué país vives?",pic:"🌎",ops:["Colombia","La casa","El colegio"],a:0},
- {q:"¿Qué nos muestra dónde están los lugares?",pic:"🗺️",ops:["El mapa","El reloj","El plato"],a:0},
- {q:"El agua grandota y salada es el…",pic:"🌊",ops:["Mar","Vaso","Charco"],a:0},
- {q:"¿Dónde hay mucha arena para jugar?",pic:"🏖️",ops:["La playa","La cocina","El salón"],a:0},
- {q:"Lo más alto que vemos a lo lejos son las…",pic:"⛰️",ops:["Montañas","Sillas","Mesas"],a:0},
- {q:"¿Qué sale en el día y nos da luz?",pic:"☀️",ops:["El sol","La luna","Las estrellas"],a:0},
- {q:"¿Qué vemos en el cielo de noche?",pic:"🌙",ops:["La luna y las estrellas","El sol","El arcoíris"],a:0},
- {q:"El lugar con muchas casas y edificios es la…",pic:"🏙️",ops:["Ciudad","Cueva","Nube"],a:0},
- {q:"El agua que corre por la tierra es el…",pic:"🏞️",ops:["Río","Mar","Desierto"],a:0},
- {q:"¿De qué color es el pasto y los árboles?",pic:"🌳",ops:["Verde","Morado","Negro"],a:0}];
+const GEO_QS=qB(`
+¿Cuál es la capital de Colombia?|🏛️|Bogotá|Medellín|Cali|Cartagena
+¿En qué continente está Colombia?|🌎|En América|En África|En Europa|En Asia
+¿Cuál de estos países es vecino de Colombia?|🗺️|Ecuador|México|España|Japón
+¿Qué dos mares u océanos tiene Colombia?|🌊|El mar Caribe y el océano Pacífico|El océano Índico y el Ártico|Solo el mar Caribe|Ninguno
+En un mapa hay una mancha azul muy grande. ¿Qué representa casi siempre?|🗺️|Un mar o un océano|Un bosque|Un desierto|Una ciudad
+En un mapa, una línea azul delgada que cruza la tierra es…|🏞️|un río|una carretera|una montaña|un puente
+¿Qué es una isla?|🏝️|Tierra rodeada de agua|Agua rodeada de tierra|Una montaña con nieve|Un terreno plano y seco
+¿Qué es un lago?|🏞️|Agua rodeada de tierra|Tierra rodeada de agua|Un río que cae|Un mar muy frío
+¿Cómo se llama una montaña que puede echar lava?|🌋|Volcán|Valle|Llanura|Playa
+¿Dónde llueve muy poco y casi no hay plantas?|🏜️|En el desierto|En la selva|En la playa|En el páramo
+¿Dónde hay muchos árboles, llueve mucho y viven muchos animales?|🌴|En la selva|En el desierto|En la ciudad|En el polo
+¿Cuál de estas ciudades de Colombia tiene playa?|🏖️|Cartagena|Bogotá|Medellín|Tunja
+¿Qué es más grande?|🌍|Un continente|Un país|Una ciudad|Un barrio
+Ordena del más pequeño al más grande.|🏘️|Barrio, ciudad, país|País, ciudad, barrio|Ciudad, barrio, país|País, barrio, ciudad`);
 function genGeo(){const x=pick(GEO_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
-const SOC_QS=[
- {q:"En clase, para hablar levantamos la…",pic:"🙋",ops:["Mano","Silla","Mesa"],a:0},
- {q:"¿Quiénes te cuidan y te quieren en casa?",pic:"👨‍👩‍👧",ops:["Mi familia","Los carros","Los juguetes"],a:0},
- {q:"La basura se bota en la…",pic:"🗑️",ops:["Caneca","Cama","Ventana"],a:0},
- {q:"El que apaga el fuego y nos ayuda es el…",pic:"👨‍🚒",ops:["Bombero","Payaso","Cocinero"],a:0},
- {q:"¿Quién te enseña en el colegio?",pic:"👩‍🏫",ops:["La profesora","El perro","El vecino"],a:0},
- {q:"A los amigos los tratamos…",pic:"🤝",ops:["Con cariño","A los golpes","Con gritos"],a:0},
- {q:"Cuando alguien te ayuda dices…",pic:"🙏",ops:["Gracias","Quítate","Nada"],a:0},
- {q:"¿Quién cura a las personas enfermas?",pic:"👩‍⚕️",ops:["El doctor","El bombero","El cartero"],a:0},
- {q:"¿Dónde vas a aprender cada día?",pic:"🏫",ops:["Al colegio","Al circo","Al mar"],a:0},
- {q:"Antes de cruzar la calle hay que…",pic:"🚦",ops:["Mirar a los dos lados","Correr sin mirar","Cerrar los ojos"],a:0},
- {q:"En el carro nos ponemos el…",pic:"🚗",ops:["Cinturón","Sombrero","Zapato"],a:0},
- {q:"¿Quién trae las cartas a la casa?",pic:"📬",ops:["El cartero","El doctor","El profesor"],a:0}];
+const SOC_QS=qB(`
+El semáforo de los peatones está en rojo y no vienen carros. ¿Qué haces?|🚦|Espero a que cambie|Cruzo corriendo|Cruzo despacio|Cierro los ojos y paso
+Tu amigo opina distinto a ti. ¿Qué es mejor?|🤝|Escucharlo y dar mi opinión|Gritar más fuerte|No volver a hablarle|Obligarlo a pensar igual
+¿Cuál es un derecho de todos los niños?|📚|Ir a la escuela|Manejar un carro|Trabajar en una fábrica|Votar por el presidente
+¿Cuál es un deber en tu casa?|🏠|Ayudar a ordenar mis cosas|Tener un televisor propio|Acostarme muy tarde|Dejar los platos en el piso
+¿Quién dirige un colegio?|🏫|El rector o la rectora|El alcalde|El policía|El médico
+Alguien está muy enfermo y necesita ir al hospital. ¿A quién se llama?|🚑|A la ambulancia|Al cartero|Al panadero|Al carpintero
+¿Quién construye muebles de madera?|🪑|El carpintero|El plomero|El panadero|El conductor
+¿Para qué sirve un hospital?|🏥|Para atender a los enfermos|Para enseñar a leer|Para vender ropa|Para guardar carros
+¿Qué lugar es de todos y debemos cuidar entre todos?|🌳|El parque|La casa del vecino|El cuarto de mi hermano|La tienda de don Luis
+Hay una sola pelota y tres niños quieren jugar. ¿Qué es más justo?|⚽|Turnarse|Que juegue el más grande|Que juegue el más rápido|Esconder la pelota
+Encuentras una maleta que no es tuya en el salón. ¿Qué haces?|🎒|La entrego a la profesora|Me la llevo a casa|Miro qué tiene y la dejo|La escondo
+¿Cómo se llaman los papás de tus papás?|👵|Abuelos|Primos|Tíos|Sobrinos
+El hijo de tu tía es tu…|👦|primo|hermano|sobrino|abuelo
+¿Quién gobierna una ciudad o un pueblo?|🏛️|El alcalde o la alcaldesa|El rector|El bombero|El gerente del banco`);
 function genSociales(){const x=pick(SOC_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
-const CULT_QS=[
- {q:"¿Cuántas patas tiene una araña?",pic:"🕷️",ops:["Ocho","Seis","Cuatro"],a:0},
- {q:"¿Qué animal es el más grande del mar?",pic:"🐋",ops:["La ballena","El pez payaso","El cangrejo"],a:0},
- {q:"¿Cuántos días tiene una semana?",pic:"📅",ops:["Siete","Cinco","Doce"],a:0},
- {q:"El animal que dice 'muu' y nos da leche es la…",pic:"🐄",ops:["Vaca","Gallina","Oveja"],a:0},
- {q:"En el día está el sol y en la noche sale la…",pic:"🌙",ops:["Luna","Nube","Arena"],a:0},
- {q:"¿Qué fruta es amarilla y curva?",pic:"🍌",ops:["Banano","Manzana","Uva"],a:0},
- {q:"¿Cuántos colores tiene el arcoíris?",pic:"🌈",ops:["Siete","Tres","Diez"],a:0},
- {q:"El rey de la selva es el…",pic:"🦁",ops:["León","Conejo","Ratón"],a:0},
- {q:"El agua muy fría se vuelve…",pic:"🧊",ops:["Hielo","Vapor","Piedra"],a:0},
- {q:"¿Qué insecto hace miel?",pic:"🐝",ops:["La abeja","La mosca","La hormiga"],a:0},
- {q:"¿Cuánto es una docena?",pic:"🥚",ops:["Doce","Diez","Seis"],a:0},
- {q:"¿Qué necesita una planta para crecer?",pic:"🌱",ops:["Agua y sol","Solo oscuridad","Helado"],a:0},
- {q:"El pájaro que no vuela pero nada y vive en el frío es el…",pic:"🐧",ops:["Pingüino","Águila","Loro"],a:0},
- {q:"¿De qué color se ponen las hojas en otoño?",pic:"🍂",ops:["Café y naranja","Azules","Moradas"],a:0}];
+const CULT_QS=qB(`
+¿Cuántas patas tiene una araña?|🕷️|8|6|4|10
+¿Cuántas patas tiene una hormiga?|🐜|6|8|4|10
+¿Cuál es el animal más grande del mundo?|🐋|La ballena azul|El elefante|La jirafa|El tiburón blanco
+¿Cuál es el animal más alto?|🦒|La jirafa|El elefante|El caballo|El avestruz
+¿Qué ave no vuela, pero nada muy bien?|🐧|El pingüino|El águila|El loro|El colibrí
+¿Cuánto es una docena?|🥚|12|10|6|20
+¿Cuántos colores se nombran en el arcoíris?|🌈|7|3|10|5
+Mezclas pintura azul y amarilla. ¿Qué color sale?|🎨|Verde|Morado|Naranja|Café
+Mezclas pintura roja y amarilla. ¿Qué color sale?|🎨|Naranja|Verde|Morado|Gris
+¿Con qué instrumento soplas para que suene?|🎶|La flauta|El tambor|La guitarra|El piano
+¿Qué instrumento tiene cuerdas?|🎸|La guitarra|El tambor|La flauta|Las maracas
+¿De qué se hace el chocolate?|🍫|Del cacao|Del café|Del maíz|Del trigo
+¿De qué se hace la arepa?|🌽|Del maíz|De la papa|Del cacao|Del arroz
+¿De dónde sale la lana de un saco?|🐑|De la oveja|De la vaca|Del algodón|Del árbol
+¿Cuántos jugadores de un equipo empiezan un partido de fútbol en la cancha?|⚽|11|5|9|15
+¿Cuántos años son un siglo?|⏳|100|10|50|1.000`);
 function genCultura(){const x=pick(CULT_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
 
 /* ============ SEGUNDO GRADO: INFORMÁTICA BÁSICA ============ */
-const INFO_QS=[
- {q:"¿Para qué sirve el mouse o ratón?",pic:"🖱️",ops:["Para mover el puntero y hacer clic","Para escuchar música","Para escribir cartas"],a:0},
- {q:"¿Con qué escribimos en el computador?",pic:"⌨️",ops:["El teclado","La pantalla","El mouse"],a:0},
- {q:"La parte donde vemos las cosas es la…",pic:"🖥️",ops:["Pantalla","Tecla","Bocina"],a:0},
- {q:"Para apagar bien el computador hay que…",pic:"🔌",ops:["Usar el botón de apagar","Desconectarlo de golpe","Darle golpes"],a:0},
- {q:"Un computador pequeño que llevamos a todos lados es el…",pic:"💻",ops:["Portátil","Televisor","Refrigerador"],a:0},
- {q:"Para escuchar el sonido usamos…",pic:"🔊",ops:["Los parlantes o audífonos","El teclado","El mouse"],a:0},
- {q:"Internet sirve para…",pic:"🌐",ops:["Buscar información y comunicarnos","Cocinar","Dormir"],a:0},
- {q:"Si alguien que no conoces te escribe en internet, debes…",pic:"🛡️",ops:["No dar tus datos y avisar a un adulto","Darle tu dirección","Mandarle fotos"],a:0},
- {q:"Cuando terminas un trabajo en el computador hay que…",pic:"💾",ops:["Guardarlo","Borrarlo","Romperlo"],a:0},
- {q:"Un programa para dibujar o jugar es una…",pic:"📱",ops:["Aplicación (app)","Silla","Ventana"],a:0},
- {q:"La tecla larga que hace los espacios es la…",pic:"⌨️",ops:["Barra espaciadora","Tecla mágica","Pantalla"],a:0},
- {q:"Si pasas mucho tiempo frente a la pantalla debes…",pic:"👀",ops:["Descansar la vista cada rato","Acercarte mucho","Apagar la luz"],a:0},
- {q:"Las carpetas en el computador sirven para…",pic:"📁",ops:["Ordenar y guardar archivos","Comer","Dibujar"],a:0},
- {q:"Para hacer clic se usa el botón…",pic:"🖱️",ops:["Del mouse","Del televisor","De la nevera"],a:0}];
+const INFO_QS=qB(`
+¿Para qué sirve el mouse?|🖱️|Para mover la flecha y hacer clic|Para escribir letras|Para oír música|Para imprimir hojas
+¿Con qué parte del computador escribes letras?|⌨️|Con el teclado|Con la pantalla|Con el parlante|Con la cámara
+¿Qué parte muestra las imágenes?|🖥️|La pantalla|El teclado|El mouse|El cable
+Escribiste un cuento en el computador y no quieres perderlo. ¿Qué haces?|💾|Lo guardo|Apago la pantalla|Cierro sin guardar|Desconecto el teclado
+¿Qué tecla deja un espacio entre dos palabras?|⌨️|La barra espaciadora|La tecla Enter|La letra E|La tecla de borrar
+¿Para qué sirve una carpeta del computador?|📁|Para organizar archivos|Para subir el volumen|Para cambiar de color|Para cargar la batería
+¿Qué aparato pasa un dibujo de la pantalla al papel?|🖨️|La impresora|El parlante|El mouse|El micrófono
+Alguien que no conoces te pide tu dirección por internet. ¿Qué haces?|🛡️|No la doy y le aviso a un adulto|Se la doy si es amable|Le pido la suya|Le mando una foto
+¿Qué es una buena contraseña?|🔒|Una que solo sepan tú y tus papás|Una que sabe todo el salón|Tu nombre|1234
+Un juego te pide comprar algo. ¿Qué haces?|📱|Les pregunto a mis papás|Lo compro rápido|Escribo cualquier número|Le pido plata a un desconocido
+Llevas mucho rato frente a la pantalla. ¿Qué te conviene?|👀|Descansar y moverme|Acercarme más|Apagar la luz y seguir|Subir el brillo`);
 function genInfo(){const x=pick(INFO_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
 
 /* ============ SOCIALES: BANDERAS Y CAPITALES ============ */
@@ -269,10 +276,12 @@ const POLI_QS=[
  {q:"¿Cuántos lados tiene un hexágono?",ops:["6","5","3"],a:0,pic:"⬡"},
  {q:"¿Cuál de estas figuras NO es un polígono?",ops:["El círculo","El cuadrado","El triángulo"],a:0,pic:"⭕"},
  {q:"Un rectángulo tiene 4 lados. ¿Cómo son sus lados?",ops:["2 largos y 2 cortos","Todos iguales","Todos curvos"],a:0,pic:"▭"},
- {q:"¿Cómo se llaman las esquinas de un polígono?",ops:["Vértices","Círculos","Puntas de flecha"],a:0,pic:"📐"},
+ {q:"¿Cómo se llaman las esquinas de un polígono?",ops:["Vértices","Lados","Caras"],a:0,pic:"📐"},
  {q:"¿Qué polígono tiene 8 lados, como la señal de PARE?",ops:["Octágono","Hexágono","Cuadrado"],a:0,pic:"🛑"},
- {q:"¿Qué es un polígono?",ops:["Una figura cerrada con lados rectos","Una línea curva","Un número grande"],a:0,pic:"🔷"},
- {q:"El lado de un polígono es…",ops:["Una línea recta","Un círculo","Un punto"],a:0,pic:"📏"}];
+ {q:"¿Qué es un polígono?",ops:["Una figura cerrada con lados rectos","Una figura con lados curvos","Una línea que no se cierra"],a:0,pic:"🔷"},
+ {q:"¿Cuántos vértices tiene un rectángulo?",ops:["4","3","6"],a:0,pic:"▭"},
+ {q:"¿Cuántos lados más tiene un hexágono que un triángulo?",ops:["3","2","6"],a:0,pic:"⬡"},
+ {q:"Unes dos cuadrados iguales, uno al lado del otro. ¿Qué figura se forma?",ops:["Un rectángulo","Un triángulo","Un hexágono"],a:0,pic:"🟥🟥"}];
 function genPoligono(){const x=pick(POLI_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
 /* diagramas de barras: genera un mini diagrama con emojis y pregunta leerlo */
 /* dibuja un diagrama de barras SVG de verdad (como en los libros): eje, cuadrícula, barras de colores con su valor */
@@ -306,42 +315,39 @@ function genBarrasQ(){
  const pic=barChartSVG(names,vals,t[0]);
  const tipo=rnd(3);
  let q,ansTxt,opsArr;
- if(tipo===0){q="Mira el diagrama: ¿quién tiene MÁS "+t[1]+"?";ansTxt=names[vals.indexOf(Math.max.apply(null,vals))];opsArr=names.slice();}
- else if(tipo===1){q="Mira el diagrama: ¿quién tiene MENOS "+t[1]+"?";ansTxt=names[vals.indexOf(Math.min.apply(null,vals))];opsArr=names.slice();}
- else{const who=rnd(3);q="Según el diagrama, ¿cuántos "+t[1]+" tiene "+names[who]+"?";ansTxt=String(vals[who]);
+ if(tipo===0){q="Mira las barras: ¿quién tiene más "+t[1]+"?";ansTxt=names[vals.indexOf(Math.max.apply(null,vals))];opsArr=names.slice();}
+ else if(tipo===1){q="Mira las barras: ¿quién tiene menos "+t[1]+"?";ansTxt=names[vals.indexOf(Math.min.apply(null,vals))];opsArr=names.slice();}
+ else{const who=rnd(3);q="Según el diagrama, ¿"+(/as$|flores/.test(t[1])?"cuántas ":"cuántos ")+t[1]+" tiene "+names[who]+"?";ansTxt=String(vals[who]);
   const set=new Set([ansTxt]);while(set.size<4){const d=vals[who]+(1+rnd(3))*(Math.random()<.5?-1:1);if(d>0)set.add(String(d));}opsArr=[...set];}
  const ops=shuffled(opsArr);
  return{q,ops,a:ops.indexOf(ansTxt),pic};}
-const ALIM_QS=[
- {q:"En la pirámide alimenticia, ¿qué debemos comer MÁS?",ops:["Frutas y verduras","Dulces","Gaseosas"],a:0,pic:"🥗"},
- {q:"En la pirámide alimenticia, ¿qué va arriba (comer POQUITO)?",ops:["Dulces y grasas","Frutas","Arroz"],a:0,pic:"🍬"},
- {q:"¿Cuál de estos alimentos nos da energía (carbohidrato)?",ops:["El arroz","La lechuga","El agua"],a:0,pic:"🍚"},
- {q:"¿Qué son los carbohidratos?",ops:["Alimentos que dan energía","Juguetes","Vitaminas del sol"],a:0,pic:"⚡"},
- {q:"¿Cuál de estos alimentos tiene mucha grasa?",ops:["La mantequilla","La manzana","La zanahoria"],a:0,pic:"🧈"},
- {q:"¿Las grasas se deben comer…",ops:["Con moderación (poquito)","Todo el día","Nunca jamás"],a:0,pic:"🥑"},
- {q:"¿Cuál alimento ayuda a crecer (proteína)?",ops:["El huevo","El dulce","La gaseosa"],a:0,pic:"🥚"},
- {q:"¿Cuál es una fruta?",ops:["El mango","El pan","El queso"],a:0,pic:"🥭"},
- {q:"¿Cuál es una verdura?",ops:["La zanahoria","La galleta","El chocolate"],a:0,pic:"🥕"},
- {q:"Los lácteos como la leche y el queso nos dan…",ops:["Calcio para los huesos","Sueño","Alas"],a:0,pic:"🥛"},
- {q:"En la cadena alimenticia, ¿qué come el conejo?",ops:["Plantas","Carne","Piedras"],a:0,pic:"🐰"},
- {q:"En la cadena alimenticia, el león es…",ops:["Carnívoro (come carne)","Herbívoro","Una planta"],a:0,pic:"🦁"},
- {q:"¿Cómo empieza casi toda cadena alimenticia?",ops:["Con las plantas","Con el león","Con las piedras"],a:0,pic:"🌱"},
- {q:"Un animal que come plantas Y carne se llama…",ops:["Omnívoro","Herbívoro","Volador"],a:0,pic:"🐻"},
- {q:"¿Quién fabrica su propio alimento con la luz del sol?",ops:["Las plantas","Los perros","Los peces"],a:0,pic:"🌻"}];
+const ALIM_QS=qB(`
+¿Cuáles debemos comer todos los días?|🥗|Frutas y verduras|Dulces y gaseosas|Papas de paquete|Helados y tortas
+¿Cuál conviene comer solo de vez en cuando?|🍬|Los dulces|Las frutas|Las verduras|El agua
+¿Cuál da mucha energía para correr y jugar?|🍚|El arroz|La lechuga|El pepino|El agua
+¿Cuál ayuda a formar los músculos?|🥚|El huevo|El dulce|La gaseosa|La mantequilla
+¿Cuál tiene calcio para los huesos y los dientes?|🥛|El queso|La gaseosa|El dulce|El aceite
+¿Cuál tiene mucha grasa?|🧈|La mantequilla|La manzana|La zanahoria|El arroz blanco
+¿En qué grupo están el mango, la guayaba y el banano?|🥭|Frutas|Lácteos|Carnes|Granos
+¿En qué grupo están la leche, el queso y el yogur?|🧀|Lácteos|Frutas|Verduras|Granos
+¿En qué grupo están el fríjol, la lenteja y el garbanzo?|🫘|Granos|Frutas|Lácteos|Dulces
+¿Qué lonchera es más saludable?|🍱|Fruta, sándwich y agua|Gaseosa y papas de paquete|Dulces y chicle|Torta y gaseosa
+¿Qué bebida quita mejor la sed?|💧|El agua|La gaseosa|El café|La malteada
+¿Qué debes hacer con una fruta antes de comértela?|🍎|Lavarla|Congelarla|Guardarla un mes|Echarle azúcar
+¿Por qué se guarda la carne en la nevera?|🧊|Para que no se dañe|Para que pese más|Para que cambie de color|Para que tenga sal`);
 function genAlimentos(){const x=pick(ALIM_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}
-const TIERRA_QS=[
- {q:"¿Qué forma tiene la Tierra?",ops:["Redonda (esfera)","Cuadrada","Plana como mesa"],a:0,pic:"🌍"},
- {q:"¿Cómo se llama el movimiento de la Tierra sobre sí misma?",ops:["Rotación","Traslación","Salto"],a:0,pic:"🔄"},
- {q:"¿Qué produce la rotación de la Tierra?",ops:["El día y la noche","La lluvia","Los ríos"],a:0,pic:"🌗"},
- {q:"¿Cómo se llama la vuelta que da la Tierra alrededor del Sol?",ops:["Traslación","Rotación","Caminata"],a:0,pic:"🌞"},
- {q:"¿Cuánto tarda la Tierra en dar la vuelta al Sol?",ops:["Un año","Un día","Una hora"],a:0,pic:"📅"},
- {q:"¿Qué es el Sol?",ops:["Una estrella","Un planeta","Una nube caliente"],a:0,pic:"☀️"},
- {q:"¿Qué es la Luna?",ops:["El satélite de la Tierra","Una estrella","Un planeta con mar"],a:0,pic:"🌙"},
- {q:"¿Cuándo podemos ver las estrellas?",ops:["De noche","Al mediodía","Cuando llueve"],a:0,pic:"⭐"},
- {q:"¿Cómo se llama el conjunto del Sol y sus planetas?",ops:["Sistema solar","Sistema lunar","Familia espacial"],a:0,pic:"🪐"},
- {q:"¿Qué planeta está más cerca del Sol?",ops:["Mercurio","La Tierra","Júpiter"],a:0,pic:"🔥"},
- {q:"¿Cuál es el planeta más grande del sistema solar?",ops:["Júpiter","Marte","La Luna"],a:0,pic:"🪐"},
- {q:"¿En qué planeta vivimos?",ops:["La Tierra","Marte","Venus"],a:0,pic:"🌎"},
- {q:"¿De qué color se ve Marte?",ops:["Rojo","Verde","Rosado"],a:0,pic:"🔴"},
- {q:"¿Qué nos da el Sol?",ops:["Luz y calor","Frío","Lluvia de dulces"],a:0,pic:"🌞"}];
+const TIERRA_QS=qB(`
+¿Por qué hay día y noche?|🌗|Porque la Tierra gira|Porque el Sol se apaga|Porque la Luna tapa al Sol|Porque llegan las nubes
+¿Cuánto tarda la Tierra en dar una vuelta sobre sí misma?|🔄|Un día|Un año|Una hora|Un mes
+¿Cuánto tarda la Tierra en darle la vuelta al Sol?|📅|Un año|Un día|Una semana|Un mes
+¿Qué es el Sol?|☀️|Una estrella|Un planeta|Una luna|Una nube de fuego
+¿Qué es la Luna?|🌙|El satélite de la Tierra|Una estrella pequeña|Un planeta con mar|Un pedazo del Sol
+¿Qué forma tiene la Tierra?|🌍|Casi como una pelota|Como un plato|Como un cubo|Como un cono
+¿Qué planeta está más cerca del Sol?|🔥|Mercurio|La Tierra|Júpiter|Neptuno
+¿Cuál es el planeta más grande del sistema solar?|🪐|Júpiter|Marte|La Tierra|Mercurio
+¿Qué planeta se conoce como el planeta rojo?|🔴|Marte|Saturno|Neptuno|Venus
+¿Qué planeta es famoso por sus anillos?|🪐|Saturno|Marte|La Tierra|Mercurio
+¿Qué cubre la mayor parte de la Tierra?|🌊|El agua|Los bosques|La arena|Las ciudades
+¿Por qué no vemos las estrellas de día?|⭐|La luz del Sol no deja verlas|Se van a otro lugar|Se apagan en la mañana|Las tapa la Luna
+En Colombia es de día. ¿Qué pasa al otro lado de la Tierra?|🌏|Es de noche|También es de día|Siempre llueve|No hay Sol nunca`);
 function genTierra(){const x=pick(TIERRA_QS);return{q:x.q,ops:x.ops.slice(),a:x.a,pic:x.pic};}

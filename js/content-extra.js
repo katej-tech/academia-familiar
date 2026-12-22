@@ -39,19 +39,19 @@ function genCompare(){
   if(Math.random()<.15)b=a;
   const sym=a>b?">":a<b?"<":"=";
   const ops=shuffled([">","<","="]);
-  return{q:a+" __ "+b+"   ¿Qué signo va? (el 🐊 se come al más grande)",ops,a:ops.indexOf(sym)};
+  return{q:"¿Qué signo va entre "+a+" y "+b+"? El cocodrilo 🐊 abre la boca hacia el mayor.",ops,a:ops.indexOf(sym)};
  }
  if(kind===1){ // cuál es mayor
   const set=new Set();while(set.size<4)set.add(1+rnd(99));
   const nums=[...set];const max=Math.max(...nums);
   const ops=shuffled(nums.map(String));
-  return{q:"¿Cuál número es MAYOR?",ops,a:ops.indexOf(String(max))};
+  return{q:"¿Cuál de estos números es el mayor?",ops,a:ops.indexOf(String(max))};
  }
  if(kind===2){ // cuál es menor
   const set=new Set();while(set.size<4)set.add(1+rnd(99));
   const nums=[...set];const min=Math.min(...nums);
   const ops=shuffled(nums.map(String));
-  return{q:"¿Cuál número es MENOR?",ops,a:ops.indexOf(String(min))};
+  return{q:"¿Cuál de estos números es el menor?",ops,a:ops.indexOf(String(min))};
  }
  // grupos de emojis: ¿dónde hay más? (dos cajas bien separadas y con color)
  const em=pick(["🍎","⭐","🎈","🐟","🍪"]);
@@ -85,37 +85,41 @@ function genRiddle(){
 }
 
 /* ---- CIENCIAS NATURALES (ciclo del agua, cuerpo, naturaleza) ---- */
-const CICLO_AGUA_QS=[
- {q:"El sol calienta el agua del mar. ¿Qué pasa con el agua?",pic:"☀️🌊",ops:["Sube como vapor (se evapora)","Se congela","Se vuelve arena"],a:0},
- {q:"El vapor de agua sube al cielo y se junta. ¿Qué se forma?",pic:"💨☁️",ops:["Las nubes","Las estrellas","El arcoíris"],a:0},
- {q:"Cuando las nubes están muy llenas de agua… ¿qué pasa?",pic:"☁️🌧️",ops:["Llueve","Sale el sol","Se vuelan"],a:0},
- {q:"¿A dónde va el agua de la lluvia?",pic:"🌧️🏞️",ops:["A los ríos y al mar","Desaparece para siempre","Al espacio"],a:0},
- {q:"¿Cómo se llama el viaje del agua: mar → nube → lluvia → río → mar?",pic:"🔄💧",ops:["El ciclo del agua","La tormenta","El remolino"],a:0},
- {q:"¿Qué es la evaporación?",pic:"♨️",ops:["Cuando el agua se convierte en vapor","Cuando el agua se congela","Cuando llueve muy fuerte"],a:0},
- {q:"La lluvia que cae de las nubes se llama…",pic:"🌧️",ops:["Precipitación","Evaporación","Condensación"],a:0},
- {q:"¿Cuándo cae NIEVE en vez de lluvia?",pic:"❄️",ops:["Cuando hace mucho frío","Cuando hace calor","Cuando hay viento"],a:0}];
-const CUERPO_QS=[
- {q:"¿Con qué parte del cuerpo VES?",pic:"👀",ops:["Los ojos","Las orejas","La nariz"],a:0},
- {q:"¿Con qué parte del cuerpo OYES la música?",pic:"🎵",ops:["Las orejas","Los ojos","Los pies"],a:0},
- {q:"¿Qué órgano late y bombea la sangre? Bum, bum…",pic:"🫀",ops:["El corazón","El cerebro","El estómago"],a:0},
- {q:"¿Con qué piensas y aprendes?",pic:"🧠",ops:["El cerebro","El corazón","Las manos"],a:0},
- {q:"¿Qué usamos para respirar?",pic:"🫁",ops:["Los pulmones","Los huesos","Las uñas"],a:0},
- {q:"¿Qué le da forma y sostén a tu cuerpo?",pic:"🦴",ops:["Los huesos","El cabello","La ropa"],a:0},
- {q:"¿A dónde va la comida cuando comes?",pic:"🍎😋",ops:["Al estómago","A los pulmones","A las rodillas"],a:0},
- {q:"¿Cuántos dedos tienes en UNA mano?",pic:"✋",ops:["5","10","4"],a:0},
- {q:"¿Qué sentido usas cuando hueles una flor?",pic:"🌸👃",ops:["El olfato","El oído","La vista"],a:0},
- {q:"¿Qué debes hacer antes de comer?",pic:"🧼🙌",ops:["Lavarme las manos","Dormir","Correr"],a:0}];
-const NATURA_QS=[
- {q:"¿Dónde vive el pez?",pic:"🐟",ops:["En el agua","En el árbol","En la cueva"],a:0},
- {q:"¿Qué necesita una planta para crecer?",pic:"🌱",ops:["Agua, sol y tierra","Solo dulces","Solo viento"],a:0},
- {q:"¿Qué animal pone huevos?",pic:"🥚",ops:["La gallina","El perro","La vaca"],a:0},
- {q:"¿Cuándo podemos ver las estrellas?",pic:"🌙",ops:["De noche","De día","Cuando llueve"],a:0},
- {q:"¿Qué nos da la vaca?",pic:"🐮",ops:["Leche","Huevos","Lana"],a:0},
- {q:"La abeja hace…",pic:"🐝",ops:["Miel","Queso","Pan"],a:0},
- {q:"¿Cuál de estos animales VUELA?",pic:"☁️",ops:["El pájaro 🐦","El pez 🐟","El caballo 🐴"],a:0},
- {q:"¿Dónde debemos botar la basura?",pic:"🗑️",ops:["En la caneca","En el río","En la calle"],a:0},
- {q:"El árbol nos regala…",pic:"🌳",ops:["Aire limpio y sombra","Plástico","Vidrio"],a:0},
- {q:"¿Qué animal duerme TODO el invierno?",pic:"❄️",ops:["El oso 🐻","El gallo 🐓","La mosca 🪰"],a:0}];
+const CICLO_AGUA_QS=qB(`
+El sol calienta el agua de un charco. ¿Qué pasa con el agua?|☀️|Sube al aire como vapor|Se vuelve hielo|Se vuelve arena|Se queda igual para siempre
+El vapor sube, se enfría y se junta en gotitas. ¿Qué forma?|☁️|Las nubes|Las estrellas|Los volcanes|El humo
+¿Qué pasa cuando las gotas de una nube pesan mucho?|🌧️|Caen como lluvia|Suben más|Se vuelven viento|Se vuelven sal
+¿A dónde llega al final el agua de los ríos?|🏞️|Al mar|Al Sol|A la Luna|Al desierto
+¿Cuál es el orden correcto?|🔄|El agua sube, forma nubes y llueve|Llueve, sube la nube y se seca el mar|Las nubes bajan, suben al río y se secan|El río sube, llueve sal y nace el mar
+¿Qué quiere decir que el agua se evapora?|♨️|Que se vuelve vapor|Que cae como lluvia|Que se ensucia|Que se congela
+Hace muchísimo frío en una montaña alta. En vez de lluvia puede caer…|❄️|nieve|arena|vapor|hojas
+El baño queda lleno de vapor y el espejo se moja. ¿Por qué?|🪞|El vapor se enfrió y se volvió agua|El espejo tenía agua adentro|Llovió dentro del baño|El vidrio se derritió`);
+const CUERPO_QS=qB(`
+¿Con qué sentido sabes que un limón es ácido?|🍋|El gusto|El oído|La vista|El tacto
+¿Con qué sentido sabes que algo está frío?|🧊|El tacto|El olfato|El gusto|El oído
+¿Con qué sentido sabes que se quema el pan, aunque no lo veas?|🍞|El olfato|El gusto|El tacto|La vista
+¿Con qué sentido sabes de qué color es una flor?|🌸|La vista|El olfato|El oído|El tacto
+¿Con qué sentido sabes que alguien te llama desde otro cuarto?|👂|El oído|La vista|El gusto|El tacto
+¿Cuántos sentidos tenemos?|✋|5|2|10|3
+¿Qué órgano late todo el tiempo?|🫀|El corazón|El cerebro|El estómago|El pulmón
+¿Qué órganos se llenan de aire?|🫁|Los pulmones|Los huesos|Los músculos|Los dientes
+¿Qué cubre y protege todo tu cuerpo por fuera?|🧍|La piel|El corazón|El estómago|Los huesos
+¿Por qué te lavas las manos antes de comer?|🧼|Para quitar los microbios|Para que huelan a comida|Para tener más hambre|Para enfriar la comida
+¿Qué te ayuda a crecer sano?|😴|Dormir bien y comer variado|Dormir muy poco|Comer solo dulces|No hacer ejercicio`);
+const NATURA_QS=qB(`
+¿Qué necesita una planta para crecer?|🌱|Agua, luz y aire|Solo agua|Solo oscuridad|Azúcar y sal
+¿Qué parte de la planta toma el agua del suelo?|🌿|La raíz|La flor|El fruto|La hoja
+¿Cuál de estos animales nace de un huevo?|🥚|La tortuga|El perro|El caballo|El gato
+¿Cuál de estos animales nace de la barriga de su mamá?|🐾|El conejo|La gallina|La serpiente|El sapo
+¿En qué se convierte una oruga?|🐛|En mariposa|En hormiga|En lombriz|En abeja
+¿En qué se convierte un renacuajo?|🐸|En rana|En pez|En serpiente|En tortuga
+¿Con qué respiran los peces?|🐟|Con branquias|Con pulmones|Con las aletas|Con la cola
+¿Qué animal tiene plumas?|🪶|El pato|El murciélago|La mariposa|El conejo
+¿Cuál es un mamífero que vuela?|🦇|El murciélago|El colibrí|La abeja|El loro
+¿Qué come una vaca?|🐄|Pasto|Carne|Peces|Insectos
+¿Para qué van las abejas a las flores?|🐝|Para buscar néctar y polen|Para dormir|Para beber leche|Para hacer su nido
+¿En qué caneca va una botella de plástico limpia?|♻️|En la de reciclar|En la de restos de comida|En ninguna: va al río|En la matera
+¿Qué ayuda más a cuidar el agua?|🚰|Cerrar la llave al cepillarme|Dejar la llave abierta|Botar aceite al río|Lavar el carro con manguera`);
 
 /* ---- SETS DEL JUEGO DE MEMORIA (relacionar parejas con emojis) ---- */
 const MEMORY_SETS={

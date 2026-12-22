@@ -959,50 +959,59 @@ function duelLevelEnd(){
 /* ============ TRIVIA DIVERTIDA (estilo apps IA para niños, en español, para menores de 9) ============ */
 /* Con clave de Gemini genera preguntas nuevas infinitas; sin clave usa un banco fiable. */
 const KTRIVIA={
- dino:{ic:"🦕",nm:"Dinosaurios",qs:[
-  {q:"¿Qué comía el Tiranosaurio Rex?",ops:["Carne","Flores","Piedras"],a:0},
-  {q:"¿Cómo nacían los bebés dinosaurio?",ops:["De huevos","De la nieve","De las nubes"],a:0},
-  {q:"¿Qué dinosaurio tenía el cuello muy largo?",ops:["Braquiosaurio","Tiranosaurio","Velociraptor"],a:0},
-  {q:"¿Qué tenía el Triceratops en la cabeza?",ops:["Cuernos","Alas","Cabello"],a:0},
-  {q:"¿Los dinosaurios viven hoy con nosotros?",ops:["No, se extinguieron","Sí, en la ciudad","Sí, en casa"],a:0},
-  {q:"¿Dónde vivían los dinosaurios?",ops:["En la Tierra hace mucho","En la Luna","En el mar de hoy"],a:0},
-  {q:"¿Cómo era la piel de muchos dinosaurios?",ops:["Con escamas","De lana","De plumas suaves"],a:0}]},
- animales:{ic:"🐾",nm:"Animales",qs:[
-  {q:"¿Qué animal dice 'muu'?",ops:["La vaca","El perro","El gato"],a:0},
-  {q:"¿Cuántas patas tiene una araña?",ops:["8","4","2"],a:0},
-  {q:"¿Qué animal puede volar?",ops:["El pájaro","El pez","La serpiente"],a:0},
-  {q:"¿Dónde vive el pez?",ops:["En el agua","En el árbol","En el desierto"],a:0},
-  {q:"¿Quién es el rey de la selva?",ops:["El león","El ratón","El conejo"],a:0},
-  {q:"¿Qué animal lleva su casa a cuestas?",ops:["El caracol","El perro","El caballo"],a:0},
-  {q:"¿Qué come el conejo?",ops:["Zanahorias","Carne","Piedras"],a:0}]},
- espacio:{ic:"🚀",nm:"El espacio",qs:[
-  {q:"¿Qué vemos en el cielo de noche?",ops:["Estrellas","Peces","Flores"],a:0},
-  {q:"¿Cómo se llama nuestro planeta?",ops:["La Tierra","Marte","El Sol"],a:0},
-  {q:"¿Qué es el Sol?",ops:["Una estrella","Una nube","Una montaña"],a:0},
-  {q:"¿Quién viaja al espacio?",ops:["El astronauta","El bombero","El panadero"],a:0},
-  {q:"¿En qué viajamos al espacio?",ops:["En un cohete","En bicicleta","En barco"],a:0},
-  {q:"¿Cuándo vemos la Luna?",ops:["De noche","En el mar","En la sopa"],a:0}]},
- mar:{ic:"🌊",nm:"El mar",qs:[
-  {q:"¿Quién vive en el mar?",ops:["El pez","La vaca","La gallina"],a:0},
-  {q:"¿Qué animal enorme vive en el mar?",ops:["La ballena","El elefante","La jirafa"],a:0},
-  {q:"¿De qué color se ve el mar?",ops:["Azul","Rojo","Morado"],a:0},
-  {q:"¿Qué tiene el pulpo?",ops:["Muchos brazos","Alas","Ruedas"],a:0},
-  {q:"¿Dónde encontramos conchas?",ops:["En la playa","En el cielo","En el bosque"],a:0},
-  {q:"¿Qué tiene el tiburón en la boca?",ops:["Muchos dientes","Pelos","Zapatos"],a:0}]},
- comida:{ic:"🍎",nm:"La comida",qs:[
-  {q:"¿Cuál de estas es una fruta?",ops:["La manzana","La silla","El zapato"],a:0},
-  {q:"¿Qué es más sano comer?",ops:["Verduras","Muchos dulces","Piedritas"],a:0},
-  {q:"¿De dónde sale la leche?",ops:["De la vaca","Del árbol","Del carro"],a:0},
-  {q:"¿Qué fruta es amarilla y curva?",ops:["El banano","La uva","La sandía"],a:0},
-  {q:"¿Qué bebemos cuando tenemos sed?",ops:["Agua","Aceite","Barro"],a:0},
-  {q:"¿Con qué se hace el pan?",ops:["Con harina","Con arena","Con hojas"],a:0}]},
- colores:{ic:"🌈",nm:"Colores y formas",qs:[
-  {q:"¿De qué color es el cielo de día?",ops:["Azul","Negro","Café"],a:0},
-  {q:"¿Cuántos lados tiene un triángulo?",ops:["3","4","6"],a:0},
-  {q:"¿De qué color es el pasto?",ops:["Verde","Rosado","Azul"],a:0},
-  {q:"¿Qué forma tiene una pelota?",ops:["Redonda","Cuadrada","Triángulo"],a:0},
-  {q:"Si mezclas azul y amarillo, ¿qué color sale?",ops:["Verde","Rojo","Negro"],a:0},
-  {q:"¿De qué color es una naranja?",ops:["Naranja","Azul","Gris"],a:0}]}};
+ dino:{ic:"🦕",nm:"Dinosaurios",qs:qB(`
+¿Qué comía el Tiranosaurio Rex?|🦖|Carne|Hojas|Frutas|Algas
+¿Cómo nacían los dinosaurios?|🥚|De huevos|De la barriga de su mamá|De semillas|De una oruga
+¿Cuál tenía el cuello larguísimo?|🦕|Braquiosaurio|Tiranosaurio|Triceratops|Velociraptor
+¿Cuántos cuernos tenía el Triceratops?|🦏|3|1|2|5
+¿Qué quiere decir que los dinosaurios se extinguieron?|☄️|Que ya no queda ninguno|Que se escondieron|Que viven en la selva|Que son muy pequeños
+¿Qué estudian los científicos para conocer a los dinosaurios?|🦴|Los fósiles|Las fotos|Los videos|Las nubes
+Un dinosaurio que comía solo plantas era…|🌿|herbívoro|carnívoro|omnívoro|insectívoro
+¿Qué animal de hoy es pariente de los dinosaurios?|🐦|El pájaro|El gato|El caballo|El delfín`)},
+ animales:{ic:"🐾",nm:"Animales",qs:qB(`
+¿Cuántas patas tiene una araña?|🕷️|8|6|4|10
+¿Qué animal lleva su casa en la espalda?|🐌|El caracol|La lombriz|El sapo|La hormiga
+¿Cuál de estos animales duerme de día y sale de noche?|🦉|El búho|La gallina|El caballo|La ardilla
+¿Qué animal cambia de color?|🦎|El camaleón|El conejo|La vaca|El pingüino
+¿Cuál es el animal terrestre más rápido?|🐆|El guepardo|El caballo|El león|El conejo
+¿Cuál de estos es un insecto?|🐞|La mariquita|La araña|El ratón|El sapo
+¿Dónde lleva la mamá canguro a su bebé?|🦘|En una bolsa|En la boca|En la cola|En la cabeza
+¿Qué fabrican las abejas?|🐝|Miel|Leche|Seda|Queso`)},
+ espacio:{ic:"🚀",nm:"El espacio",qs:qB(`
+¿Cuántos planetas hay en el sistema solar?|🪐|8|5|10|12
+¿Qué es el Sol?|☀️|Una estrella|Un planeta|Una luna|Un cometa
+¿Cómo se llama la persona que viaja al espacio?|👩‍🚀|Astronauta|Piloto de avión|Bombero|Marinero
+¿Por qué vemos brillar la Luna?|🌙|Porque refleja la luz del Sol|Porque tiene fuego|Porque es una estrella|Porque está hecha de hielo
+¿Con qué aparato se ven mejor los planetas?|🔭|Con el telescopio|Con el microscopio|Con el termómetro|Con la brújula
+¿Qué planeta tiene unos anillos muy grandes?|🪐|Saturno|Marte|Venus|La Tierra
+¿Qué necesita un astronauta para respirar fuera de la nave?|🛰️|Un traje con oxígeno|Una máscara de tela|Un abrigo grueso|Unas gafas de sol`)},
+ mar:{ic:"🌊",nm:"El mar",qs:qB(`
+¿Cuál es el animal más grande del mar?|🐋|La ballena azul|El tiburón|El delfín|El pulpo
+¿Cuántos brazos tiene un pulpo?|🐙|8|6|10|4
+¿Cuál de estos animales NO es un pez?|🐬|El delfín|El tiburón|El atún|El caballito de mar
+¿Cómo es el agua del mar?|🌊|Salada|Dulce|Ácida|Con gas
+¿Cuántos brazos tiene casi siempre una estrella de mar?|⭐|5|3|8|10
+¿Qué animal marino camina de lado?|🦀|El cangrejo|La tortuga|El pulpo|La foca
+¿Dónde pone sus huevos la tortuga marina?|🐢|En la arena de la playa|En el fondo del mar|En un árbol|En una roca alta
+¿Qué le hace daño al mar?|🗑️|Botar plástico|Nadar|Mirar los peces|Navegar en velero`)},
+ comida:{ic:"🍎",nm:"La comida",qs:qB(`
+¿De dónde sale la leche?|🥛|De la vaca|De la gallina|Del maíz|Del trigo
+¿Con qué se hace el pan?|🍞|Con harina|Con papa|Con queso|Con arroz
+¿De qué se hace el queso?|🧀|De leche|De huevo|De harina|De maíz
+¿Cuál de estas crece debajo de la tierra?|🥕|La zanahoria|La manzana|El tomate|La uva
+¿Cuál de estas frutas tiene la semilla por fuera?|🍓|La fresa|El mango|El durazno|La naranja
+¿De qué fruta se hace el guacamole?|🥑|Del aguacate|Del banano|De la pera|Del mango
+¿Qué fruta tiene más agua?|🍉|La sandía|El banano|El coco seco|El aguacate
+¿Con qué se hace la limonada?|🍋|Limón, agua y azúcar|Naranja y leche|Limón y café|Agua y sal`)},
+ colores:{ic:"🌈",nm:"Colores y formas",qs:qB(`
+Mezclas azul y amarillo. ¿Qué color sale?|🎨|Verde|Morado|Naranja|Café
+Mezclas rojo y azul. ¿Qué color sale?|🎨|Morado|Verde|Naranja|Amarillo
+Mezclas rojo y blanco. ¿Qué color sale?|🎨|Rosado|Gris|Morado|Café
+¿Cuántos lados tiene un hexágono?|⬡|6|5|8|4
+¿Qué figura tiene 4 lados iguales y 4 esquinas iguales?|🟥|El cuadrado|El triángulo|El círculo|El óvalo
+¿Qué figura no tiene esquinas?|⚪|El círculo|El rombo|El rectángulo|El triángulo
+Doblas un cuadrado de papel por la mitad, borde con borde. ¿Qué figura queda?|📄|Un rectángulo|Un círculo|Un hexágono|Un óvalo
+¿Cuáles son los tres colores primarios de la pintura?|🖍️|Rojo, amarillo y azul|Verde, morado y naranja|Negro, blanco y gris|Rosado, café y verde`)}};
 let KT={};
 function gameKidTrivia(){setTheme("kid");
  render(topbar("exitGame('games')")
@@ -1016,8 +1025,8 @@ async function ktStart(theme){
   render(topbar("gameKidTrivia()")+'<div class="card center" style="padding:22px"><div style="font-size:2.4rem" class="spin">⏳</div><p style="margin-top:8px">La IA está creando preguntas de <b>'+KTRIVIA[theme].nm+'</b>…</p></div>');
   try{
    var seen=aiSeenList("kt_"+theme).slice(-18);
-   var obj=await geminiJSON('Crea 6 preguntas de trivia MUY FÁCILES y divertidas para un niño de 6 a 8 años, en español sencillo y alegre, sobre el tema "'+KTRIVIA[theme].nm+'". Cada pregunta con 4 opciones y una sola correcta. Preguntas cortas y claras. NO repitas estas: '+(seen.join(" | ")||"(ninguna)")+'. Responde SOLO JSON: {"qs":[{"q":"...","ops":["..","..","..",".."],"a":0}]} con exactamente 6 preguntas.');
-   var qs=(obj.qs||[]).filter(function(q){return q&&q.q&&q.ops&&q.ops.length>=2&&typeof q.a==="number"&&q.a>=0&&q.a<q.ops.length;});
+   var obj=await geminiJSON('Crea 6 preguntas de trivia curiosas para un niño de '+kidGrade()+'.º de primaria en Colombia, en español sencillo y alegre, sobre el tema "'+KTRIVIA[theme].nm+'". Cada pregunta con 4 opciones y una sola correcta. '+Q_RULES+' NO repitas estas: '+(seen.join(" | ")||"(ninguna)")+'. Responde SOLO JSON: {"qs":[{"q":"...","ops":["..","..","..",".."],"a":0}]} con exactamente 6 preguntas.');
+   var qs=(obj.qs||[]).filter(function(q){return qOk(q)&&typeof q.a==="number"&&q.a>=0&&q.a<q.ops.length;});
    if(qs.length>=3){aiRemember("kt_"+theme,qs.map(function(q){return q.q;}));KT.qs=qs.slice(0,6).map(function(q){return {q:q.q,ops:q.ops.slice(),a:q.a};});return ktRender();}
   }catch(e){/* si falla la IA, usamos el banco sin molestar al niño */}
  }

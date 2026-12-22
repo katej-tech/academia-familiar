@@ -36,6 +36,78 @@ function exMcq(q,ans,say){
  return {q,ops,a:ops.indexOf(String(ans)),say:say};
 }
 
+const EXQ={
+piramide:qB(`
+¿Cuáles van en la base de la pirámide, porque se comen todos los días?|🍞|Cereales, pan y arroz|Dulces|Carnes|Grasas
+¿Qué va en la punta de la pirámide?|🔺|Dulces y grasas|Frutas|Verduras|Cereales
+¿Para qué sirve la pirámide alimenticia?|🥗|Para saber qué comer y cuánto|Para saber cómo cocinar|Para saber cuánto cuesta la comida|Para saber cuánto pesas
+Lo que está en la punta se debe comer…|🍬|muy poco|en cada comida|todos los días|más que las frutas
+¿Qué nos dan sobre todo las frutas y las verduras?|🍊|Vitaminas|Grasa|Cafeína|Sal
+¿Qué bebida es mejor para todos los días?|💧|El agua|La gaseosa|El café|El jugo con mucha azúcar
+¿En qué se parecen el arroz, el pan y la arepa?|🍚|Los tres dan energía|Los tres son frutas|Los tres son lácteos|Los tres son dulces`),
+niveles:qB(`
+¿Qué alimentos forman la base de la pirámide?|🍞|Cereales y granos|Dulces|Lácteos|Carnes
+Justo encima de la base están…|🥦|las frutas y las verduras|los dulces|las grasas|los helados
+Entre las frutas y la punta están…|🥛|las carnes, los huevos y los lácteos|los cereales|los dulces y las grasas|el arroz y el pan
+La punta es la parte más pequeña. ¿Qué va ahí?|🍰|Grasas y dulces|Verduras|Frutas|Cereales
+Si un alimento está más arriba en la pirámide, debemos comer…|🔺|menos cantidad|más cantidad|la misma cantidad que de la base|el doble
+¿Cuál de estos alimentos va más abajo en la pirámide?|🍚|El arroz|El chocolate|El queso|La mantequilla
+¿Cuál de estos alimentos va más arriba en la pirámide?|🍬|Los dulces|Las verduras|El pan|La leche`),
+sistemas:qB(`
+¿Qué sistema nos permite respirar?|🫁|Respiratorio|Digestivo|Óseo|Circulatorio
+¿Qué sistema lleva la sangre por el cuerpo?|🫀|Circulatorio|Respiratorio|Nervioso|Muscular
+¿Qué sistema deshace los alimentos?|🍽️|Digestivo|Muscular|Circulatorio|Óseo
+¿Qué órgano bombea la sangre?|🫀|El corazón|El pulmón|El estómago|El cerebro
+¿Qué órganos se llenan de aire al respirar?|🫁|Los pulmones|El hígado|Los riñones|El corazón
+¿Qué dos sistemas trabajan juntos para movernos?|🦴|El óseo y el muscular|El digestivo y el respiratorio|El circulatorio y el digestivo|El respiratorio y el óseo
+¿A qué sistema pertenece el cerebro?|🧠|Nervioso|Digestivo|Circulatorio|Óseo
+Después de tragar, ¿a qué órgano llega la comida?|🍎|Al estómago|Al pulmón|Al corazón|Al cerebro
+Los huesos forman el sistema…|🦴|óseo|nervioso|digestivo|circulatorio`),
+viviendas:qB(`
+¿Cómo se llama una construcción con varios pisos donde viven muchas familias?|🏢|Edificio de apartamentos|Carpa|Cabaña|Iglú
+¿Qué vivienda se arma y se desarma para acampar?|⛺|La carpa|El edificio|La casa de ladrillo|El iglú
+Un palafito es una casa sobre palos altos. ¿Dónde se construye?|🛖|Sobre el agua, cerca del río o del mar|En la nieve|Debajo de la tierra|En la punta de un volcán
+¿Con qué se construye un iglú?|🧊|Con bloques de nieve|Con ladrillos|Con hojas de palma|Con tela
+¿Para qué nos sirve sobre todo una vivienda?|🏠|Para protegernos y descansar|Para vender cosas|Para guardar carros|Para hacer deporte
+¿Quién construye las casas?|👷|El albañil|El panadero|El médico|El conductor
+¿Qué parte de la casa nos protege de la lluvia?|☔|El techo|El piso|La ventana|La escalera
+¿En qué parte de la casa se preparan los alimentos?|🍳|En la cocina|En la sala|En el baño|En la habitación
+¿Qué vivienda se encuentra más en el campo?|🏡|La casa de finca|El rascacielos|El apartamento|El hotel`),
+simbolos:qB(`
+¿Cuáles son los tres símbolos patrios principales?|🏳️|La bandera, el escudo y el himno|El mapa, el río y la montaña|El parque, la escuela y la casa|La ruana, el sombrero y la arepa
+¿Cómo se llama la canción que representa a un país?|🎵|Himno nacional|Villancico|Arrullo|Ronda
+¿Cuáles son los colores de la bandera de Colombia?|🇨🇴|Amarillo, azul y rojo|Verde, blanco y rojo|Azul, blanco y verde|Rojo, negro y amarillo
+¿Qué color ocupa más espacio en la bandera de Colombia?|🇨🇴|El amarillo|El azul|El rojo|El blanco
+¿Qué ave está en el escudo de Colombia?|🦅|El cóndor|El loro|El colibrí|La gallina
+¿Qué flor es la flor nacional de Colombia?|🌸|La orquídea|La rosa|El girasol|La margarita
+¿Qué árbol es el árbol nacional de Colombia?|🌴|La palma de cera|El pino|El mango|La ceiba
+¿Qué hacemos cuando suena el himno nacional?|🙋|Nos ponemos de pie con respeto|Salimos a jugar|Conversamos con los amigos|Nos sentamos a comer`),
+identidad:qB(`
+¿Qué documento dice cómo te llamas y cuándo naciste?|🪪|El registro civil|El cuaderno de tareas|El boletín de notas|El carné de la biblioteca
+Los apellidos de una persona vienen de…|👨‍👩‍👧|su familia|su colegio|su barrio|su equipo de fútbol
+Un compañero nuevo habla diferente a ti. ¿Qué haces?|🤝|Lo invito a jugar|Me burlo de él|Lo imito para hacer reír|No le hablo nunca
+¿Qué dato NO le debes dar a un desconocido?|🔒|Tu dirección|Tu color favorito|Tu animal favorito|El nombre de una fruta
+¿Cuál es un derecho de todos los niños?|📚|Estudiar|Conducir un carro|Trabajar todo el día|No obedecer normas
+Dos hermanos gemelos se parecen mucho. ¿Son la misma persona?|👯|No, cada uno es único|Sí, porque se parecen|Sí, si se visten igual|Sí, si tienen la misma edad
+Te sientes triste en el recreo. ¿Qué te puede ayudar?|💛|Contárselo a alguien de confianza|Empujar a otro niño|Esconderme sin avisar|Romper mi cuaderno`),
+estaciones:qB(`
+En algunos países hay estaciones del año. ¿Cuántas son?|🍂|4|2|6|12
+¿Cuál es la estación más fría?|❄️|El invierno|El verano|La primavera|El otoño
+¿Cuál es la estación más calurosa?|☀️|El verano|El invierno|El otoño|La primavera
+¿En qué estación se caen las hojas de muchos árboles?|🍂|En otoño|En verano|En invierno|En primavera
+¿En qué estación salen muchas flores después del frío?|🌸|En primavera|En invierno|En otoño|En verano
+¿Qué estación sigue después del verano?|➡️|El otoño|La primavera|El invierno|Otra vez el verano
+En Colombia no hay cuatro estaciones. ¿Qué tenemos?|🌦️|Meses de lluvia y meses secos|Nieve todo el año|Solo invierno|Cuatro veranos seguidos
+Vas a un país donde es invierno. ¿Qué empacas?|🧥|Un abrigo y guantes|Un vestido de baño|Unas chanclas|Una camiseta sin mangas`),
+clima:qB(`
+¿Con qué se mide la temperatura?|🌡️|Con el termómetro|Con la regla|Con la balanza|Con el reloj
+El termómetro marca 5 grados. ¿Cómo está el día?|🧣|Muy frío|Muy caliente|Tibio|Ni frío ni caliente
+¿Qué mueve las cometas en el cielo?|🪁|El viento|La lluvia|La temperatura|Las nubes
+En Colombia, ¿qué pasa cuando subes a una montaña muy alta?|⛰️|Hace más frío|Hace más calor|Queda igual|Siempre es de noche
+¿Cómo es el clima en un desierto durante el día?|🏜️|Caliente y seco|Frío y con nieve|Húmedo y lluvioso|Frío y con niebla
+¿Cómo es el clima en la selva?|🌴|Caliente y lluvioso|Frío y seco|Con nieve|Seco y sin plantas
+Hay nubes muy oscuras y suena un trueno. ¿Qué va a pasar casi seguro?|⛈️|Va a llover|Va a hacer más calor|Se va a despejar el cielo|Va a hacer mucho sol
+¿Qué ropa sirve para un día de lluvia?|☔|Impermeable y botas|Sandalias|Vestido de baño|Gafas de sol`)};
 const EXAM_BANK={
  bv:()=>{const w=pick(EXW_BV),bad=w[0].replace(new RegExp(w[1]),w[1]==="b"?"v":"b");
   const ops=shuffled([w[0],bad]);return{q:"¿Cómo se escribe? "+w[2],ops,a:ops.indexOf(w[0]),say:w[0]};},
@@ -47,47 +119,27 @@ const EXAM_BANK={
   return{q:'¿Con qué letra empieza "'+w[0]+'"? '+w[2],ops,a:ops.indexOf(w[1].toUpperCase()),say:w[0]};},
  restapres:()=>{let a,b;do{a=21+rnd(78);b=6+rnd(a-6);}while((a%10)>=(b%10));const q=exMcq(a+" − "+b+" = ?",a-b);q.op={a:a,b:b,sig:"−"};return q;},
  sumallev:()=>{let a,b;do{a=6+rnd(90);b=6+rnd(90);}while((a%10)+(b%10)<10);const q=exMcq(a+" + "+b+" = ?",a+b);q.op={a:a,b:b,sig:"+"};return q;},
- piramide:()=>pick([
-  {q:"¿Qué alimentos van en la BASE de la pirámide?",ops:["Cereales, pan y arroz 🍞","Dulces 🍬","Carnes 🍖","Solo agua 💧"],a:0},
-  {q:"¿Qué va en la PUNTA de la pirámide?",ops:["Dulces y grasas 🍬","Frutas 🍎","Verduras 🥦","Cereales 🍞"],a:0},
-  {q:"¿Para qué sirve la pirámide alimenticia?",ops:["Para saber qué comer y cuánto","Para hacer postres","Para pesar la comida","Para decorar la cocina"],a:0},
-  {q:"Las frutas y verduras nos dan…",ops:["Vitaminas 🍊","Solo grasa","Solo azúcar","Nada importante"],a:0},
-  {q:"De lo que está en la PUNTA debemos comer…",ops:["Muy poquito","Muchísimo","Solo eso","Nada de la base"],a:0},
-  {q:"¿Qué debemos tomar todos los días?",ops:["Agua 💧","Gaseosa","Café","Jugo con mucha azúcar"],a:0}]),
- niveles:()=>pick([
-  {q:"¿Cuál es el PRIMER nivel (la base)?",ops:["Cereales y granos 🍞","Dulces 🍬","Lácteos 🥛","Carnes 🍖"],a:0},
-  {q:"¿En qué nivel están las frutas y verduras?",ops:["Segundo nivel 🥦","En la punta","No están","Primer nivel"],a:0},
-  {q:"¿En qué nivel están carnes, huevos y lácteos?",ops:["Tercer nivel 🥛","La base","La punta","Segundo nivel"],a:0},
-  {q:"El nivel más pequeño (la punta) tiene…",ops:["Grasas y dulces 🍰","Verduras","Agua","Cereales"],a:0},
-  {q:"Mientras más ARRIBA en la pirámide, comemos…",ops:["Menos cantidad","Más cantidad","Igual","El doble"],a:0},
-  {q:"¿Cuántos niveles principales tiene la pirámide?",ops:["Cuatro","Uno","Diez","Dos"],a:0}]),
- sistemas:()=>pick([
-  {q:"¿Qué sistema se encarga de respirar?",ops:["Respiratorio 🫁","Digestivo","Óseo","Circulatorio"],a:0},
-  {q:"¿Qué sistema lleva la sangre por el cuerpo?",ops:["Circulatorio 🫀","Respiratorio","Nervioso","Muscular"],a:0},
-  {q:"¿Qué sistema digiere los alimentos?",ops:["Digestivo 🍽️","Muscular","Circulatorio","Óseo"],a:0},
-  {q:"¿Qué órgano bombea la sangre?",ops:["El corazón 🫀","El pulmón","El estómago","El cerebro"],a:0},
-  {q:"¿Con qué órganos respiramos?",ops:["Los pulmones 🫁","El hígado","Los riñones","El corazón"],a:0},
-  {q:"¿Qué sistema nos permite movernos?",ops:["Óseo y muscular 🦴","Digestivo","Respiratorio","Nervioso"],a:0},
-  {q:"El cerebro pertenece al sistema…",ops:["Nervioso 🧠","Digestivo","Circulatorio","Óseo"],a:0},
-  {q:"¿Dónde llega la comida después de la boca?",ops:["Al estómago","Al pulmón","Al corazón","A los riñones"],a:0}]),
+ piramide:()=>pick(EXQ.piramide),
+ niveles:()=>pick(EXQ.niveles),
+ sistemas:()=>pick(EXQ.sistemas),
  tierra:()=>pick([
   {q:"¿Qué forma tiene la Tierra?",ops:["Redonda (esférica) 🌍","Cuadrada","Plana","Triangular"],a:0},
   {q:"¿Qué cubre la mayor parte de la Tierra?",ops:["El agua 💧","La tierra firme","El hielo","La arena"],a:0},
   {q:"¿Qué nos da luz y calor?",ops:["El Sol ☀️","La Luna","Las nubes","Las estrellas"],a:0},
   {q:"El satélite natural de la Tierra es…",ops:["La Luna 🌙","El Sol","Marte","Una estrella"],a:0},
   {q:"La capa de aire que rodea la Tierra es…",ops:["La atmósfera 🌫️","La corteza","El océano","El manto"],a:0},
-  {q:"La Tierra es un…",ops:["Planeta 🪐","Una estrella","Un satélite","Una luna"],a:0}]),
+  {q:"¿Qué es la Tierra?",ops:["Un planeta 🪐","Una estrella","Un satélite","Un cometa"],a:0}]),
  capas:()=>pick([
-  {q:"¿Cuáles son las capas de la Tierra?",ops:["Corteza, manto y núcleo 🧅","Arriba, medio y abajo","Agua, tierra y aire","Norte, sur y centro"],a:0},
+  {q:"¿Cuáles son las capas de la Tierra?",ops:["Corteza, manto y núcleo 🧅","Mar, playa y montaña","Agua, fuego y aire","Norte, sur y centro"],a:0},
   {q:"¿En qué capa vivimos?",ops:["La corteza 🏠","El manto","El núcleo","La atmósfera"],a:0},
   {q:"¿Cuál es la capa del CENTRO?",ops:["El núcleo 🔥","La corteza","La atmósfera","El manto"],a:0},
   {q:"¿Cuál es la capa del medio?",ops:["El manto 🌋","La corteza","El núcleo","La atmósfera"],a:0},
   {q:"El núcleo de la Tierra es…",ops:["Muy caliente 🔥","Muy frío","De hielo","De agua"],a:0},
-  {q:"¿Cuál es la capa más delgada?",ops:["La corteza","El manto","El núcleo","La atmósfera"],a:0}]),
+  {q:"De estas tres capas, ¿cuál es la más delgada?",ops:["La corteza","El manto","El núcleo"],a:0}]),
  movs:()=>pick([
-  {q:"¿Cómo se llama el giro de la Tierra sobre sí misma?",ops:["Rotación 🔄","Traslación","Vuelta","Órbita"],a:0},
+  {q:"¿Cómo se llama el giro de la Tierra sobre sí misma?",ops:["Rotación 🔄","Traslación","Evaporación","Gravedad"],a:0},
   {q:"¿Qué produce la ROTACIÓN?",ops:["El día y la noche 🌗","Las estaciones","La lluvia","El viento"],a:0},
-  {q:"¿Cómo se llama el giro alrededor del Sol?",ops:["Traslación 🌍","Rotación","Órbita lunar","Vuelta"],a:0},
+  {q:"¿Cómo se llama el giro alrededor del Sol?",ops:["Traslación 🌍","Rotación","Evaporación","Gravedad"],a:0},
   {q:"¿Qué produce la TRASLACIÓN?",ops:["Las estaciones del año 🍂","El día y la noche","Los truenos","La marea"],a:0},
   {q:"¿Cuánto dura una rotación?",ops:["Un día (24 horas)","Un año","Un mes","Una semana"],a:0},
   {q:"¿Cuánto dura una traslación?",ops:["Un año (365 días)","Un día","Una semana","Un mes"],a:0}]),
@@ -120,47 +172,11 @@ const EXAM_BANK={
  articulos:()=>{const w=pick([["mesa","La"],["perro","El"],["niños","Los"],["flores","Las"],["sol","El"],["luna","La"],["casas","Las"],["libro","El"],["ventana","La"],["carros","Los"]]);
   const ops=["El","La","Los","Las"];
   return{q:"¿Qué artículo va con '"+w[0]+"'? ___ "+w[0],ops:ops,a:ops.indexOf(w[1])};},
- viviendas:()=>pick([
-  {q:"Una vivienda con varios pisos donde vive más de una familia es un…",ops:["Edificio de apartamentos 🏢","Choza","Barco","Carpa"],a:0},
-  {q:"Una casa hecha de paja, madera o barro en el campo es una…",ops:["Choza o cabaña 🏚️","Torre","Fábrica","Edificio"],a:0},
-  {q:"¿Para qué sirve una vivienda?",ops:["Para protegernos y descansar 🏠","Para jugar solamente","Para nada","Para trabajar solamente"],a:0},
-  {q:"Una vivienda flotante sobre el agua es una…",ops:["Casa flotante o barco 🛶","Cueva","Carpa","Choza"],a:0},
-  {q:"Una vivienda pequeña y móvil para acampar es una…",ops:["Carpa ⛺","Edificio","Castillo","Apartamento"],a:0},
-  {q:"En la ciudad es común vivir en…",ops:["Apartamentos 🏢","Cuevas","Barcos","Carpas"],a:0},
-  {q:"En el campo es común vivir en…",ops:["Casas de finca 🏡","Rascacielos","Submarinos","Barcos"],a:0},
-  {q:"Las viviendas nos protegen del…",ops:["Frío, la lluvia y el sol ☔","Aburrimiento","Hambre","Sueño"],a:0}]),
- simbolos:()=>pick([
-  {q:"¿Cuál de estos ES un símbolo patrio?",ops:["La bandera 🏳️","Un balón","Una silla","Un juguete"],a:0},
-  {q:"La canción que representa a un país es el…",ops:["Himno nacional 🎵","Cuento","Chiste","Poema"],a:0},
-  {q:"El dibujo oficial que representa a un país (con figuras y colores) es el…",ops:["Escudo 🛡️","Mapa","Reloj","Calendario"],a:0},
-  {q:"Los símbolos patrios representan…",ops:["La identidad de un país 🇨🇴","Un solo equipo","Un solo colegio","Una sola familia"],a:0},
-  {q:"¿Cómo debemos comportarnos cuando suena el himno nacional?",ops:["Con respeto, de pie","Corriendo","Gritando","Riéndonos"],a:0},
-  {q:"La bandera de un país normalmente tiene…",ops:["Colores y forma propios 🎨","Siempre los mismos colores que otro país","Ningún color","Solo un color"],a:0},
-  {q:"¿Quiénes usan los símbolos patrios con orgullo?",ops:["Los ciudadanos de ese país 🙌","Solo los niños","Nadie","Solo el gobierno"],a:0}]),
- identidad:()=>pick([
-  {q:"El documento que dice tu nombre y cuándo naciste es tu…",ops:["Registro civil o cédula 🪪","Cuaderno","Lonchera","Mochila"],a:0},
-  {q:"Tu nombre y tus apellidos forman…",ops:["Tu identidad 🙋","Tu comida favorita","Tu juguete","Tu color favorito"],a:0},
-  {q:"Cada persona es…",ops:["Única y diferente 🌟","Igual a todas las demás","Un número","Invisible"],a:0},
-  {q:"¿Quiénes forman tu familia?",ops:["Las personas que te cuidan y te quieren 👨‍👩‍👧","Tus juguetes","Tus vecinos siempre","Tus compañeros de curso siempre"],a:0},
-  {q:"Debemos tratar a las personas diferentes a nosotros con…",ops:["Respeto 🤝","Burlas","Indiferencia","Miedo"],a:0},
-  {q:"¿Qué NO debes compartir con desconocidos por seguridad?",ops:["Tu dirección y datos personales 🔒","Tu color favorito","Nada de esto importa","Tu comida favorita"],a:0},
-  {q:"Todos los niños tienen derecho a…",ops:["Educación, salud y cariño 💛","Nada especial","Solo jugar","Solo ver televisión"],a:0}]),
- estaciones:()=>pick([
-  {q:"¿Cuántas estaciones tiene el año?",ops:["Cuatro","Dos","Seis","Tres"],a:0},
-  {q:"¿Cuál es la estación más fría?",ops:["Invierno ❄️","Verano","Primavera","Otoño"],a:0},
-  {q:"¿Cuál es la estación más calurosa?",ops:["Verano ☀️","Invierno","Otoño","Primavera"],a:0},
-  {q:"¿En qué estación caen las hojas de los árboles?",ops:["Otoño 🍂","Verano","Invierno","Primavera"],a:0},
-  {q:"¿En qué estación florecen las plantas?",ops:["Primavera 🌸","Invierno","Otoño","Verano"],a:0},
-  {q:"Las estaciones del año las produce…",ops:["El movimiento de traslación de la Tierra 🌍","La Luna","El viento","Las nubes"],a:0},
-  {q:"En invierno la ropa que usamos es…",ops:["Abrigada 🧥","De baño","Ninguna","Ligera y fresca"],a:0}]),
- clima:()=>pick([
-  {q:"¿Qué es el clima?",ops:["Cómo está el tiempo en un lugar (sol, lluvia, viento) ⛅","Un tipo de animal","Un juego","Un color"],a:0},
-  {q:"¿Qué instrumento mide la temperatura?",ops:["El termómetro 🌡️","La regla","La balanza","El reloj"],a:0},
-  {q:"El Sol nos da…",ops:["Luz y calor ☀️","Frío","Oscuridad","Lluvia"],a:0},
-  {q:"¿Qué factor del clima nos moja?",ops:["La lluvia 🌧️","El viento","El sol","La temperatura"],a:0},
-  {q:"¿Qué factor del clima mueve las hojas y las cometas?",ops:["El viento 💨","La lluvia","La temperatura","El sol"],a:0},
-  {q:"Un lugar muy caliente y seco tiene clima…",ops:["Cálido/desértico 🏜️","Frío","Lluvioso","Polar"],a:0},
-  {q:"Un lugar muy frío con nieve tiene clima…",ops:["Frío/polar ❄️","Cálido","Templado","Desértico"],a:0}])};
+ viviendas:()=>pick(EXQ.viviendas),
+ simbolos:()=>pick(EXQ.simbolos),
+ identidad:()=>pick(EXQ.identidad),
+ estaciones:()=>pick(EXQ.estaciones),
+ clima:()=>pick(EXQ.clima)};
 
 const EXAM_PROMPTS={
  bv:"ortografía del uso de la B y la V con palabras simples y comunes",
@@ -235,8 +251,8 @@ async function startExamUnit(uid){
  render(topbar("screenExam()")+'<div class="card center" style="padding:40px"><div class="spin" style="font-size:3rem">⏳</div><h2 style="margin-top:10px">Preparando el repaso…</h2></div>');
  let items=[];
  if(aiOn()&&EXAM_PROMPTS[uid]&&EXAM_NEEDS_OP.indexOf(uid)<0&&typeof geminiJSON==="function"){
-  try{const o=await geminiJSON('Eres profesor de primero de primaria. Crea 8 preguntas de opción múltiple sobre '+EXAM_PROMPTS[uid]+'. 4 opciones cada una, una sola correcta, lenguaje muy sencillo para un niño de 7 años. SOLO JSON: {"items":[{"q":"pregunta","ops":["correcta","mala","mala","mala"],"a":0}]}');
-   if(o&&o.items&&o.items.length)items=o.items.map(it=>{const c=it.ops[it.a],ops=shuffled(it.ops);return{q:it.q,ops,a:ops.indexOf(c)};});
+  try{const o=await geminiJSON('Eres docente de '+kidGrade()+'.º de primaria en Colombia. Crea 8 preguntas de opción múltiple sobre '+EXAM_PROMPTS[uid]+'. '+Q_RULES+' SOLO JSON: {"items":[{"q":"pregunta","ops":["correcta","mala","mala","mala"],"a":0}]}');
+   if(o&&o.items&&o.items.length)items=o.items.map(it=>{const c=it.ops[it.a],ops=shuffled(it.ops);return{q:it.q,ops,a:ops.indexOf(c)};}).filter(qOk);
   }catch(e){}}
  if(!items.length&&EXAM_BANK[uid])for(let i=0;i<8;i++)items.push(EXAM_BANK[uid](typeof exLevel==="function"?exLevel(uid):1));
  if(!items.length){toast("No se pudo cargar",false,1800);return screenExam();}
@@ -306,7 +322,7 @@ const EXAM_READING_BANK=[
 async function buildComprensionSet(){
  if(aiOn()&&typeof geminiJSON==="function"){
   try{
-   const o=await geminiJSON('Eres profesor de primero de primaria. Escribe un texto corto (40 a 60 palabras) en español, sencillo, sobre una situación cotidiana para un niño de 7 años (sin personajes de marcas registradas). Luego crea 4 preguntas de comprensión lectora sobre ese texto, opción múltiple con 4 opciones cada una, una sola correcta. SOLO JSON: {"text":"el texto","items":[{"q":"pregunta","ops":["correcta","mala","mala","mala"],"a":0}]}');
+   const o=await geminiJSON('Eres docente de '+kidGrade()+'.º de primaria en Colombia. Escribe un texto corto (40 a 60 palabras) en español, sencillo, sobre una situación cotidiana para un niño de 7 años (sin personajes de marcas registradas). Luego crea 4 preguntas de comprensión lectora sobre ese texto, opción múltiple con 4 opciones cada una, una sola correcta. SOLO JSON: {"text":"el texto","items":[{"q":"pregunta","ops":["correcta","mala","mala","mala"],"a":0}]}');
    if(o&&o.text&&o.items&&o.items.length){
     const items=o.items.map(function(it){const c=it.ops[it.a],ops=shuffled(it.ops);return{q:it.q,ops:ops,a:ops.indexOf(c)};});
     return{text:o.text,items:items};

@@ -22,7 +22,7 @@ function mgErAdd(q,ok,ch){if(!q.er)return;const m=mgSt(),E=m.er||(m.er={});if(ok
 function mgErHTML(q,ch){return q.er&&q.er[ch]?'<div class="agfix mger"><b>Qué pasó</b><span>'+esc(q.er[ch])+'.</span></div>':'';}
 function mgErOf(p,n){const E=(p.mg||{}).er||{};return Object.keys(E).filter(function(k){return E[k]&&E[k].n>0&&mgById(E[k].t);}).map(function(k){return{m:k,n:E[k].n,t:mgById(E[k].t)};}).sort(function(a,b){return b.n-a.n;}).slice(0,n||6);}
 /* los mensajes le hablan al estudiante; para los padres pasan a tercera persona */
-function mgEr3(s){return s.replace(/\b(sumas|restas|multiplicas|divides|cambias|confundes|operas|haces|repites|sacas|olvidas|das|tratas|juntas|pones|pasas|inviertes|tomas|mides|pegas|usas|copias|volteas|dejas|reconoces|relacionas|llevas|aplicas|conviertes|simplificas|completas|prestas|debes)(?=[\s,.:;]|$)/gi,function(w){return w.slice(0,-1);}).replace(/\bte (?=pid|qued)/g,"le ");}
+function mgEr3(s){return s.replace(/\b(sumas|restas|multiplicas|divides|cambias|confundes|operas|haces|repites|sacas|olvidas|das|tratas|juntas|pones|pasas|inviertes|tomas|mides|pegas|usas|copias|volteas|dejas|reconoces|relacionas|llevas|aplicas|conviertes|simplificas|completas|prestas|debes|cuentas|escoges|crees)(?=[\s,.:;]|$)/gi,function(w){return w.slice(0,-1);}).replace(/\bte (?=pid|qued)/g,"le ");}
 
 /* ---------- orden del plan ---------- */
 function mgOrder(p){const m=mgStOf(p).t,S=mgScope(p),In={},E={},g=mgPGof(p);S.forEach(function(t){In[t.id]=1;});const st=function(id){return mgState(m[id]);},rk=function(t){const s=st(t.id);return(s===2?0:s===1?100:200)+(t.g!==g?0:t.per*10)-MG_W[t.a];};
