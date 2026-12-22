@@ -20,7 +20,7 @@ function kidNextStepHTML(){
 function teenNextStepHTML(){
  try{
   if(typeof enhDue==="function"){const d=enhDue().length;if(d>=3)return '<button class="nextstep" style="background:linear-gradient(135deg,#06B6D4,#6366F1);box-shadow:0 12px 26px rgba(99,102,241,.35)" onclick="enhStudy()"><span class="ns-ic">🧠</span><span><b>Tu siguiente paso: repasar '+Math.min(d,10)+' palabras</b><span class="s">Ya les toca según el repaso espaciado</span></span><span class="go">▶</span></button>';}
-  if(typeof mtSt==="function"){const st=mtSt(),ts=MT_TOPICS.filter(function(t){return t.g===st.grade&&!t.link;});
+  if(typeof mtSt==="function"&&(typeof esG!=="function"||esG()>8)){const st=mtSt(),ts=MT_TOPICS.filter(function(t){return t.g===st.grade&&!t.link;});
    const sc=function(t){const s=st.t[t.id];return s&&s.tries?s.best:-1;};const t=ts.slice().sort(function(a,b){return sc(a)-sc(b);})[0];
    if(t)return '<button class="nextstep" style="background:linear-gradient(135deg,#8B5CF6,#EC4899);box-shadow:0 12px 26px rgba(139,92,246,.35)" onclick="mtStart(\''+t.id+'\')"><span class="ns-ic">'+t.ic+'</span><span><b>Tu siguiente paso: '+esc(t.nm)+'</b><span class="s">'+(sc(t)<0?"Aún no lo has practicado":"Tu mejor resultado: "+sc(t)+"%")+' · '+st.grade+'.º</span></span><span class="go">▶</span></button>';}
  }catch(e){}return"";}

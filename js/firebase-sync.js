@@ -34,8 +34,8 @@ function afPush(){var u=afUser();if(!u)return;
   if(afMember){ // hijo invitado: guarda SOLO su propio perfil
    var pid=S.childProfile||u.uid;var prof=S.profiles&&S.profiles[pid];
    if(prof){prof.updatedAt=Date.now();var pd=JSON.parse(JSON.stringify(prof));
-    // lo que decide el padre (tipo, permiso de IA, claves, cursos, videos) no se sube desde el hijo: con su app abierta pisaba el cambio recién hecho
-    var mf=Object.keys(pd).filter(function(k){return k&&["type","agAI","geminiKey","groqKey","courses","videos"].indexOf(k)<0;}).map(function(k){return new firebase.firestore.FieldPath(k);});
+    // lo que decide el padre (tipo, grado, permiso de IA, claves, cursos, videos) no se sube desde el hijo: con su app abierta pisaba el cambio recién hecho
+    var mf=Object.keys(pd).filter(function(k){return k&&["type","grado","agAI","geminiKey","groqKey","courses","videos"].indexOf(k)<0;}).map(function(k){return new firebase.firestore.FieldPath(k);});
     afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid).set(pd,{mergeFields:mf}).catch(function(){});}
    return;}
   // merge: no borra memberIndex/memberAuth (datos de los hijos invitados) que no están en S.
@@ -117,7 +117,7 @@ function afNewMemberProfile(name,age,type){
 /* el padre invita a un hijo: crea su cuenta (sin cerrar su propia sesión), lo amarra a la familia
    y le envía un correo para que cree su contraseña */
 function afGenPass(name){var base=(name||"").replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñ]/g,"");base=base?base.charAt(0).toUpperCase()+base.slice(1,7).toLowerCase():"Clave";while(base.length<4)base+="x";return base+Math.floor(100+Math.random()*900);}
-function afInviteChild(email,name,age,password,cb){
+function afInviteChild(email,name,age,password,cb,grado){
  if(!afReady){cb({message:"Sin conexión"});return;}
  var parent=afUser();if(!parent){cb({message:"Inicia sesión primero"});return;}
  email=(email||"").trim().toLowerCase();name=(name||"").trim();
@@ -127,8 +127,9 @@ function afInviteChild(email,name,age,password,cb){
  var sAuth=afSecondaryApp().auth();
  sAuth.createUserWithEmailAndPassword(email,pass).then(function(cred){
   var cuid=cred.user.uid;
-  var type=(parseInt(age,10)||7)>=11?"teen":"kid";
-  var prof=afNewMemberProfile(name,age,type);
+  var g=grado||(typeof esGradeByAge==="function"?esGradeByAge(age,"kid"):2),type=g>=6?"teen":"kid";
+  var prof=afNewMemberProfile(name,age,type);if(grado)prof.grado=grado;else prof.est={g:g};
+  if(typeof esApplyGrade==="function")esApplyGrade(prof,g,!!grado); // deja lista la ruta del grado
   prof.geminiKey=S.geminiKey||""; // el hijo nuevo hereda la clave de Gemini del padre (contenido con IA)
   var fid=parent.uid;
   var meta={};meta[cuid]={name:name,email:email,age:(parseInt(age,10)||null),type:type,since:Date.now()};
@@ -192,7 +193,7 @@ function afLoadChild(uid,fid){
   S=base;if(typeof normalizeProfiles==="function")normalizeProfiles();
   localStorage.setItem("academiaFam2",JSON.stringify(S));
   current.profile=uid;if(typeof touchDay==="function")touchDay();
-  if(profType()==="teen")screenTeenHome();else screenKidMap();
+  enterHome();
  }).catch(function(){if(typeof screenGate==="function")screenGate();});}
 function afErr(e){var c=(e&&e.code)||"";
  if(/wrong-password|invalid-cred|invalid-login/.test(c))return "Correo o contraseña incorrectos";
@@ -232,7 +233,6 @@ function afDoSignup(){var e=document.getElementById("acmail").value.trim(),p=doc
  if(!e||!p){fb.innerHTML='Escribe un correo y una contraseña (mínimo 6)';return;}
  fb.innerHTML='⏳ Creando tu cuenta…';
  afSignup(e,p,function(err){if(err)fb.innerHTML='<b style="color:#DC2626">'+esc(afErr(err))+'</b>';else{fb.innerHTML='<b style="color:var(--par-acc)">✓ ¡Cuenta creada!</b>';setTimeout(screenParentDash,900);}});}
-/* el padre cambia el tipo de contenido (niño ↔ adolescente) de un hijo con cuenta propia */
 /* permiso de los padres para la charla libre con IA (Groq) del hijo con cuenta propia */
 function afSetMemberAI(childUid,on,cb){
  var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}
@@ -241,10 +241,12 @@ function afSetMemberAI(childUid,on,cb){
   afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set({agAI:!!on,updatedAt:Date.now()},{merge:true}),
   afDB.collection("families").doc(u.uid).set({memberIndex:mi},{merge:true})
  ]).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
-function afSetMemberType(childUid,type,cb){
- var u=afUser();if(!u||!afReady||(type!=="kid"&&type!=="teen")){if(cb)cb(false);return;}
- var mi={};mi[childUid]={type:type};
+/* grado del hijo con cuenta propia: 0 = lo escoge el estudiante */
+function afSetMemberGrade(childUid,g,cb){
+ var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}
+ var d={grado:g||firebase.firestore.FieldValue.delete(),updatedAt:Date.now()},mi={};mi[childUid]={grado:g||null};
+ if(g){d.type=g>=6?"teen":"kid";mi[childUid].type=d.type;}
  Promise.all([
-  afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set({type:type,updatedAt:Date.now()},{merge:true}),
+  afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set(d,{merge:true}),
   afDB.collection("families").doc(u.uid).set({memberIndex:mi},{merge:true})
  ]).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}

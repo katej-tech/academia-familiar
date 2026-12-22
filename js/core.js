@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="11.0.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="12.0.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -21,11 +21,13 @@ function normalizeProfiles(){
   else{if(!p.best)p.best={};if(!p.emoji)p.emoji="🎧";}
  }
  if(!S.aiBank)S.aiBank={};
+ /* el grado que pusieron los padres (p.grado) se aplica una sola vez: después el niño puede avanzar */
+ if(typeof esApplyGrade==="function")for(const id in S.profiles){const p=S.profiles[id];if(p.grado&&p.grAp!==p.grado)esApplyGrade(p,p.grado,true);}
 }
 normalizeProfiles();
 function profType(){const p=prof();return (p&&p.type)||"kid";}
 function profAiBank(){if(!S.aiBank)S.aiBank={};if(!current.profile)return [];if(!S.aiBank[current.profile])S.aiBank[current.profile]=[];return S.aiBank[current.profile];}
-function childProfiles(){return Object.keys(S.profiles).map(id=>Object.assign({id:id},S.profiles[id]));}
+function childProfiles(){return Object.keys(S.profiles).filter(id=>!S.profiles[id].off).map(id=>Object.assign({id:id},S.profiles[id]));}
 function newProfile(name,age,type){
  const id="p_"+Date.now().toString(36)+Math.floor(Math.random()*1000);
  age=parseInt(age,10)||(type==="teen"?13:(type==="adulto"?30:7));
@@ -466,11 +468,11 @@ function recordAnswer(subject,correct,secs){const p=prof(),d=touchDay();
   if(!p.signals)p.signals={read:{n:0,slow:0,err:0},math:{n:0,err:0},en:{n:0,err:0},seq:{n:0,err:0},nat:{n:0,err:0}};
   if(!p.signals.nat)p.signals.nat={n:0,err:0};
   if(!p.signals.soc)p.signals.soc={n:0,err:0};
-  const readSubj=["Comprensión","Letras","Ordenar","Sustantivos","Sílabas trabadas","Ortografía","La narración"].includes(subject);
+  const readSubj=["Comprensión","Letras","Ordenar","Sustantivos","Sílabas trabadas","Ortografía","La narración","Gramática"].includes(subject);
   const mathSubj=["Mate","Problemas","Números","Sumas","Restas","Restas prestando","Sumas de 3 cifras","Inicio multiplicación","Mayor y menor","Globos","Leer números","Letras a números","Decenas"].includes(subject);
   const enSubj=["Inglés","Pronunciación"].includes(subject);
   const seqSubj=["Secuencias","Lógica","Acertijos","Ordinales","Ubicación","Robot","Memoria","El tiempo","Detective"].includes(subject);
-  const natSubj=["Ciclo del agua","El cuerpo","La naturaleza","Partes del cuerpo","Sistemas del cuerpo"].includes(subject);
+  const natSubj=["Ciclo del agua","El cuerpo","La naturaleza","Partes del cuerpo","Sistemas del cuerpo","Ciencias"].includes(subject);
   const socSubj=["Geografía","Sociales","Cultura general","Informática","Banderas","Capitales"].includes(subject);
   if(readSubj){p.signals.read.n++;if(secs>=25)p.signals.read.slow++;if(!correct)p.signals.read.err++;}
   if(mathSubj){p.signals.math.n++;if(!correct)p.signals.math.err++;}
@@ -533,6 +535,7 @@ function stopGames(){
  try{if(typeof ldCleanup==="function")ldCleanup();}catch(e){}
  try{if(typeof exTypedCleanup==="function")exTypedCleanup();}catch(e){} // examen: teclado físico
  try{if(typeof stageCleanup==="function")stageCleanup();}catch(e){} // escenario en canvas
+ try{if(typeof esClean==="function")esClean();}catch(e){} // preguntas con reloj y concentración
  try{if(typeof agCleanup==="function")agCleanup();}catch(e){} // agentes: voz, micrófono y lienzo
  try{if(typeof gxCleanup==="function")gxCleanup();}catch(e){} // rescate galáctico // mi día visual (el avisador global sigue corriendo) // rincón de la calma (no corta la pausa superpuesta)
  try{if(typeof disposeBook3D==="function")disposeBook3D();}catch(e){} // libro 3D de los audiolibros

@@ -54,48 +54,59 @@ function screenGate(mode){setTheme("parent");current.profile=null;
  const offline=!(typeof afCloudAvailable==="function"&&afCloudAvailable());
  const hero='<div style="text-align:center;margin-top:4vh"><img class="applogo" src="icons/icon.svg" alt="">'
   +'<h1 class="title" style="font-size:1.9rem;margin-top:4px">Academia Familiar</h1>'
-  +'<p class="mut" style="font-size:1.05rem;margin-top:6px">Tu guía de aprendizaje: primero aprendes, luego juegas</p></div>';
+  +'<p class="mut" style="font-size:1.05rem;margin-top:6px">Contenido a la medida de cada edad y cada grado</p></div>',
+  cast='<div class="gcast">'+(typeof agPic==="function"?agPic("nimbo",78,0)+agPic("zuri",96,.1)+agPic("magma",78,0)+agPic("globo",70,0):"")+'</div>',
+  eye=function(id){return '<button type="button" class="geye" aria-label="Mostrar u ocultar la contraseña" onclick="gateEye(\''+id+'\',this)">👁️</button>';};
  if(offline){
   return render(hero+'<div class="card" style="margin-top:24px"><h3>Necesitas internet la primera vez</h3>'
    +'<p class="mut" style="margin-top:8px;line-height:1.6">Para crear tu cuenta o iniciar sesión por primera vez necesitas conexión. Después podrás usar la app sin internet.</p>'
    +'<button class="pbtn" onclick="boot()">Reintentar</button></div>');}
  if(mode==="signup"){
-  return gateRender(hero+'<div class="card" style="margin-top:22px"><h3>Crear cuenta de padre/madre</h3>'
-   +'<p class="mut" style="margin:8px 0 10px;line-height:1.5">Crea tu cuenta. Después, desde el panel de padres, agregas a tus hijos con su propio acceso.</p>'
-   +'<input type="text" id="gName" placeholder="Tu nombre">'
+  return gateRender(hero+'<form class="card" style="margin-top:18px" onsubmit="event.preventDefault();gateSignup()"><h3>Cuenta de mamá, papá o acudiente</h3>'
+   +'<p class="mut" style="margin:8px 0 10px;line-height:1.5">Con una sola cuenta estudian todos. En el siguiente paso agregas a cada estudiante con su grado.</p>'
+   +'<input type="text" id="gName" placeholder="Tu nombre" autocomplete="given-name">'
    +'<input type="email" id="gMail" placeholder="Tu correo" autocomplete="username">'
-   +'<input type="password" id="gPass" placeholder="Contraseña (mínimo 6)" autocomplete="new-password">'
-   +'<button class="pbtn" style="display:block;width:100%;margin:12px 0 0" onclick="gateSignup()">Crear cuenta y entrar</button>'
-   +'<button class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="screenGate(\'login\')">Ya tengo cuenta</button>'
-   +'<p id="gfb" style="margin-top:6px"></p></div>'+adBanner());}
- if(mode==="login"){
-  return gateRender(hero+'<div class="card" style="margin-top:22px"><h3>Entrar</h3>'
+   +'<div class="gpass"><input type="password" id="gPass" placeholder="Contraseña (mínimo 6)" autocomplete="new-password">'+eye("gPass")+'</div>'
+   +'<button class="pbtn" style="display:block;width:100%;margin:12px 0 0">Crear cuenta y seguir</button>'
+   +'<button type="button" class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="screenGate(\'login\')">Ya tengo cuenta</button>'
+   +'<p id="gfb" role="status" style="margin-top:6px"></p></form>'+adBanner());}
+ if(mode==="login"){const st=_gateRole==="child";
+  return gateRender(hero+'<form class="card" style="margin-top:18px" onsubmit="event.preventDefault();gateLogin()">'
+   +'<div class="agseg" role="group" aria-label="¿Quién entra?"><button type="button" class="'+(st?"":"on")+'" onclick="gateRole(\'parent\')">👩‍👧 Familia</button><button type="button" class="'+(st?"on":"")+'" onclick="gateRole(\'child\')">🎒 Estudiante</button></div>'
+   +(st?'<p class="mut" style="margin:0 0 8px;line-height:1.5">Entra con el correo y la contraseña que te dieron en casa. Si aún no tienes, pide que te creen una desde el panel de padres.</p>':'')
    +'<input type="email" id="gMail" placeholder="Correo" autocomplete="username">'
-   +'<input type="password" id="gPass" placeholder="Contraseña" autocomplete="current-password">'
-   +'<button class="pbtn" style="display:block;width:100%;margin:12px 0 0" onclick="gateLogin()">Entrar</button>'
-   +'<button class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="screenGate(\'signup\')">Crear cuenta nueva</button>'
+   +'<div class="gpass"><input type="password" id="gPass" placeholder="Contraseña" autocomplete="current-password">'+eye("gPass")+'</div>'
+   +'<button class="pbtn" style="display:block;width:100%;margin:12px 0 0">Entrar</button>'
+   +(st?'':'<button type="button" class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="screenGate(\'signup\')">Crear cuenta nueva</button>')
    +'<p style="text-align:center;margin-top:12px"><a href="#" onclick="gateReset();return false" style="color:var(--par-acc);font-weight:700;text-decoration:none">¿Olvidaste tu contraseña?</a></p>'
-   +'<p id="gfb" style="margin-top:6px"></p></div>'+adBanner());}
+   +'<p id="gfb" role="status" style="margin-top:6px"></p></form>'+adBanner());}
  // bienvenida
- return gateRender(hero
-  +'<div class="card" style="margin-top:22px"><p style="line-height:1.7">Una plataforma educativa <b>gratuita</b> donde tus hijos aprenden jugando, todos los días.</p>'
-  +'<ul style="margin:12px 0 0 18px;line-height:1.8">'
-  +'<li>🔢 <b>Matemáticas</b> con dificultad que se ajusta sola a cada niño</li>'
-  +'<li>🇬🇧 <b>Inglés con voz</b>, de A1 a B2, con exámenes por niveles</li>'
-  +'<li>📚 <b>Lenguaje y lectura</b>: ortografía, comprensión y cuentos ilustrados</li>'
-  +'<li>🧠 <b>Memoria, lógica e identificación de patrones</b> con juegos</li>'
-  +'<li>👨‍👩‍👧 <b>Panel para padres</b>: estadísticas, tiempo de uso y <b>señales de falencias</b> por área para saber dónde reforzar</li>'
-  +'<li>☁️ Progreso <b>seguro en la nube</b>, sincronizado entre tablet, celular y PC</li>'
-  +'</ul></div>'
-  +'<button class="pbtn" style="display:block;width:100%;margin:12px 0 0" onclick="screenGate(\'signup\')">✨ Crear cuenta gratis</button>'
-  +'<button class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="screenGate(\'login\')">Ya tengo cuenta</button>'
+ gateRender(hero+cast
+  +'<div class="glist"><div><b>🎒 Primaria</b><span>Juegos, lectura, matemáticas y primeros pasos en inglés</span></div>'
+  +'<div><b>🚀 Bachillerato</b><span>Fracciones, álgebra, física, lectura crítica e inglés hablado</span></div>'
+  +'<div><b>🎯 Saber 11</b><span>Las 5 áreas, simulacros con reloj y técnicas de razonamiento</span></div>'
+  +'<div><b>👨‍👩‍👧 Familia</b><span>Mira qué va bien y qué conviene reforzar</span></div></div>'
+  +'<button class="pbtn" style="display:block;width:100%;margin:12px 0 0" onclick="screenGate(\'signup\')">Crear cuenta gratis</button>'
+  +'<button class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="gateRole(\'parent\')">Ya tengo cuenta</button>'
+  +'<button class="pbtn ghost" style="display:block;width:100%;margin:10px 0 0" onclick="gateRole(\'child\')">🎒 Soy estudiante</button>'
   +'<p class="center" style="margin-top:14px;font-size:.82rem"><a href="https://katej-tech.github.io/privacy.html" target="_blank" rel="noopener" style="color:var(--par-mut);text-decoration:underline">Política de privacidad</a></p>'
-  +adBanner());}
+  +adBanner());if(typeof agPortraits==="function")agPortraits();}
 let _gateRole="parent";
-function gateSetRole(r){_gateRole=r;
- const a=document.getElementById("roleP"),b=document.getElementById("roleH");
- if(a)a.style.background=r==="parent"?"var(--par-acc)":"";if(a)a.style.color=r==="parent"?"#fff":"";
- if(b)b.style.background=r==="child"?"var(--par-acc)":"";if(b)b.style.color=r==="child"?"#fff":"";}
+function gateRole(r){const m=document.getElementById("gMail"),v=m?m.value:"";_gateRole=r;screenGate("login");if(v)document.getElementById("gMail").value=v;}
+function gateEye(id,b){const e=document.getElementById(id),s=e.type==="password";e.type=s?"text":"password";b.textContent=s?"🙈":"👁️";}
+/* ---- después de crear la cuenta: agregar estudiantes con su grado ---- */
+function esNewChild(name,age,g){g=parseInt(g,10)||0;age=parseInt(age,10)||0;const gg=g||esGradeByAge(age,"kid"),id=newProfile(name,age||gg+5,gg>=6?"teen":"kid"),p=S.profiles[id];esApplyGrade(p,gg,!!g);save();return id;}
+function screenFamilia(){if(document.getElementById("wfName"))return;setTheme("parent");const L=childProfiles().filter(function(p){return p.wz;});
+ render('<div style="margin-top:4vh"><h1 class="title center">¿Quiénes van a estudiar?</h1><p class="center mut" style="margin:6px 0 16px">El grado decide las lecturas, los ejercicios y los exámenes que verá cada uno.</p>'
+ +L.map(function(p){return '<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px"><span style="font-size:1.8rem">'+(p.emoji||"🙂")+'</span><span style="flex:1"><b>'+esc(p.name)+'</b><br><span class="mut">'+esGradeOf(p)+'.º grado</span></span>✅</div>';}).join("")
+ +'<form class="card" onsubmit="event.preventDefault();familiaAdd()"><label for="wfName">Nombre o apodo</label><input type="text" id="wfName" autocomplete="off" maxlength="30"><label for="wfAge">Edad</label><input type="number" id="wfAge" inputmode="numeric" min="4" max="19"><label for="wfG">Grado</label><select id="wfG">'+esGradeOptions(0,true)+'</select><button class="pbtn'+(L.length?" ghost":"")+'" style="display:block;width:100%;margin-top:12px">➕ Agregar'+(L.length?" otro":"")+'</button><p id="wfb" role="status" style="margin-top:6px"></p></form>'
+ +'<button class="pbtn'+(L.length?"":" ghost")+'" style="display:block;width:100%" onclick="familiaEnd()">'+(L.length?"Entrar a la academia →":"Lo hago después")+'</button></div>');}
+function familiaAdd(){const n=document.getElementById("wfName").value.trim(),a=document.getElementById("wfAge").value,g=document.getElementById("wfG").value,fb=document.getElementById("wfb");
+ if(!n){fb.textContent="Escribe un nombre o apodo.";return;}if(!a&&!g){fb.textContent="Escribe la edad o escoge el grado.";return;}
+ const id=esNewChild(n,a,g);S.profiles[id].wz=1;save();app.innerHTML="";screenFamilia();}
+/* se ponen en 0 (no se borran): la nube fusiona y un campo borrado volvería a aparecer */
+/* los perfiles de muestra sin usar se ocultan cuando la familia ya tiene los suyos */
+function familiaEnd(){let n=0;for(const k in S.profiles){if(S.profiles[k].wz){n++;S.profiles[k].wz=0;}}if(n)["nino","nina"].forEach(function(k){const p=S.profiles[k];if(p&&!p.xp)p.off=1;});S.wiz=0;save();app.innerHTML="";screenStart();}
 function gateSignup(){
  const name=(document.getElementById("gName").value||"").trim();
  const email=(document.getElementById("gMail").value||"").trim();
@@ -113,7 +124,7 @@ function gateSignup(){
     var fb2=document.getElementById("gfb");if(fb2)fb2.innerHTML='<b style="color:#D97706">Ese correo ya tiene una cuenta. Escribe tu contraseña para entrar (o recupérala si la olvidaste).</b>';
     return;}
    fb.innerHTML='<b style="color:#DC2626">'+esc(afErr(err))+'</b>';return;}
-  S.role="parent";S.ownerName=name;S.childProfile=null;S.hasAccount=true;
+  S.role="parent";S.ownerName=name;S.childProfile=null;S.hasAccount=true;S.wiz=1;
   save();_gateRouted=true;screenStart();});}
 function gateReset(){
  var m=document.getElementById("gMail");var email=m?(m.value||"").trim():"";var fb=document.getElementById("gfb");

@@ -18,6 +18,7 @@ function screenAdultHome(){setTheme("adulto");
   +'<p class="mut" style="margin-top:4px">⭐ Nivel '+level(p.xp)+' &nbsp;·&nbsp; 🪙 '+p.coins+' &nbsp;·&nbsp; 🔥 '+p.streak+'</p>'
   +'</div>'
   +adultReminderHTML()
+  +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenEstudio()"><span style="font-size:2rem">🧭</span><span style="flex:1"><b>Mi estudio</b><br><span class="mut" style="font-size:.82rem">Lecturas, Saber 11, técnicas de razonamiento y matemáticas</span></span></button>'
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenLangHub()"><span style="font-size:2rem">🌍</span><span style="flex:1"><b>Idiomas</b><br><span class="mut" style="font-size:.82rem">Inglés · Alemán · Portugués · Italiano — CEFR A1→C2</span></span></button>'
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenPyHub()"><span style="font-size:2rem">🐍</span><span style="flex:1"><b>Python</b><br><span class="mut" style="font-size:.82rem">Programación paso a paso con ejercicios reales</span></span></button>'
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenLangComicGallery()"><span style="font-size:2rem">🎨</span><span style="flex:1"><b>Mis historietas</b><br><span class="mut" style="font-size:.82rem">Ilustraciones generadas de tus lecciones</span></span></button>'

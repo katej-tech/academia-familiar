@@ -141,8 +141,8 @@ function agmParab(){const a=pick([1,1,-1,2,-2]),h=agmNZ(-4,4),k=agmR(-5,5),b=-2*
 
 /* ---------- catálogo ---------- */
 const AGL={
- suma:{ic:"➕",nm:"Sumar llevando",g:"kid",f:function(l){return l<2?agmSum(agmR(15,59),agmR(16,39)):l<3?agmSum(agmR(125,489),agmR(117,398)):agmSum(agmR(1250,4890),agmR(1170,3980));}},
- resta:{ic:"➖",nm:"Restar prestando",g:"kid",f:function(l){if(l<2){const u=agmR(1,6),t=agmR(4,9);return agmRes(t*10+u,agmR(1,t-2)*10+agmR(u+1,9));}if(l<3)return agmRes(agmR(420,985),agmR(135,389));return agmRes(pick([300,402,503,604,700,805]),agmR(125,278));}},
+ suma:{ic:"➕",nm:"Sumar llevando",g:"kid",f:function(l){return esG()<2&&l<3?agmSum(agmR(1,3)*10+agmR(1,5),agmR(1,3)*10+agmR(1,l<2?4:9)):l<2?agmSum(agmR(15,59),agmR(16,39)):l<3?agmSum(agmR(125,489),agmR(117,398)):agmSum(agmR(1250,4890),agmR(1170,3980));}},
+ resta:{ic:"➖",nm:"Restar prestando",g:"kid",f:function(l){if(esG()<2&&l<3){const u=agmR(4,9),t=agmR(3,6);return agmRes(t*10+u,agmR(1,t-1)*10+agmR(1,l<2?u:u-1));}if(l<2){const u=agmR(1,6),t=agmR(4,9);return agmRes(t*10+u,agmR(1,t-2)*10+agmR(u+1,9));}if(l<3)return agmRes(agmR(420,985),agmR(135,389));return agmRes(pick([300,402,503,604,700,805]),agmR(125,278));}},
  multi:{ic:"✖️",nm:"Multiplicar con grupos",g:"kid",f:function(l){return l<2?agmMul(agmR(2,5),agmR(2,6)):l<3?agmMul(agmR(3,9),agmR(3,9)):agmMul(agmR(6,9),agmR(6,9));}},
  prob:{ic:"🕵️",nm:"Problemas con historia",g:"kid",f:function(){return agmProb();}},
  div:{ic:"🍪",nm:"Repartir (dividir)",g:"kid",g3:1,f:function(l){const b=agmR(2,l<2?5:9),q=agmR(2,l<2?6:9);return agmDiv(b*q+(l>1?agmR(0,b-1):0),b);}},
@@ -156,7 +156,7 @@ const AGL={
  desig:{ic:"↔️",nm:"Desigualdades",g:"teen",f:function(){return agmDesig();}},
  lin:{ic:"⚖️",nm:"Ecuaciones lineales",g:"teen",f:function(l){const x=agmNZ(-8,8),a=agmR(3,9),c=l<2?0:agmR(1,a-1),b=agmNZ(-12,12);return agmLin(a,b,c,(a-c)*x+b);}}};
 /* tarea escrita por el estudiante → lección (o null) */
-function agmParse(s){s=String(s||"").toLowerCase().replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/[×*·]/g,"×").replace(/[÷:]/g,"÷").replace(/,/g,".").replace(/\^2/g,"²").replace(/=\?*$/,"");
+function agmParse(s){const z=agmParse2(s);if(z)return z;s=String(s||"").toLowerCase().replace(/\s+/g,"").replace(/[−–—]/g,"-").replace(/[×*·]/g,"×").replace(/[÷:]/g,"÷").replace(/,/g,".").replace(/\^2/g,"²").replace(/=\?*$/,"");
  let m=s.match(/^(\d{1,5})([+\-×x÷\/])(\d{1,5})$/);
  if(m){const a=+m[1],b=+m[3],o=m[2];if(o==="+")return a+b>99999?null:agmSum(Math.max(a,b),Math.min(a,b));if(o==="-")return a<b?{err:"El primero tiene que ser el más grande."}:agmRes(a,b);
   if(o==="×"||o==="x"){if(!a||!b)return{err:"Todo número multiplicado por cero da cero. ¡Esa ya la sabes!"};if(a<=12&&b<=12)return agmMul(a,b);const A=Math.max(a,b),B=Math.min(a,b);return B<=12&&A<=9999?agmMul2(A,B):{err:"Por ahora explico multiplicaciones por números hasta 12."};}
@@ -170,15 +170,15 @@ function agmParse(s){s=String(s||"").toLowerCase().replace(/\s+/g,"").replace(/[
 
 /* ---------- pantallas ---------- */
 let AGMt=null,AGK=null;
-function agmList(){const t=agTeen(),g=t?10:kidGrade();return Object.keys(AGL).filter(function(k){const x=AGL[k];return x.g===(t?"teen":"kid")&&(!x.g3||g>=3);});}
+function agmList(){const g=esG();return Object.keys(AGL).filter(function(k){const x=AGL[k].gr;return g>=x[0]&&g<=x[1];});}
 function agmLvl(k){const r=agSt().m[k];return r?Math.max(1,Math.min(3,r.lv||1)):1;}
 function screenAgentMath(){agTheme();if(typeof stopGames==="function")stopGames();const a=agSt(),t=agTeen(),L=agmList(),sc=function(k){const r=a.m[k];return r?r.best-(r.miss||0)*3:-1;},rec=L.slice().sort(function(x,y){return sc(x)-sc(y);})[0];
  render(topbar(agHome())+'<div class="aghero magma">'+agPic("magma",112,.9)+'<div><h1>Profe Magma</h1><p>Te hace las preguntas correctas y tú resuelves. Si te equivocas, humea un poco y te explica.</p><button class="agchip" onclick="screenAgents(\'screenAgentMath()\')">'+AG_TEMPER[a.temper][0]+' Carácter: '+AG_TEMPER[a.temper][1]+'</button></div></div>'
  +'<button class="agrow main" onclick="agmStart(\''+rec+'\')"><span class="i">'+AGL[rec].ic+'</span><span><b>Clase de hoy: '+AGL[rec].nm+'</b><small>'+(a.m[rec]?"Es lo que más te conviene repasar":"Todavía no la hemos visto")+'</small></span><span class="g">›</span></button>'
- +'<form class="card" style="margin-top:12px" onsubmit="event.preventDefault();agmHomework()"><label for="agHw" style="font-weight:700;display:block;margin-bottom:6px">📎 Trae tu tarea</label><p class="'+(t?"mut":"")+'" style="font-size:.88rem;margin-bottom:8px">'+(t?"Escribe un ejercicio, por ejemplo 3x+5=20 o x²−5x+6=0.":"Escribe una cuenta, por ejemplo 345+278 o 9×4.")+'</p><div class="agtype" style="margin:0"><input id="agHw" autocomplete="off" placeholder="'+(t?"2x²−8x+6=0":"52−27")+'"><button aria-label="Resolver con el profe">➤</button></div><div id="agFb"></div></form>'
+ +'<form class="card" style="margin-top:12px" onsubmit="event.preventDefault();agmHomework()"><label for="agHw" style="font-weight:700;display:block;margin-bottom:6px">📎 Trae tu tarea</label><p class="'+(t?"mut":"")+'" style="font-size:.88rem;margin-bottom:8px">'+(t?"Escribe un ejercicio, por ejemplo 3x+5=20, 1/2+1/3 o 15% de 200.":"Escribe una cuenta, por ejemplo 345+278"+(esG()>3?", 9×4 o 1/2+1/4.":" o 9×4."))+'</p><div class="agtype" style="margin:0"><input id="agHw" autocomplete="off" placeholder="'+(t?"2x²−8x+6=0":"52−27")+'"><button aria-label="Resolver con el profe">➤</button></div><div id="agFb"></div></form>'
  +(t&&S.groqKey&&prof().agAI?'<button class="agrow" onclick="agmAskAI()"><span class="i">💬</span><span><b>Pregúntale un problema en palabras</b><small>Con IA, paso a paso en el tablero</small></span><span class="g">›</span></button>':'')
  +'<p class="tsection" style="margin-top:14px">Todas las clases</p><div class="aggrid">'+L.map(function(k){const r=a.m[k];return '<button class="agcard" onclick="agmStart(\''+k+'\')"><span style="font-size:2rem">'+AGL[k].ic+'</span><b>'+AGL[k].nm+'</b><span>'+(r?"Nivel "+agmLvl(k)+" · "+r.best+"%":"Nueva")+'</span></button>';}).join("")+'</div>');agPortraits();}
-function agmHomework(){const v=document.getElementById("agHw").value,L=agmParse(v);if(!L||L.err)return agtFb('<p class="agnote" style="margin-top:8px">'+(L&&L.err||"No entendí ese ejercicio. "+(agTeen()?"Acepto cuentas con dos números y ecuaciones con x, sin paréntesis.":"Escribe dos números con +, −, × o ÷ en el medio."))+'</p>');agmRun(L,"tarea");}
+function agmHomework(){const v=document.getElementById("agHw").value,L=agmParse(v);if(!L||L.err)return agtFb('<p class="agnote" style="margin-top:8px">'+(L&&L.err||"No entendí ese ejercicio. "+(agTeen()?"Acepto cuentas con dos números, fracciones, porcentajes y ecuaciones con x, sin paréntesis.":"Escribe dos números con +, −, × o ÷ en el medio."))+'</p>');agmRun(L,"tarea");}
 function agmStart(k){agmRun(AGL[k].f(agmLvl(k)),k);}
 function agmClean(L){L.st.forEach(function(s){if(!s.no)return;delete s.no[s.ops?s.r:String(s.a)];Object.keys(s.no).forEach(function(k){if(!s.no[k])delete s.no[k];});});return L;}
 function agmRun(L,key){agmClean(L);agTheme();render(topbar("screenAgentMath()")+'<div id="agBox"></div><div id="agFb"></div><div id="agCtl"></div>');agOpen("agBox",{ch:"magma",board:1,title:L.t});AGS.board.vis=L.vis;AGS.board.visH=L.vh;if(L.first)AGS.board.lines.push(L.first);else if(!L.vis)AGS.board.lines.push(L.story?"📝":L.t);
@@ -192,8 +192,8 @@ function agmPress(k){const T=AGMt;if(!T||T.lock||T.s.ops)return;if(k==="✓")ret
 function agmKey(e){if(!AGMt||!document.getElementById("agVal")||/INPUT|TEXTAREA/.test((e.target||{}).tagName||"")||e.ctrlKey||e.metaKey)return;let k=e.key;if(/^\d$/.test(k)){}else if(k==="Backspace")k="⌫";else if(k==="Enter")k="✓";else if(agTeen()&&k==="-")k="−";else if(agTeen()&&(k==="."||k===","))k=".";else return;e.preventDefault();agmPress(k);}
 function agmHint(){const s=AGMt&&AGMt.s;if(!s||AGMt.lock)return;AGMt.hint=1;agtFb('<div class="agfix"><span>💡 '+esc(s.h)+'</span></div>');agSay([["es",s.h]]);}
 function agmAns(i){const T=AGMt;if(!T||T.lock||!AGS)return;const s=T.s;let ok,v,key;if(s.ops){v=s.ops[i];ok=v===s.r;key=v;}else{if(!T.val||T.val==="−")return toast("Escribe un número",false,900);v=parseFloat(T.val.replace("−","-"));ok=Math.abs(v-s.a)<=(s.tol||1e-9);key=String(v);}
- const secs=Math.min(60,Math.round((Date.now()-T.t0)/1000)),sub=agTeen()?"Mate 10°":"Mate";
- if(ok){T.lock=true;if(!T.miss)T.first++;recordAnswer(sub,!T.miss,secs);sOK();if(s.post)s.post();if(s.w)agmLine(s.w);const last=T.i===T.L.st.length-1,l=last||T.miss||Math.random()<.45?agLine("magma","ok"):pick(["¡Sí!","Eso es.","Exacto.","¡Bien!"]);agMood("happy",0);agText(s.say2||l,"es");agtFb("");document.getElementById("agCtl").innerHTML='<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="agmNext()">'+(last?"Terminar →":"Seguir →")+'</button>';
+ const secs=Math.min(60,Math.round((Date.now()-T.t0)/1000)),sub=T.L.sub||(agTeen()?(esG()>8?"Mate 10°":"Matemáticas"):"Mate");
+ if(ok){T.lock=true;if(!T.miss)T.first++;recordAnswer(sub,!T.miss,secs);esMark(T.L.sub?"CN":"MA",!T.miss);sOK();if(s.post)s.post();if(s.w)agmLine(s.w);const last=T.i===T.L.st.length-1,l=last||T.miss||Math.random()<.45?agLine("magma","ok"):pick(["¡Sí!","Eso es.","Exacto.","¡Bien!"]);agMood("happy",0);agText(s.say2||l,"es");agtFb("");document.getElementById("agCtl").innerHTML='<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="agmNext()">'+(last?"Terminar →":"Seguir →")+'</button>';
   agSay([["es",l]].concat(s.say2?[["es",s.say2]]:[]),function(){if(AGMt===T&&T.lock)setTimeout(function(){if(AGMt===T&&T.lock)agmNext();},s.w||s.say2?900:350);});return;}
  T.miss++;T.val="";sNO();if(T.miss===1)recordAnswer(sub,false,secs);const l=agLine("magma","m",Math.min(2,T.miss-1)),dg=(s.no&&s.no[key])||s.gen||"";agMood("calm",T.miss);agText(l,"es");
  agtFb('<div class="agsay no">Respondiste <b>'+esc(s.ops?v:agmS(v))+'</b></div><div class="agfix"><span>'+esc(dg||s.h)+'</span></div>');
@@ -202,7 +202,7 @@ function agmAns(i){const T=AGMt;if(!T||T.lock||!AGS)return;const s=T.s;let ok,v,
  agmCtl();agSay([["es",l],["es",dg||s.h]],function(){if(AGMt===T&&!T.lock&&AGS){agText(s.q,"es");}});}
 function agmNext(){const T=AGMt;if(!T||!T.lock)return;T.i++;agmStep();}
 function agmEnd(){const T=AGMt,n=T.L.st.length,pct=Math.round(T.first/n*100),a=agSt(),p=prof(),k=T.key;let up="";if(AGL[k]){const r=a.m[k]||{n:0,best:0,lv:1,miss:0};r.n++;r.best=Math.max(r.best,pct);r.miss=pct<60?(r.miss||0)+1:0;if(pct>=85&&(r.lv||1)<3){r.lv=(r.lv||1)+1;up="⬆️ La próxima será más retadora.";}else if(pct<40&&r.lv>1){r.lv--;up="La próxima vamos más suave.";}a.m[k]=r;}
- const co=3+Math.round(pct/10);p.coins+=co;p.xp+=15;save();if(pct>=70){sWIN();confetti(24);}const last=AGS&&AGS.board.lines[AGS.board.lines.length-1];agCleanup();AGMt=null;agTheme();
+ const co=3+Math.round(pct/10);p.coins+=co;p.xp+=15;save();esDone("mate");if(pct>=70){sWIN();confetti(24);}const last=AGS&&AGS.board.lines[AGS.board.lines.length-1];agCleanup();AGMt=null;agTheme();
  render(topbar("screenAgentMath()")+'<div class="card endcard">'+agPic("magma",124,pct>=60?0:.6)+'<h2>'+(pct>=85?"¡Clase magistral!":pct>=50?"¡Lo lograste!":"Salió, y eso vale")+'</h2>'+(last?'<p style="font-size:1.3rem;font-weight:800;margin:6px 0">'+esc(last)+'</p>':'')+'<p style="margin-bottom:12px">'+T.first+' de '+n+' pasos a la primera · +'+co+' 🪙'+(up?'<br><b>'+up+'</b>':'')+'</p>'
  +(AGL[k]?'<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="agmStart(\''+k+'\')">Otro parecido</button>':'')+'<button class="'+agBtn("white")+'" style="text-align:center" onclick="screenAgentMath()">Volver con el profe</button></div>');agPortraits();}
 

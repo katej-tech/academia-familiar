@@ -58,10 +58,9 @@ function signalsBlock(p){
  +'<ul style="margin-left:18px;line-height:1.7;font-size:.92rem">'+items.join("")+'</ul></div></details>';}
 function childrenCard(){
  const rows=childProfiles().map(p=>{
-  const tipo=p.type==="teen"?"Adolescente":"Niño";
   return '<div style="display:flex;align-items:center;gap:10px;border:1px solid var(--par-line);border-radius:12px;padding:10px;margin:8px 0">'
    +'<span style="font-size:1.6rem">'+(p.emoji||"🙂")+'</span>'
-   +'<span style="flex:1"><b>'+esc(p.name)+'</b>'+(p.alias?' <span class="mut">('+esc(p.alias)+')</span>':'')+'<br><span class="mut" style="font-size:.85rem">'+tipo+(p.age?' · '+p.age+' años':'')+'</span></span>'
+   +'<span style="flex:1"><b>'+esc(p.name)+'</b>'+(p.alias?' <span class="mut">('+esc(p.alias)+')</span>':'')+'<br><span class="mut" style="font-size:.85rem">'+(p.type==="adulto"?"Adulto":esc(esParentLine(p)))+(p.age&&p.type!=="adulto"?' · '+p.age+' años':'')+'</span></span>'
    +'<button class="pbtn ghost" style="width:auto;padding:6px 10px;margin:0" onclick="editChild(\''+p.id+'\')">✏️</button>'
    +(Object.keys(S.profiles).length>1?'<button class="pbtn ghost" style="width:auto;padding:6px 10px;margin:0" onclick="askDeleteChild(\''+p.id+'\')">🗑️</button>':'')
    +'</div>';
@@ -77,18 +76,16 @@ function showAddChild(){
   +'<input type="text" id="chName" placeholder="Nombre">'
   +'<input type="text" id="chAlias" placeholder="Apodo (opcional)">'
   +'<input type="number" id="chAge" inputmode="numeric" placeholder="Edad" min="3" max="18">'
-  +'<p class="mut" style="margin:6px 0 4px">Tipo de contenido</p>'
-  +'<select id="chType"><option value="auto">Según la edad (recomendado)</option><option value="kid">Niño (juegos)</option><option value="teen">Adolescente (studio)</option></select>'
+  +'<label class="mut" style="display:block;margin:6px 0 4px" for="chGrade">Grado escolar: de él dependen los contenidos</label>'
+  +'<select id="chGrade">'+esGradeOptions(0,true)+'</select>'
   +'<button class="pbtn" onclick="addChild()">Crear hijo</button>'
   +'<button class="pbtn ghost" onclick="document.getElementById(\'childform\').innerHTML=\'\'">Cancelar</button></div>';}
 function addChild(){
  const name=document.getElementById("chName").value.trim();
  const alias=document.getElementById("chAlias").value.trim();
  const age=parseInt(document.getElementById("chAge").value,10)||0;
- let type=document.getElementById("chType").value;
  if(!name){alert("Escribe un nombre");return;}
- if(type==="auto")type=age>=11?"teen":"kid";
- const id=newProfile(name,age,type);
+ const id=esNewChild(name,age,document.getElementById("chGrade").value);
  S.profiles[id].alias=alias;save();screenParentDash();}
 function editChild(id){
  const p=S.profiles[id];if(!p)return;
@@ -98,8 +95,7 @@ function editChild(id){
   +'<input type="text" id="edName" value="'+esc(p.name)+'" placeholder="Nombre">'
   +'<input type="text" id="edAlias" value="'+esc(p.alias||"")+'" placeholder="Apodo">'
   +'<input type="number" id="edAge" value="'+(p.age||"")+'" placeholder="Edad">'
-  +(p.type==="adulto"?'':'<p class="mut" style="margin:6px 0 4px">Tipo de contenido (cámbialo si el perfil quedó con el menú equivocado)</p><select id="edType"><option value="kid"'+(p.type!=="teen"?" selected":"")+'>Niño (primaria: juegos y lo del cole)</option><option value="teen"'+(p.type==="teen"?" selected":"")+'>Adolescente (bachillerato: grado 10.º, English App…)</option></select>')
-  +(p.type!=="teen"&&p.type!=="adulto"?'<p class="mut" style="margin:6px 0 4px">Grado escolar (lo que estudia en la app)</p><select id="edGrade"><option value="2"'+(((p.g2&&p.g2.grade)||2)===2?" selected":"")+'>2.º de primaria</option><option value="3"'+(((p.g2&&p.g2.grade)||2)===3?" selected":"")+'>3.º de primaria</option></select>':'')
+  +(p.type==="adulto"?'':'<label class="mut" style="display:block;margin:6px 0 4px" for="edGrade">Grado escolar: de él dependen los contenidos y el menú</label><select id="edGrade">'+esGradeOptions(p.grado||0,true).replace("Según la edad (recomendado)","Lo escoge el estudiante (ahora: "+esGradeOf(p)+".º)")+'</select>')
   +(p.type==='teen'?'<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;line-height:1.45"><input type="checkbox" id="edAgAI" style="width:20px;height:20px;margin:2px 0 0;flex:0 0 auto"'+(p.agAI?' checked':'')+'><span><b>Charla libre con IA</b><br><span class="mut" style="font-size:.85rem">Permite que converse en inglés y pregunte problemas a una IA (Groq). Lo que escriba o diga sale del dispositivo hacia ese servicio. Necesita la clave de Groq.</span></span></label>':'')
   +'<button class="pbtn" onclick="saveChild(\''+id+'\')">Guardar</button>'
   +'<button class="pbtn ghost" onclick="document.getElementById(\'childform\').innerHTML=\'\'">Cancelar</button></div>';}
@@ -107,17 +103,17 @@ function saveChild(id){const p=S.profiles[id];if(!p)return;
  p.name=document.getElementById("edName").value.trim()||p.name;
  p.alias=document.getElementById("edAlias").value.trim();
  const a=parseInt(document.getElementById("edAge").value,10);if(a)p.age=a;
- const gr=document.getElementById("edGrade");if(gr){const g=parseInt(gr.value,10);if(g===2||g===3){if(!p.g2)p.g2={per:0};p.g2.grade=g;p.g2.view=g;if(p.g2.per3==null)p.g2.per3=0;}}
+ const gr=document.getElementById("edGrade");if(gr){const g=parseInt(gr.value,10);if(!g){p.grado=0;p.grAp=0;}else if(g!==p.grado){esApplyGrade(p,g,true);if(p.est)p.est.plan=null;}}
  const ai=document.getElementById("edAgAI");if(ai)p.agAI=ai.checked;
- const ty=document.getElementById("edType");if(ty&&(ty.value==="kid"||ty.value==="teen")&&ty.value!==p.type){p.type=ty.value;if(typeof normalizeProfiles==="function")normalizeProfiles();}
  save();screenParentDash();}
-/* hijo con cuenta propia: cambiar su tipo de contenido (niño ↔ adolescente). Se aplica la próxima vez que entre. */
+/* permiso de IA del hijo con cuenta propia */
 function setMemberAI(uid,on){
  if(typeof afSetMemberAI!=="function")return;
  afSetMemberAI(uid,on,function(ok){toast(ok?(on?"✓ Activada: la verá al volver a entrar":"✓ Desactivada"):"No se pudo cambiar (revisa la conexión)",ok,2600);});}
-function setMemberType(uid,type){
- if(typeof afSetMemberType!=="function")return;
- afSetMemberType(uid,type,function(ok){toast(ok?"✓ Cambiado: verá el menú de "+(type==="teen"?"adolescente":"niño")+" al volver a entrar":"No se pudo cambiar (revisa la conexión)",ok,2600);loadMembersInto();});}
+/* hijo con cuenta propia: el grado define contenidos y menú. Se aplica la próxima vez que entre. */
+function setMemberGrade(uid,g){
+ if(typeof afSetMemberGrade!=="function")return;
+ afSetMemberGrade(uid,parseInt(g,10)||0,function(ok){toast(ok?(g?"✓ Guardado: verá "+g+".º al volver a entrar":"✓ Ahora lo escoge el estudiante"):"No se pudo cambiar (revisa la conexión)",ok,2600);loadMembersInto();});}
 function askDeleteChild(id){const p=S.profiles[id];if(!p)return;
  if(confirm('¿Eliminar a "'+p.name+'" y todo su progreso? No se puede deshacer.')){deleteProfile(id);screenParentDash();}}
 function inviteChildCard(){
@@ -127,6 +123,7 @@ function inviteChildCard(){
   +'<p class="mut" style="margin:8px 0;line-height:1.6">Crea la cuenta de cada hijo. Tú defines su contraseña (o la genera la app) y se la das directo; entra con su <b>propia cuenta</b> y tú ves sus estadísticas aquí. <b>No depende de correos.</b></p>'
   +'<input type="text" id="icName" placeholder="Nombre del hijo">'
   +'<input type="number" id="icAge" inputmode="numeric" placeholder="Edad" min="3" max="18">'
+  +'<select id="icGrade" aria-label="Grado escolar">'+esGradeOptions(0,true).replace("Según la edad (recomendado)","Grado: según la edad")+'</select>'
   +'<input type="email" id="icMail" placeholder="Correo del hijo">'
   +'<input type="text" id="icPass" placeholder="Contraseña para el hijo (opcional, mín 6)">'
   +'<button class="pbtn" onclick="inviteChild()">👶 Crear la cuenta del hijo</button>'
@@ -151,7 +148,7 @@ function inviteChild(){
    +'<p style="font-family:monospace;font-size:1rem">📧 Correo: <b>'+esc(correo)+'</b><br>🔑 Contraseña: <b>'+esc(finalPass)+'</b></p>'
    +'<p class="mut" style="font-size:.82rem;margin-top:6px">Anótala o cópiala ahora. Tu hijo puede cambiarla después con "¿Olvidaste tu contraseña?".</p></div>';
   document.getElementById("icName").value="";document.getElementById("icMail").value="";document.getElementById("icAge").value="";document.getElementById("icPass").value="";
-  loadMembersInto();});}
+  loadMembersInto();},parseInt(document.getElementById("icGrade").value,10)||0);}
 function loadMembersInto(){
  const box=document.getElementById("membersBox");if(!box||typeof afLoadMembers!=="function")return;
  afLoadMembers(function(list){
@@ -161,8 +158,8 @@ function loadMembersInto(){
    const st=m.stats||{};let tot=0,ok=0;Object.keys(st).forEach(function(k){tot+=st[k].attempts||0;ok+=st[k].correct||0;});
    const pct=tot?Math.round(ok/tot*100):0;
    return '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--par-line);border-radius:10px;padding:8px 10px;margin:5px 0">'
-    +'<span style="flex:1"><b>'+(m.emoji||"🙂")+' '+esc(m.name||"Hijo")+'</b> <span class="mut" style="font-size:.85rem">· 🔥 '+(m.streak||0)+' · 🪙 '+(m.coins||0)+' · Nv '+(typeof level==="function"?level(m.xp||0):1)+' · '+tot+' ejercicios ('+pct+'%)</span></span>'
-    +'<select onchange="setMemberType(\''+m.uid+'\',this.value)" style="width:auto;margin:0;padding:6px" aria-label="Tipo de contenido"><option value="kid"'+(m.type!=="teen"?" selected":"")+'>Niño</option><option value="teen"'+(m.type==="teen"?" selected":"")+'>Adolescente</option></select>'
+    +'<span style="flex:1"><b>'+(m.emoji||"🙂")+' '+esc(m.name||"Hijo")+'</b> <span class="mut" style="font-size:.85rem">· 🔥 '+(m.streak||0)+' · 🪙 '+(m.coins||0)+' · Nv '+(typeof level==="function"?level(m.xp||0):1)+' · '+tot+' ejercicios ('+pct+'%)<br>'+esc(esParentLine(m))+'</span></span>'
+    +'<select onchange="setMemberGrade(\''+m.uid+'\',this.value)" style="width:auto;max-width:170px;margin:0;padding:6px" aria-label="Grado escolar">'+esGradeOptions(m.grado||0,true).replace("Según la edad (recomendado)","Lo escoge él o ella ("+esGradeOf(m)+".º)")+'</select>'
     +(m.type==="teen"?'<label style="display:flex;gap:6px;align-items:center;font-size:.85rem;padding:6px 0" title="Lo que escriba o diga sale del dispositivo hacia Groq"><input type="checkbox" style="width:18px;height:18px;margin:0"'+(m.agAI?" checked":"")+' onchange="setMemberAI(\''+m.uid+'\',this.checked)"> Charla libre con IA (Groq)</label>':'')
     +'<button class="pbtn ghost" style="width:auto;padding:6px 10px;margin:0" onclick="removeMember(\''+m.uid+'\',\''+esc(m.name||"")+'\')">🗑️</button></div>';
   }).join("");});}

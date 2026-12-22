@@ -64,7 +64,7 @@
    ["Combinación: C(n,2) = n(n−1)/2","= "+n+"·"+(n-1)+"/2","<b>"+comb+"</b>"]);};
 })();
 /* el perfil adolescente estudia 10.º */
-if(typeof mtSt==="function"){const _mtSt=mtSt;mtSt=function(){const s=_mtSt();s.grade=10;return s;};}
+if(typeof mtSt==="function"){const _mtSt=mtSt;mtSt=function(){const s=_mtSt();s.grade=typeof esG==="function"&&esG()<10?9:10;return s;};}
 
 /* ---------- bancos de 10.º (3 opciones, la primera es la correcta; la app las baraja) ---------- */
 const B_QUIMICA10=[

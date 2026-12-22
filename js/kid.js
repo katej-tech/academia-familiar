@@ -15,27 +15,29 @@ function screenStart(){setTheme("parent");current.profile=null;
  // El padre/dueño SIEMPRE ve la selección y el panel de padres.
  if(typeof afMember!=="undefined"&&afMember&&afMember.familyId){
   const pid=(S.childProfile&&S.profiles[S.childProfile])?S.childProfile:Object.keys(S.profiles)[0];
-  if(pid){current.profile=pid;touchDay();save();return (profType()==="teen")?screenTeenHome():screenKidMap();}
+  if(pid){current.profile=pid;touchDay();save();return enterHome();}
  }
+ if(S.wiz&&typeof screenFamilia==="function")return screenFamilia();
  // padre/dueño: limpiar marca de "estudiante" si quedó de una versión anterior
  if(S.role==="child"){S.role="parent";S.childProfile=null;save();}
  const cards=childProfiles().filter(p=>p.type!=="adulto").map(p=>{
-  const sub=p.type==="teen"?"Studio de retos":"Mundo de Aventuras";
+  const sub=typeof esGradeOf==="function"?esGradeOf(p)+".º de "+(p.type==="teen"?"bachillerato":"primaria"):"";
   const agetxt=p.age?(" · "+p.age+" años"):"";
   return '<div class="card profilecard" onclick="enterProfile(\''+p.id+'\')"><span class="av">'+(p.emoji||"🙂")+'</span><b style="font-size:1.35rem">'+esc(p.name)+'</b><br><span class="mut">'+sub+agetxt+'</span></div>';
  }).join("");
  const adultP=childProfiles().find(p=>p.type==="adulto");
- const adultCard='<div class="card profilecard" onclick="enterAdultProfile()"><span class="av">'+(adultP?(adultP.emoji||"🧑"):"🧑")+'</span><b style="font-size:1.35rem">Mi perfil</b><br><span class="mut">Idiomas · Python · cursos</span></div>';
+ const adultCard='<div class="card profilecard" onclick="enterAdultProfile()"><span class="av">'+(adultP?(adultP.emoji||"🧑"):"🧑")+'</span><b style="font-size:1.35rem">Mi perfil</b><br><span class="mut">Idiomas · Python · Saber 11</span></div>';
  render('<div style="margin-top:6vh">'
  +'<div class="center"><img class="applogo sm" src="icons/icon.svg" alt=""></div><h1 class="title center" style="font-size:2rem">Academia Familiar</h1>'
- +'<p class="center mut" style="margin-bottom:22px;font-size:1.05rem">¿Quién va a jugar hoy?</p>'
+ +'<p class="center mut" style="margin-bottom:22px;font-size:1.05rem">¿Quién va a aprender hoy?</p>'
  +streakReminderHTML()
  +cards
  +adultCard
  +'<p class="center" style="margin-top:20px"><button class="pbtn ghost" onclick="screenParentLogin()">👨‍👩‍👧 Panel de padres</button></p>'
  +'<p class="center" style="margin-top:6px"><button class="pbtn ghost" style="font-size:.92rem" onclick="doLogout()">🚪 Cerrar sesión / cambiar de cuenta</button></p></div>');}
-function enterProfile(id){if(!S.profiles[id])return;current.profile=id;touchDay();save();
- if(profType()==="teen")screenTeenHome();else if(profType()==="adulto")screenAdultHome();else screenKidMap();}
+function enterProfile(id){if(!S.profiles[id])return;current.profile=id;touchDay();save();enterHome();}
+/* la primera vez pregunta grado y gustos; después entra directo a su inicio */
+function enterHome(){if(profType()==="adulto")return screenAdultHome();if(typeof esFirst==="function"&&esFirst())return;if(profType()==="teen")screenTeenHome();else screenKidMap();}
 function enterAdultProfile(){enterProfile(getOrCreateAdultProfile());}
 function enterKid(){enterProfile("nino");}
 function enterTeen(){enterProfile("nina");}
@@ -71,6 +73,8 @@ const KID_WORLDS=[
  {id:"trucosmate",ic:"🧮",nm:"Trucos de matemáticas",color:"green",cat:"cole",special:"mathtricks",desc:"Hacer diez, dobles, conteo salteado, resta hacia adelante, estimar"},
  {id:"juegos",ic:"🎮",nm:"Todos los juegos",color:"blue",cat:"jugar",special:"games",desc:"Trivias, arcade, letras y más"}];
 /* lo de cada mundo según el grado del niño (2.º por defecto; 3.º cuando pasa la prueba) */
+/* la ruta del año existe para 2.º y 3.º; en otros grados sirve de preparación o repaso */
+function kidRuta(){const g=typeof esG==="function"?esG():kidG();return g<2?"Camino a 2.º":g>3?"Repaso de 3.º":"Mi "+kidG()+".º grado";}
 function kidG(){return typeof kidGrade==="function"?kidGrade():2;}
 function wTopics(w){return (kidG()>=3&&w.topics3)?w.topics3:(w.topics||[]);}
 function wOK(w){return !w.pre;} /* sin actividades de preescolar: solo lo del grado */
@@ -93,7 +97,7 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  render(topbar("screenStart()")
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
- +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>Mi '+kidG()+'.º grado</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
+ +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>'+kidRuta()+'</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
  +(typeof screenAgentTalk==="function"&&!(typeof examLocked==="function"&&examLocked())?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>en inglés</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas</small></button></div>':"")
  +hubApps());
  if(typeof stageMascot==="function")stageMascot("heroM","kid");if(typeof agPortraits==="function")agPortraits();}
@@ -116,7 +120,7 @@ function hubApps(){
  html+=sec("📌 Lo del cole");
  html+='<div class="appgrid">'
   +(typeof screenExam==="function"?appIcon("screenExam()","📝","Examen","linear-gradient(160deg,#C084FC,#7C3AED)",{badge:(typeof examProgress==="function"&&examProgress().m<examProgress().t)?(examProgress().t-examProgress().m):0}):"")
-  +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓","Mi "+kidG()+".º grado","linear-gradient(160deg,#34D399,#2563EB)"):"")
+  +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓",kidRuta(),"linear-gradient(160deg,#34D399,#2563EB)"):"")
   +(typeof screenGalaxia==="function"?appIcon("screenGalaxia()","🪐","Rescate galáctico","linear-gradient(160deg,#A78BFA,#1E1B4B)"):"")
   +(typeof screenKidMath==="function"?appIcon("screenKidMath()","🔢","Mate del cole","linear-gradient(160deg,#FDE047,#F59E0B)"):"")
   +'</div>';

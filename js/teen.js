@@ -1,6 +1,6 @@
 /* ============ HOME TEEN ============ */
 function screenTeenHome(){setTheme("teen");
- const p=prof();const best=p.best||{};
+ const p=prof();const best=p.best||{};const G=typeof esG==="function"?esG():10;
  const rec=s=>best[s]?("récord "+best[s]+" pts"):"reto cronometrado";
  const tile=(onclick,ic,tt,ts,cls)=>'<button class="ttile'+(cls?" "+cls:"")+'" onclick="'+onclick+'"><span class="ti">'+ic+'</span><span class="tt">'+tt+'</span>'+(ts?'<span class="ts">'+ts+'</span>':'')+'</button>';
  const sec=t=>'<p class="tsection">'+t+'</p>';
@@ -11,7 +11,7 @@ function screenTeenHome(){setTheme("teen");
   +'<div style="flex:1"><h1 class="title" style="margin:0;font-size:1.5rem">Hey, '+esc(p.name)+' '+p.emoji+'</h1>'
   +'<p class="mut" style="margin:3px 0 0;font-size:.88rem">⭐ Nivel '+level(p.xp)+' &nbsp;·&nbsp; 🪙 '+p.coins+' &nbsp;·&nbsp; 🔥 '+p.streak+'</p></div>'
   +'<canvas id="heroT" aria-hidden="true" style="width:76px;height:76px;flex:0 0 auto"></canvas></div></div>'
- +(typeof teenNextStepHTML==="function"?teenNextStepHTML():"")
+ +(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof teenNextStepHTML==="function"?teenNextStepHTML():"")
  +missionsHTML()+ai
  +sec("🎭 Tus profes con carácter")
  +(typeof screenAgentTalk==="function"?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>inglés · conversación diaria</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas paso a paso</small></button></div>':"")
@@ -25,16 +25,17 @@ function screenTeenHome(){setTheme("teen");
  +'</div>'
  +sec("🧮 Matemáticas")
  +'<div class="tgrid">'
-  +(typeof screenMathTeen==="function"?tile("screenMathTeen()","📐","Matemáticas 10.º","trigonometría · geometría analítica · probabilidad · IA","acc wide"):"")
+  +(G>8?tile("screenMathTeen()","📐","Matemáticas "+(G>9?"10.º":"9.º"),G>9?"trigonometría · geometría analítica · probabilidad · IA":"factorización · funciones · sistemas · IA","acc wide"):"")
+  +tile("screenAgentMath()","🌋","Clases con Magma",G>8?"fracciones, física y más, paso a paso":"fracciones · enteros · porcentajes · física",G>8?"wide":"acc wide")
  +'</div>'
- +sec("📚 Materias de 10.º")
+ +(G<9?"":sec("📚 Materias de "+(G>9?"10.º":"9.º"))
  +'<div class="tgrid">'
-  +tile("startQuiz('Química 10.º',typeof B_QUIMICA10!=='undefined'?B_QUIMICA10:B_QUIMICA)","⚗️","Química",rec("Química 10.º"))
-  +tile("startQuiz('Física 10.º',typeof B_FISICA10!=='undefined'?B_FISICA10:B_FISICA)","🚀","Física",rec("Física 10.º"))
-  +(typeof B_LENG10!=="undefined"?tile("startQuiz('Lenguaje 10.º',B_LENG10)","📖","Lenguaje",rec("Lenguaje 10.º")):"")
-  +(typeof B_FILO10!=="undefined"?tile("startQuiz('Filosofía 10.º',B_FILO10)","🏛️","Filosofía",rec("Filosofía 10.º")):"")
-  +(typeof B_SOC10!=="undefined"?tile("startQuiz('Ciencias políticas y económicas',B_SOC10)","⚖️","Política y economía",rec("Ciencias políticas y económicas"),"wide"):"")
- +'</div>'
+  +tile("startQuiz('Química "+(G>9?"10.º',B_QUIMICA10)":"9.º',B_QUIMICA)"),"⚗️","Química",rec(G>9?"Química 10.º":"Química 9.º"))
+  +tile("startQuiz('Física "+(G>9?"10.º',B_FISICA10)":"9.º',B_FISICA)"),"🚀","Física",rec(G>9?"Física 10.º":"Física 9.º"))
+  +(G>9?tile("startQuiz('Lenguaje 10.º',B_LENG10)","📖","Lenguaje",rec("Lenguaje 10.º")):"")
+  +(G>9?tile("startQuiz('Filosofía 10.º',B_FILO10)","🏛️","Filosofía",rec("Filosofía 10.º")):"")
+  +(G>9?tile("startQuiz('Ciencias políticas y económicas',B_SOC10)","⚖️","Política y economía",rec("Ciencias políticas y económicas"),"wide"):"")
+ +'</div>')
  +(typeof screenSalas==="function"?sec("🌐 En línea")+'<div class="tgrid">'+tile("screenSalas()","🌐","Salas en línea","reta a tu familia","wide")+'</div>':"")
  +sec("✨ Extras")
  +'<div class="tgrid">'
