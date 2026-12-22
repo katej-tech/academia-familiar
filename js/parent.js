@@ -6,35 +6,10 @@ function screenParentLogin(){setTheme("parent");
  +'<button class="pbtn" onclick="checkPin()">Entrar</button>'
  +'<button class="pbtn ghost" onclick="screenStart()">Volver</button><p id="fb"></p></div></div>');}
 function checkPin(){
- if(document.getElementById("pin").value===S.pin){current.profile=null;screenParentDash();}
+ if(document.getElementById("pin").value===S.pin){current.profile=null;PAR.tab="res";PAR.sel="";screenParentDash();}
  else document.getElementById("fb").innerHTML='<b style="color:#DC2626">PIN incorrecto</b>';}
 function last7(){const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
  ds.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}return ds;}
-function profileReport(key){
- const p=S.profiles[key];
- const rows=Object.keys(p.stats).map(s=>{const st=p.stats[s];const pct=st.attempts?Math.round(st.correct/st.attempts*100):0;
-  return '<tr><td>'+esc(s)+'</td><td>'+st.attempts+'</td><td>'+st.correct+'</td><td><span class="tag">'+pct+'%</span></td><td>'+Math.round(st.sec/60)+' min</td></tr>';}).join("")
-  ||'<tr><td colspan="5" class="mut">Sin actividad todavía</td></tr>';
- const days=last7(),vals=days.map(d=>p.days[d]?p.days[d].ex:0),max=Math.max(1,...vals);
- const bars=days.map((d,i)=>'<div class="bar" style="height:'+(vals[i]/max*100)+'%"><span>'+d.slice(8)+'</span></div>').join("");
- const lvl=p.autoLevel||2;const lvlTxt=["","Muy fácil","Fácil","Medio","Avanzado","Reto"][lvl];
- const isKid=(p.type||"kid")==="kid";
- // tiempo de uso total (de days[].active) y de los últimos 7 días
- let totalSec=0,weekSec=0;const d7=last7();
- Object.keys(p.days||{}).forEach(dd=>{const a=(p.days[dd].active||0);totalSec+=a;if(d7.includes(dd))weekSec+=a;});
- const fmt=s=>s>=3600?(Math.round(s/360)/10)+" h":Math.round(s/60)+" min";
- const extra=(isKid?' · 🌍 '+(p.worldWins?Object.values(p.worldWins).reduce((a,b)=>a+b,0):0)+' rondas · 🎒 '+((p.critters||[]).length)+' criaturas':'')
-  +' · 🎚️ Dificultad: '+lvlTxt+' ('+lvl+'/5)'
-  +(p.cefr?' · 🇬🇧 Inglés nivel '+CEFR[p.cefr.lvl||0].id:'')
-  +(p.lang&&typeof LANGS!=="undefined"?' · '+LANGS.filter(l=>p.lang[l.id]).map(l=>l.flag+' '+CEFR_LEVELS[p.lang[l.id].lvl]).join(' '):'')
-  +(p.py&&typeof PY_TOPICS!=="undefined"?' · 🐍 Python '+Object.values(p.py).filter(t=>t.done).length+'/'+PY_TOPICS.length:'')
-  +' · ⏱️ '+fmt(weekSec)+' esta semana';
- const signals=isKid?signalsBlock(p):"";
- return '<div class="card"><h3>'+(p.emoji||"🙂")+' '+esc(p.name)+(p.age?' <span class="mut" style="font-weight:600">('+p.age+" años)</span>":'')+' <span class="mut" style="font-weight:600">· 🔥 '+p.streak+' días · 🪙 '+p.coins+' · Nv '+level(p.xp)+extra+'</span></h3>'
- +(isKid&&typeof examRuleOf==="function"?examRuleRowHTML(p,key):'')
- +'<table><tr><th>Tema</th><th>Intentos</th><th>Aciertos</th><th>%</th><th>Tiempo</th></tr>'+rows+'</table>'
- +'<p class="mut" style="margin-top:16px"><b>Ejercicios por día — últimos 7 días</b></p>'
- +'<div class="barchart">'+bars+'</div><div style="height:24px"></div>'+signals+'</div>';}
 function signalsBlock(p){
  const s=p.signals;if(!s)return'';
  const items=[];
@@ -56,49 +31,6 @@ function signalsBlock(p){
  +'<div style="background:#FEF9F3;border:1px solid #F0E0CC;border-radius:12px;padding:14px;margin-top:10px">'
  +'<p class="mut" style="margin-bottom:10px;font-size:.85rem"><b>Importante:</b> esto NO es un diagnóstico. Es solo un resumen de cómo le va por área para que tú decidas dónde reforzar o si consultar a un docente o especialista. Las dificultades de aprendizaje solo las diagnostica un profesional.</p>'
  +'<ul style="margin-left:18px;line-height:1.7;font-size:.92rem">'+items.join("")+'</ul></div></details>';}
-function childrenCard(){
- const rows=childProfiles().map(p=>{
-  return '<div style="display:flex;align-items:center;gap:10px;border:1px solid var(--par-line);border-radius:12px;padding:10px;margin:8px 0">'
-   +'<span style="font-size:1.6rem">'+(p.emoji||"🙂")+'</span>'
-   +'<span style="flex:1"><b>'+esc(p.name)+'</b>'+(p.alias?' <span class="mut">('+esc(p.alias)+')</span>':'')+'<br><span class="mut" style="font-size:.85rem">'+(p.type==="adulto"?"Adulto":esc(esParentLine(p)))+(p.age&&p.type!=="adulto"?' · '+p.age+' años':'')+'</span></span>'
-   +'<button class="pbtn ghost" style="width:auto;padding:6px 10px;margin:0" onclick="editChild(\''+p.id+'\')">✏️</button>'
-   +(Object.keys(S.profiles).length>1?'<button class="pbtn ghost" style="width:auto;padding:6px 10px;margin:0" onclick="askDeleteChild(\''+p.id+'\')">🗑️</button>':'')
-   +'</div>';
- }).join("");
- return '<div class="card"><h3>👨‍👩‍👧‍👦 Mis hijos</h3>'
-  +'<p class="mut" style="margin:8px 0">Agrega los hijos que quieras. Cada uno tiene su propio perfil y progreso.</p>'
-  +rows
-  +'<div id="childform"></div>'
-  +'<button class="pbtn" onclick="showAddChild()">➕ Agregar hijo</button></div>';}
-function showAddChild(){
- document.getElementById("childform").innerHTML=
-  '<div style="border:1px solid var(--par-line);border-radius:12px;padding:12px;margin:8px 0">'
-  +'<input type="text" id="chName" placeholder="Nombre">'
-  +'<input type="text" id="chAlias" placeholder="Apodo (opcional)">'
-  +'<input type="number" id="chAge" inputmode="numeric" placeholder="Edad" min="3" max="18">'
-  +'<label class="mut" style="display:block;margin:6px 0 4px" for="chGrade">Grado escolar: de él dependen los contenidos</label>'
-  +'<select id="chGrade">'+esGradeOptions(0,true)+'</select>'
-  +'<button class="pbtn" onclick="addChild()">Crear hijo</button>'
-  +'<button class="pbtn ghost" onclick="document.getElementById(\'childform\').innerHTML=\'\'">Cancelar</button></div>';}
-function addChild(){
- const name=document.getElementById("chName").value.trim();
- const alias=document.getElementById("chAlias").value.trim();
- const age=parseInt(document.getElementById("chAge").value,10)||0;
- if(!name){alert("Escribe un nombre");return;}
- const id=esNewChild(name,age,document.getElementById("chGrade").value);
- S.profiles[id].alias=alias;save();screenParentDash();}
-function editChild(id){
- const p=S.profiles[id];if(!p)return;
- document.getElementById("childform").innerHTML=
-  '<div style="border:1px solid var(--par-line);border-radius:12px;padding:12px;margin:8px 0">'
-  +'<p class="mut" style="margin-bottom:6px">Editar a '+esc(p.name)+'</p>'
-  +'<input type="text" id="edName" value="'+esc(p.name)+'" placeholder="Nombre">'
-  +'<input type="text" id="edAlias" value="'+esc(p.alias||"")+'" placeholder="Apodo">'
-  +'<input type="number" id="edAge" value="'+(p.age||"")+'" placeholder="Edad">'
-  +(p.type==="adulto"?'':'<label class="mut" style="display:block;margin:6px 0 4px" for="edGrade">Grado escolar: de él dependen los contenidos y el menú</label><select id="edGrade">'+esGradeOptions(p.grado||0,true).replace("Según la edad (recomendado)","Lo escoge el estudiante (ahora: "+esGradeOf(p)+".º)")+'</select>')
-  +(p.type==='teen'?'<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;line-height:1.45"><input type="checkbox" id="edAgAI" style="width:20px;height:20px;margin:2px 0 0;flex:0 0 auto"'+(p.agAI?' checked':'')+'><span><b>Charla libre con IA</b><br><span class="mut" style="font-size:.85rem">Permite que converse en inglés y pregunte problemas a una IA (Groq). Lo que escriba o diga sale del dispositivo hacia ese servicio. Necesita la clave de Groq.</span></span></label>':'')
-  +'<button class="pbtn" onclick="saveChild(\''+id+'\')">Guardar</button>'
-  +'<button class="pbtn ghost" onclick="document.getElementById(\'childform\').innerHTML=\'\'">Cancelar</button></div>';}
 function saveChild(id){const p=S.profiles[id];if(!p)return;
  p.name=document.getElementById("edName").value.trim()||p.name;
  p.alias=document.getElementById("edAlias").value.trim();
@@ -115,20 +47,7 @@ function setMemberGrade(uid,g){
  if(typeof afSetMemberGrade!=="function")return;
  afSetMemberGrade(uid,parseInt(g,10)||0,function(ok){toast(ok?(g?"✓ Guardado: verá "+g+".º al volver a entrar":"✓ Ahora lo escoge el estudiante"):"No se pudo cambiar (revisa la conexión)",ok,2600);loadMembersInto();});}
 function askDeleteChild(id){const p=S.profiles[id];if(!p)return;
- if(confirm('¿Eliminar a "'+p.name+'" y todo su progreso? No se puede deshacer.')){deleteProfile(id);screenParentDash();}}
-function inviteChildCard(){
- if(typeof afCloudAvailable!=="function"||!afCloudAvailable()||!afUser())
-  return '<div class="card"><h3>📧 Hijos con su propia cuenta</h3><p class="mut" style="margin-top:8px">Inicia sesión con tu cuenta (arriba) para invitar a tus hijos con su propio correo.</p></div>';
- return '<div class="card"><h3>📧 Hijos con su propia cuenta</h3>'
-  +'<p class="mut" style="margin:8px 0;line-height:1.6">Crea la cuenta de cada hijo. Tú defines su contraseña (o la genera la app) y se la das directo; entra con su <b>propia cuenta</b> y tú ves sus estadísticas aquí. <b>No depende de correos.</b></p>'
-  +'<input type="text" id="icName" placeholder="Nombre del hijo">'
-  +'<input type="number" id="icAge" inputmode="numeric" placeholder="Edad" min="3" max="18">'
-  +'<select id="icGrade" aria-label="Grado escolar">'+esGradeOptions(0,true).replace("Según la edad (recomendado)","Grado: según la edad")+'</select>'
-  +'<input type="email" id="icMail" placeholder="Correo del hijo">'
-  +'<input type="text" id="icPass" placeholder="Contraseña para el hijo (opcional, mín 6)">'
-  +'<button class="pbtn" onclick="inviteChild()">👶 Crear la cuenta del hijo</button>'
-  +'<p id="icfb" style="margin-top:6px"></p>'
-  +'<div id="membersBox" style="margin-top:10px"><p class="mut" style="font-size:.85rem">Cargando…</p></div></div>';}
+ if(confirm('¿Eliminar a "'+p.name+'" y todo su progreso? No se puede deshacer.')){deleteProfile(id);PAR.tab="hijos";PAR.sel="";screenParentDash();}}
 function inviteChild(){
  const name=document.getElementById("icName").value,age=document.getElementById("icAge").value,mail=document.getElementById("icMail").value,pass=document.getElementById("icPass").value;
  const fb=document.getElementById("icfb");
@@ -149,20 +68,6 @@ function inviteChild(){
    +'<p class="mut" style="font-size:.82rem;margin-top:6px">Anótala o cópiala ahora. Tu hijo puede cambiarla después con "¿Olvidaste tu contraseña?".</p></div>';
   document.getElementById("icName").value="";document.getElementById("icMail").value="";document.getElementById("icAge").value="";document.getElementById("icPass").value="";
   loadMembersInto();},parseInt(document.getElementById("icGrade").value,10)||0);}
-function loadMembersInto(){
- const box=document.getElementById("membersBox");if(!box||typeof afLoadMembers!=="function")return;
- afLoadMembers(function(list){
-  if(!box)return;
-  if(!list.length){box.innerHTML='<p class="mut" style="font-size:.85rem">Aún no has invitado a ningún hijo con su propia cuenta.</p>';return;}
-  box.innerHTML='<p class="mut" style="font-size:.85rem;margin-bottom:6px">Hijos con cuenta propia:</p>'+list.map(function(m){
-   const st=m.stats||{};let tot=0,ok=0;Object.keys(st).forEach(function(k){tot+=st[k].attempts||0;ok+=st[k].correct||0;});
-   const pct=tot?Math.round(ok/tot*100):0;
-   return '<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--par-line);border-radius:10px;padding:8px 10px;margin:5px 0">'
-    +'<span style="flex:1"><b>'+(m.emoji||"🙂")+' '+esc(m.name||"Hijo")+'</b> <span class="mut" style="font-size:.85rem">· 🔥 '+(m.streak||0)+' · 🪙 '+(m.coins||0)+' · Nv '+(typeof level==="function"?level(m.xp||0):1)+' · '+tot+' ejercicios ('+pct+'%)<br>'+esc(esParentLine(m))+'</span></span>'
-    +'<select onchange="setMemberGrade(\''+m.uid+'\',this.value)" style="width:auto;max-width:170px;margin:0;padding:6px" aria-label="Grado escolar">'+esGradeOptions(m.grado||0,true).replace("Según la edad (recomendado)","Lo escoge él o ella ("+esGradeOf(m)+".º)")+'</select>'
-    +(m.type==="teen"?'<label style="display:flex;gap:6px;align-items:center;font-size:.85rem;padding:6px 0" title="Lo que escriba o diga sale del dispositivo hacia Groq"><input type="checkbox" style="width:18px;height:18px;margin:0"'+(m.agAI?" checked":"")+' onchange="setMemberAI(\''+m.uid+'\',this.checked)"> Charla libre con IA (Groq)</label>':'')
-    +'<button class="pbtn ghost" style="width:auto;padding:6px 10px;margin:0" onclick="removeMember(\''+m.uid+'\',\''+esc(m.name||"")+'\')">🗑️</button></div>';
-  }).join("");});}
 function removeMember(uid,name){
  if(!confirm('¿Eliminar a "'+name+'" por completo? Se borra su progreso y su cuenta de acceso. No se puede deshacer.'))return;
  if(typeof afRemoveMember!=="function")return;
@@ -171,40 +76,6 @@ function removeMember(uid,name){
   if(res&&res.authDeleted)toast&&toast("✓ "+esc(name)+" eliminado por completo. Ese correo queda libre.",true,2200);
   else toast&&toast("Datos de "+esc(name)+" borrados. (Si cambió su contraseña, su cuenta de acceso queda; bórrala en la consola para reusar el correo.)",false,3500);
   if(typeof loadMembersInto==="function")loadMembersInto();});}
-function screenParentDash(){setTheme("parent");
- const reports=Object.keys(S.profiles).map(profileReport).join("");
- const aiTotal=S.aiBank?Object.keys(S.aiBank).reduce((a,k)=>a+(S.aiBank[k]?S.aiBank[k].length:0),0):0;
- setTimeout(function(){if(typeof loadMembersInto==="function")loadMembersInto();},150);
- render('<div class="topbar"><button class="back" onclick="screenStart()">←</button><b style="font-size:1.1rem">Panel de padres</b></div>'
- +(typeof afAccountCard==="function"?afAccountCard():"")
- +(typeof inviteCard==="function"?inviteCard():"")
- +inviteChildCard()
- +childrenCard()
- +reports
- +(typeof parentVideosHTML==="function"?parentVideosHTML():"")
- +'<div class="card"><h3>⚙️ Configuración</h3>'
- +'<p class="mut" style="margin:12px 0 4px">Clave de API de Gemini (vive solo en este dispositivo)</p>'
- +'<div style="display:flex;gap:8px;align-items:stretch"><input type="password" id="gkey" style="flex:1;margin:0" placeholder="Pega aquí la clave" value="'+esc(S.geminiKey)+'">'
- +'<button class="pbtn ghost" style="width:auto;padding:0 14px;margin:0" onclick="toggleKeyVisible()" title="Mostrar/ocultar">👁</button></div>'
- +'<button class="pbtn ghost" onclick="testGeminiKey()">🧪 Probar si la clave funciona</button>'
- +'<button class="pbtn ghost" onclick="screenAiDiag()">🩺 Diagnóstico completo de la IA</button><div id="keyfb" style="margin:4px 0"></div>'
- +'<p class="mut" style="margin:12px 0 4px">Clave de Groq (opcional · respaldo gratis cuando Gemini se queda sin cupo)</p><input type="password" id="gqkey" style="margin:0" placeholder="Pega aquí la clave de Groq" value="'+esc(S.groqKey||"")+'">'
- +'<button class="pbtn ghost" onclick="testGroqKey()">🧪 Probar la clave de Groq</button><div id="gqfb" style="margin:4px 0"></div>'
- +'<p class="mut" style="margin:12px 0 4px">⚖️ Recreo (mascota, taller, mi planeta) se abre después de…</p><select id="softg" style="margin:0 0 6px">'+[0,5,10].map(function(n){return '<option value="'+n+'"'+(softGoal()===n?' selected':'')+'>'+(n?n+' aciertos del día':'Siempre abierto')+'</option>';}).join("")+'</select>'
- +'<p class="mut" style="margin:6px 0 4px">Cambiar PIN</p><input type="password" id="newpin" inputmode="numeric" placeholder="Nuevo PIN (opcional)">'
- +'<button class="pbtn" onclick="saveSettings()">Guardar cambios</button><span id="fb"></span>'
- +'<p class="tip">💡 Clave gratuita: <b>aistudio.google.com</b> → Get API key. Nunca la escribas dentro del archivo ni la subas a GitHub.</p></div>'
- +(typeof salaParentCardHTML==="function"?salaParentCardHTML():"")
- +coursesCard()
- +'<div class="card"><h3>🗂️ Datos</h3><p class="mut" style="margin:8px 0">El progreso se guarda en cada dispositivo (y en la nube si inicias sesión). Respáldalo o muévelo:</p>'
- +'<button class="pbtn ghost" onclick="exportData()">⬇️ Exportar respaldo</button>'
- +'<button class="pbtn ghost" onclick="document.getElementById(\'impfile\').click()">⬆️ Importar</button>'
- +'<input type="file" id="impfile" class="hidden" accept=".json" onchange="importData(event)">'
- +'<button class="pbtn danger" onclick="if(confirm(\'¿Borrar TODO el progreso?\')){localStorage.removeItem(\'academiaFam2\');location.reload();}">🗑️ Reiniciar todo</button>'
- +'<p class="mut" style="margin-top:10px">Contenido creado por IA: '+aiTotal+' elementos</p></div>'
- +'<div class="card"><h3>📱 Instalar como app</h3>'
- +'<p class="mut" style="margin:8px 0;line-height:1.6">En el celular o tablet (Chrome de Android): abre la página, toca el menú <b>⋮</b> y elige <b>"Agregar a pantalla de inicio"</b> o <b>"Instalar app"</b>. Queda con su icono, a pantalla completa y funciona sin internet (la IA sí necesita conexión).</p>'
- +'<p class="mut">Versión '+APP_VERSION+'</p></div>');}
 function toggleKeyVisible(){const i=document.getElementById("gkey");i.type=i.type==="password"?"text":"password";}
 async function testGeminiKey(){
  const k=document.getElementById("gkey").value.trim();
@@ -214,7 +85,7 @@ async function testGeminiKey(){
   fb.innerHTML='<b style="color:#D97706">⚠ Esa clave parece incompleta</b>'
   +'<p class="mut" style="font-size:.85rem;margin-top:4px">La clave no lleva espacios ni saltos de línea y es larga (20 caracteres o más). Cópiala con el botón 📋 desde <b>aistudio.google.com/apikey</b> (no la escribas a mano).</p>';return;}
  fb.innerHTML='⏳ Probando con Google…';
- const models=["gemini-2.5-flash","gemini-2.0-flash","gemini-flash-latest"];
+ const models=["gemini-3.5-flash-lite","gemini-flash-latest","gemini-2.5-flash"];
  let res=null,m="",status=0;
  try{
   for(const mod of models){
@@ -225,8 +96,8 @@ async function testGeminiKey(){
    try{const j=await res.json();m=(j.error&&j.error.message)||"";}catch(e){}
    if(status!==404)break; // 404 = ese modelo no existe, probar el siguiente; otro error = parar
   }
-  if(res&&res.ok){S.geminiKey=k;save();
-   fb.innerHTML='<b style="color:#16A34A">✓ ¡Funciona! Clave guardada — la IA ya está activa en este dispositivo</b>';return;}
+  if(res&&res.ok){S.geminiKey=k;save();parKeyShare();
+   fb.innerHTML='<b style="color:#16A34A">✓ ¡Funciona! Clave guardada.</b> <span class="mut">'+parKeyWho()+'</span>';return;}
   // diagnóstico en español según el motivo real
   const low=(m||"").toLowerCase();
   let hint;
@@ -267,16 +138,6 @@ function addCourse(){
  screenParentDash();
 }
 function removeCourse(i){var cs=(typeof courses==="function")?courses():(S.courses||[]);cs.splice(i,1);save();if(typeof afSharePayloadWithChildren==="function")afSharePayloadWithChildren({courses:S.courses});screenParentDash();}
-function saveSettings(){
- S.geminiKey=document.getElementById("gkey").value.trim();
- const gq=document.getElementById("gqkey");if(gq)S.groqKey=gq.value.trim();
- if(typeof afSharePayloadWithChildren==="function")afSharePayloadWithChildren({groqKey:S.groqKey||""});
- const sg=document.getElementById("softg");if(sg)S.softGoal=parseInt(sg.value,10)||0;
- const np=document.getElementById("newpin").value.trim();if(np)S.pin=np;
- save();
- // comparte la clave con los hijos invitados para que ellos también tengan contenido con IA
- if(typeof afShareKeyWithChildren==="function")afShareKeyWithChildren(S.geminiKey);
- document.getElementById("fb").innerHTML=' <b style="color:var(--par-acc)">✓ Guardado'+(S.geminiKey?' · clave compartida con tus hijos 👨‍👩‍👧':'')+'</b>';}
 function exportData(){
  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="academia-respaldo-"+todayStr()+".json";a.click();}
@@ -340,7 +201,7 @@ async function aiDiagRun(){
   aidPaint();return;}
  // PASO 3: generar texto de verdad
  try{
-  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(k),
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+encodeURIComponent(k),
    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:"Responde SOLO la palabra: hola"}]}]})});
   if(r.ok){const j=await r.json();const t=(j.candidates&&j.candidates[0].content.parts.map(p=>p.text||"").join(""))||"";
    push("✅","Paso 3: Generación de texto OK","Gemini respondió: “"+esc(t.slice(0,40))+"”");

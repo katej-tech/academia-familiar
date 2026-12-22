@@ -220,7 +220,7 @@ function calmWatch(correct){
  if(correct){CALMW.streak=0;return;}
  CALMW.streak++;
  const now=Date.now();
- if(CALMW.streak>=4&&now-CALMW.last>15*60000&&!document.getElementById("calmOv")){CALMW.last=now;CALMW.streak=0;setTimeout(function(){calmOverlay("auto");},900);}}
+ if(CALMW.streak>=4&&now-CALMW.last>15*60000&&!document.getElementById("calmOv")){CALMW.last=now;CALMW.streak=0;setTimeout(function(){if(current.profile&&!(typeof EQ!=="undefined"&&EQ&&EQ.o.sim))calmOverlay("auto");/* no tapa un examen ni el panel de padres */},900);}}
 
 /* ============ REGISTRO PARA LA PSICÓLOGA (modelo A-B-C: antes · conducta · después) ============
    Para papás: anotar cada episodio en 1 minuto. A una psicóloga infantil le sirve para ver QUÉ lo dispara

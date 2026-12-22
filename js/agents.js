@@ -79,12 +79,13 @@ function agSay(list,done,opt){
   if(!txt)return next();
   let ended=false;const fin=function(){if(ended||run!==AGV.run)return;ended=true;clearTimeout(AGV.tm);setTimeout(next,120);};
   if(AGS){AGS.talk=true;AGS.sayLang=it[0];}
-  if(muted()||!("speechSynthesis"in window)){AGV.tm=setTimeout(fin,Math.min(1200,300+txt.length*12));return;}
+  if(muted()||!("speechSynthesis"in window)){AGV.tm=setTimeout(fin,opt.read?600+txt.length*opt.read:Math.min(1200,300+txt.length*12));return;}
   const u=new SpeechSynthesisUtterance(txt),de=it[0]==="en"&&agDe(),v=de?pickVoiceFor(AG_LG):it[0]==="en"?pickEnVoice():pickLatinVoice();
   u.lang=v?v.lang:(de?agP().bcp:it[0]==="en"?"en-US":"es-419");if(v)u.voice=v;
   const ang=AGS?AGS.angT:0;
   u.pitch=Math.max(.5,Math.min(1.9,it[0]==="en"&&opt.model?1:ch.pitch+(it[0]==="es"?ang*.35:0)));
   u.rate=(it[2]||(it[0]==="en"?(agTeen()?.9:.8):ch.rate+ang*.12));
+  if(opt.rate)u.rate=opt.rate;if(opt.pitch)u.pitch=opt.pitch;if(opt.onword)u.onboundary=function(e){if(run===AGV.run&&e&&e.charIndex!=null)opt.onword(e.charIndex/Math.max(1,txt.length));};
   u.onend=fin;u.onerror=fin;
   AGV.tm=setTimeout(fin,1800+txt.length*150/Math.min(1,u.rate)); /* algunos teléfonos no avisan el final */
   AGV.u=u;const dev=function(){try{window.speechSynthesis.speak(u);}catch(e){fin();}};

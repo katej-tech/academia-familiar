@@ -67,24 +67,24 @@ function eqShow(){const E=EQ;if(!E||!AGS)return;if(E.o.gen&&!E.o.qs[E.i]&&E.i<E.
  agMood("calm",0);agtFb("");const long=q.q.length>130;agText(long?pick(["Esta es para leer con calma.","Lee todo antes de escoger.","Subraya mentalmente lo que te piden."]):q.q,q.en&&!long?"en":"es");
  const same=q.ctx&&(E.ctx===q.ctx||E.o.read);E.ctx=q.ctx;
  x.innerHTML='<div class="eqtop"><span>'+(E.i+1)+' de '+N+(q.k?' · '+esc(q.k):'')+'</span>'+(E.o.sim?'<b id="eqClock">⏱️</b>':'')+'</div>'
-  +(q.ctx?(same?'<details class="agread"><summary>Volver a ver el texto</summary>':'<div class="agread">')+eqCtx(q.ctx)+(same?'</details>':'</div>'):'')+(q.fig?eqFigHTML(q.fig):'')+(long||q.ctx&&!same?'<div class="agread eqq"'+(q.en?' lang="en"':'')+'>'+esc(q.q)+'</div>':'');
+  +(q.ctx?(same?'<details class="agread"><summary>Volver a ver el texto</summary>':'<div class="agread">')+eqCtx(q.ctx)+(same?'</details>':'</div>'):'')+(q.fig?eqFigHTML(q.fig):'')+(long||q.ctx&&!same&&!q.beat?'<div class="agread eqq"'+(q.en?' lang="en"':'')+'>'+esc(q.q)+'</div>':'');
  if(q.fig)eqFigDraw(q.fig);
  document.getElementById("agCtl").innerHTML=E.ord.map(function(o,k){return '<button class="agchoice eqo" id="eqo'+k+'"'+(q.en||q.enO?' lang="en"':'')+' onclick="eqA('+k+')"><b class="eql">'+"ABCD"[k]+'</b><span>'+esc(q.ops[o])+'</span></button>';}).join("")
-  +'<div class="agtools"><button onclick="eqSay()">🔊 Escuchar</button>'+(E.o.sim?'<button onclick="eqSkip()">Dejar para el final</button>':(q.tip?'<button onclick="eqTip()">💡 Pista</button>':''))+'</div>';
+  +'<div class="agtools"><button onclick="eqSay()">🔊 Escuchar</button>'+((q.a==="MA"||/^[fq]\d/.test(q.tp||""))&&typeof openBoard==="function"?'<button onclick="openBoard({q:EQ.o.qs[EQ.i].q})">✏️ Pizarra</button>':'')+(E.o.sim?'<button onclick="eqSkip()">Dejar para el final</button>':(q.tip?'<button onclick="eqTip()">💡 Pista</button>':''))+'</div>';
  if(!agTeen())eqSay();else agHush();}
 function eqCtx(t){return String(t).split("\n").map(function(p){return '<p style="margin:0 0 9px">'+esc(p)+'</p>';}).join("");}
-function eqSay(){const E=EQ;if(!E)return;const q=E.o.qs[E.i];if(!q)return;const L=[[q.en?"en":"es",q.q]];if(!agTeen())E.ord.forEach(function(o){L.push([q.en||q.enO?"en":"es",q.ops[o]]);});agSay(L);}
+function eqSay(){const E=EQ;if(!E)return;const q=E.o.qs[E.i];if(!q)return;const L=(q.beat?[["es",q.ctx]]:[]).concat([[q.en?"en":"es",q.q]]);if(!agTeen())E.ord.forEach(function(o){L.push([q.en||q.enO?"en":"es",q.ops[o]]);});agSay(L);}
 function eqTip(){const q=EQ&&EQ.o.qs[EQ.i];if(!q||EQ.lock)return;agtFb('<div class="agfix"><span>💡 '+esc(q.tip)+'</span></div>');agSay([["es",q.tip]]);}
 function eqSkip(){const E=EQ;if(!E||E.lock)return;const q=E.o.qs[E.i];if(E.i>=E.o.qs.length-1||q._sk){toast("Es la última: escoge la que veas más probable",false,1800);return;}q._sk=1;E.o.qs.splice(E.i,1);E.o.qs.push(q);eqShow();}
 function eqA(k){const E=EQ;if(!E||E.lock||!AGS)return;E.lock=true;const q=E.o.qs[E.i],ok=E.ord[k]===0,e=esSt(),A=ES_AREA[q.a]||ES_AREA.LE,secs=Math.min(120,Math.round((Date.now()-E.ts)/1000));
  recordAnswer(q.a==="MA"&&!agTeen()?"Problemas":A.sub,ok,q.ctx?Math.min(20,secs):secs);esMark(q.a,ok);if(q.id)e.seen[q.id]=(e.seen[q.id]||0)+1;if(ok)E.ok++;
  E.A.push({q:q,ok:ok,ch:q.ops[E.ord[k]],s:secs});eqNote(q,ok);save();
- if(E.o.sim){beep([520],.05);E.i++;return eqShow();}
+ if(E.o.sim){if(E.o.onAns)E.o.onAns(E,q,ok);save();beep([520],.05);E.i++;return eqShow();}
  document.querySelectorAll(".eqo").forEach(function(b,i){b.disabled=true;if(E.ord[i]===0)b.classList.add("ok");else if(i===k)b.classList.add("no");});
  const h=AGS.ch;let l;if(ok){sOK();E.miss=0;l=h==="magma"||h==="zuri"||h==="globo"||h==="nimbo"?agLine(h,"ok"):"¡Eso es!";agMood("happy",0);}
  else{sNO();E.miss=Math.min(3,E.miss+1);l=agLine(h,"m",Math.min(2,E.miss-1));agMood("calm",E.miss);}
- agText(l,"es");const last=E.i>=(E.o.n||E.o.qs.length)-1;
- agtFb('<div class="agfix">'+(ok?'':'<b>'+esc(q.ops[0])+'</b>')+'<span>'+esc(q.e)+'</span></div><button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="eqNext()">'+(last?"Ver resultado":"Siguiente")+' →</button>');
+ const xh=E.o.onAns?E.o.onAns(E,q,ok)||"":"";save();agText(l,"es");const last=E.i>=(E.o.n||E.o.qs.length)-1;
+ agtFb('<div class="agfix">'+(ok?'':(q.q?'<small class="agqq">'+esc(q.q)+'</small>':'')+'<b>'+esc(q.ops[0])+'</b>')+'<span>'+esc(q.e)+'</span></div>'+xh+(!ok&&q.tp&&typeof miaWhyBtn==="function"?miaWhyBtn():'')+'<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="eqNext()">'+(last?"Ver resultado":"Siguiente")+' →</button>');
  const f=document.getElementById("agFb");if(f&&f.scrollIntoView)f.scrollIntoView({behavior:"smooth",block:"nearest"});
  agSay([["es",l],["es",(ok?"":"La correcta es: "+(q.en||q.enO?"":q.ops[0])+". ")+q.e]].slice(0,agTeen()?1:2));}
 function eqNext(){const E=EQ;if(!E||!E.lock)return;E.i++;eqShow();window.scrollTo(0,0);}
@@ -92,11 +92,11 @@ function eqNext(){const E=EQ;if(!E||!E.lock)return;E.i++;eqShow();window.scrollT
 function eqNote(q,ok){const e=esSt(),key=q.id||q.q,i=e.err.findIndex(function(x){return (x.id||x.q)===key;});
  if(ok){if(i>=0){e.err[i].b=(e.err[i].b||0)+1;if(e.err[i].b>=2)e.err.splice(i,1);}return;}
  if(i>=0){e.err[i].b=0;e.err[i].n=(e.err[i].n||1)+1;return;}
- const c={a:q.a,q:q.q,ops:q.ops,e:q.e,b:0,n:1,d:todayStr()};["ctx","fig","k","tip","id","en","enO"].forEach(function(f){if(q[f])c[f]=q[f];});e.err.unshift(c);if(e.err.length>40)e.err.pop();}
+ const c={a:q.a,q:q.q,ops:q.ops,e:q.e,b:0,n:1,d:todayStr()};["ctx","fig","k","tip","id","en","enO","tp"].forEach(function(f){if(q[f]&&!(f==="ctx"&&q.beat))c[f]=q[f];});e.err.unshift(c);if(e.err.length>40)e.err.pop();}
 function eqEnd(){const E=EQ;if(!E)return;if(E.tk)clearInterval(E.tk);const n=E.o.qs.length,pct=Math.round(E.ok/n*100),p=prof(),co=Math.round(pct/10)+(E.o.sim?10:3),ch=AGS?AGS.ch:agSt().ch;p.coins+=co;p.xp+=15;save();
  if(pct>=70){sWIN();confetti(24);}const o=E.o;let extra="";if(o.onEnd)extra=o.onEnd(E,pct)||"";
  const bad=E.A.filter(function(x){return !x.ok;});agCleanup();EQ=null;agTheme();
- render(topbar(o.back)+'<div class="card endcard">'+agPic(ch,112,pct>=60?0:.4)+'<h2>'+E.ok+' de '+n+'</h2><p style="margin-bottom:12px">'+(pct>=85?"Excelente. Este tema ya es tuyo.":pct>=60?"Vas bien. Repasa lo que falló y subes otro escalón.":"Hoy encontraste qué reforzar: eso vale mucho.")+' · +'+co+' 🪙</p>'+extra
+ render(topbar(o.back)+'<div class="card endcard">'+agPic(ch,112,pct>=60?0:.4)+'<h2>'+E.ok+' de '+n+'</h2><p style="margin-bottom:12px">'+(E.msg?esc(E.msg):pct>=85?"Excelente. Este tema ya es tuyo.":pct>=60?"Vas bien. Repasa lo que falló y subes otro escalón.":"Hoy encontraste qué reforzar: eso vale mucho.")+' · +'+co+' 🪙</p>'+extra
  +(bad.length&&o.sim?'<details style="text-align:left;margin:12px 0"><summary style="cursor:pointer;font-weight:700">Revisar mis '+bad.length+' errores</summary>'+bad.map(function(x){return '<div class="eqrev"><b>'+esc(x.q.q)+'</b>'+(x.blank?'<br>Sin responder':'<br>Marcaste: '+esc(x.ch))+'<br><span class="okk">Correcta: '+esc(x.q.ops[0])+'</span><br>'+esc(x.q.e)+'</div>';}).join("")+'</details>':'')
  +(bad.length?'<p class="agnote">'+(bad.length===1?"El error quedó":"Los errores quedaron")+' en tu cuaderno para repasar.</p>':'')
  +(o.again?'<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="'+o.again+'">Otra ronda</button>':'')+'<button class="'+agBtn("white")+'" style="text-align:center" onclick="'+o.back+'">Volver</button></div>');agPortraits();}
@@ -119,7 +119,9 @@ function esPlan(){const e=esSt(),t=todayStr();if(e.plan&&e.plan.d===t&&e.plan.g=
  const g=esG(),b=esBand(),L=[];
  /* 1. matemáticas o ciencias: la clase con menos avance */
  const K=esLow()?Object.keys(AGL).filter(function(k){const x=AGL[k].gr;return e.diag.m>=x[0]&&e.diag.m<=x[1];}):agmList(),am=agSt().m,sc=function(k){const r=am[k];return r?r.best-(r.miss||0)*3:50+(seedFromStr(k+t)%20);},mk=K.slice().sort(function(x,y){return sc(x)-sc(y);})[0];
- L.push({k:"mate",ic:AGL[mk].ic,nm:AGL[mk].nm,s:"Clase con el Profe Magma",f:"agmStart('"+mk+"')"});
+ const mx=typeof mgNext==="function"&&mgPG()?mgNext("MA"):null;
+ if(mx)L.push({k:"mate",ic:mx.t.ic,nm:mx.t.nm,s:mx.why+" · matemáticas",f:"mgTopic('"+mx.t.id+"')"});else L.push({k:"mate",ic:AGL[mk].ic,nm:AGL[mk].nm,s:"Clase con el Profe Magma",f:"agmStart('"+mk+"')"});
+ if(typeof mgPG==="function"&&mgPG())L.push({k:"quiz",ic:"⚡",nm:"Quiz de hoy",s:"Lo que más necesitas repasar",f:"mgDaily()"});
  /* 2. lectura según intereses */
  const bk=liNext();if(bk)L.push({k:"leer",ic:bk.ic,nm:bk.nm,s:"Lectura de "+liThemeName(bk.th),f:"liOpen('"+bk.id+"')"});
  /* 3. lo que más falta */

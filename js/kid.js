@@ -11,6 +11,7 @@ function streakReminderHTML(){
 function screenStart(){setTheme("parent");current.profile=null;
  if(typeof stopGames==="function")stopGames();
  if(typeof startUsageTracking==="function")startUsageTracking();
+ if(typeof recStart==="function")recStart();
  // SOLO un hijo invitado de verdad (cuenta propia amarrada a una familia) entra directo a su perfil.
  // El padre/dueño SIEMPRE ve la selección y el panel de padres.
  if(typeof afMember!=="undefined"&&afMember&&afMember.familyId){
@@ -97,7 +98,7 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  render(topbar("screenStart()")
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
- +(typeof examLocked==="function"&&examLocked()?"":(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>'+kidRuta()+'</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
+ +(typeof examLocked==="function"&&examLocked()?"":(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>'+kidRuta()+'</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
  +(typeof screenAgentTalk==="function"&&!(typeof examLocked==="function"&&examLocked())?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>en inglés</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas</small></button></div>':"")
  +hubApps());
  if(typeof stageMascot==="function")stageMascot("heroM","kid");if(typeof agPortraits==="function")agPortraits();}
@@ -134,6 +135,7 @@ function hubApps(){
   +(typeof screenGender==="function"?appIcon("screenGender()","👫","Género y número","linear-gradient(160deg,#F9A8D4,#9333EA)"):"")
   +(typeof screenAudiobooks==="function"?appIcon("screenAudiobooks()","🎧","Audiolibros","linear-gradient(160deg,#C4B5FD,#6D28D9)"):"")
   +appIcon("screenLeer()","📖","Cuentos","linear-gradient(160deg,#FDE047,#F59E0B)")
+  +(typeof screenShorts==="function"?appIcon("screenShorts()","🍿","Videos cortos","linear-gradient(160deg,#F0ABFC,#A21CAF)"):"")
   +appIcon("screenVideosKid()","🎬","Videos","linear-gradient(160deg,#93C5FD,#3B82F6)")
   +'</div>';
  html+=sec("🧠 Pensar y crear aprendiendo");

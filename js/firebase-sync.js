@@ -130,7 +130,7 @@ function afInviteChild(email,name,age,password,cb,grado){
   var g=grado||(typeof esGradeByAge==="function"?esGradeByAge(age,"kid"):2),type=g>=6?"teen":"kid";
   var prof=afNewMemberProfile(name,age,type);if(grado)prof.grado=grado;else prof.est={g:g};
   if(typeof esApplyGrade==="function")esApplyGrade(prof,g,!!grado); // deja lista la ruta del grado
-  prof.geminiKey=S.geminiKey||""; // el hijo nuevo hereda la clave de Gemini del padre (contenido con IA)
+  prof.geminiKey=S.geminiKey||""; if(S.groqKey)prof.groqKey=S.groqKey; // el hijo nuevo hereda las claves de IA del padre
   var fid=parent.uid;
   var meta={};meta[cuid]={name:name,email:email,age:(parseInt(age,10)||null),type:type,since:Date.now()};
   var authMap={};authMap[cuid]={email:email,pass:pass}; // privado del padre: permite borrar la cuenta luego

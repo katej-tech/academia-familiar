@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin internet y se actualiza sola al abrir con conexión. */
-const VERSION = "af-v12.2.0";
+const VERSION = "af-v13.0.0";
 const CORE = [
   ".",
   "index.html",
@@ -22,7 +22,7 @@ const CORE = [
   "js/agent-de2.js","js/agent-rom.js","js/agent-pt.js","js/agent-it.js",
   "js/estudio.js",
   "js/lectura.js",
-  "js/saber.js",
+  "js/saber.js","js/shorts.js","js/plan10.js","js/plan23.js","js/plan.js","js/plania.js","js/recordar.js","js/panel.js",
   "js/home2.js",
   "js/avatar-shop.js",
   "js/games2.js",
@@ -126,7 +126,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== "af-datos").map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -146,4 +146,23 @@ self.addEventListener("fetch", e => {
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
+});
+
+/* Recordatorio diario: en Android con la app instalada, el navegador despierta esto de vez en cuando
+   (no hay hora garantizada). La lista {h, last, sent} la escribe js/recordar.js; no lleva nombres. */
+async function recordar() {
+  const c = await caches.open("af-datos"), r = await c.match("af-rem.json");
+  if (!r) return;
+  const L = await r.json(), d = new Date(), z = n => String(n).padStart(2, "0");
+  const hoy = d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()), hm = z(d.getHours()) + ":" + z(d.getMinutes());
+  const due = L.filter(x => x.last !== hoy && x.sent !== hoy && hm >= x.h);
+  if (!due.length) return;
+  await self.registration.showNotification("🎓 Hora de tu reto", { body: "Tu quiz de hoy te espera: son 5 minutos.", icon: "icons/icon-192.png", badge: "icons/icon-192.png", tag: "af-rem" });
+  due.forEach(x => { x.sent = hoy; });
+  await c.put("af-rem.json", new Response(JSON.stringify(L)));
+}
+self.addEventListener("periodicsync", e => { if (e.tag === "af-recordar") e.waitUntil(recordar()); });
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => L.length ? L[0].focus() : self.clients.openWindow(".")));
 });

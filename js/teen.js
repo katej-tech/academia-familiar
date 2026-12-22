@@ -11,7 +11,7 @@ function screenTeenHome(){setTheme("teen");
   +'<div style="flex:1"><h1 class="title" style="margin:0;font-size:1.5rem">Hey, '+esc(p.name)+' '+p.emoji+'</h1>'
   +'<p class="mut" style="margin:3px 0 0;font-size:.88rem">⭐ Nivel '+level(p.xp)+' &nbsp;·&nbsp; 🪙 '+p.coins+' &nbsp;·&nbsp; 🔥 '+p.streak+'</p></div>'
   +'<canvas id="heroT" aria-hidden="true" style="width:76px;height:76px;flex:0 0 auto"></canvas></div></div>'
- +(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof teenNextStepHTML==="function"?teenNextStepHTML():"")
+ +(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof teenNextStepHTML==="function"&&!mgPG()?teenNextStepHTML():"")
  +missionsHTML()+ai
  +sec("🎭 Tus profes con carácter")
  +(typeof screenAgentTalk==="function"?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>inglés · conversación diaria</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas paso a paso</small></button></div>':"")
@@ -229,7 +229,7 @@ async function geminiJSON(promptText){
  if(S.groqKey){try{return await groqJSON(promptText);}catch(e){if(!err)err=e;}}
  throw err||new Error("Falta la clave de IA (Panel de padres).");}
 async function geminiOnlyJSON(promptText){
- const models=["gemini-2.5-flash","gemini-2.0-flash","gemini-flash-latest"];
+ const models=["gemini-3.5-flash-lite","gemini-flash-latest","gemini-2.5-flash"] /* 2.0 se apagó el 1-jun-2026; 2.5-flash se retiró el 1-dic-2026 y Google lo redirige a 3.5-flash-lite */;
  let res=null,lastDetail="",lastStatus=0;
  const call=async m=>fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent?key="+encodeURIComponent(S.geminiKey),
    {method:"POST",headers:{"Content-Type":"application/json"},

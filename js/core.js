@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="12.2.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="13.0.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -448,6 +448,7 @@ function touchDay(){const p=prof(),t=todayStr();
   const ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
   p.streak=(p.lastDay===ys)?p.streak+1:1;p.lastDay=t;}
  if(!p.days[t])p.days[t]={ex:0,ok:0,sec:0,missions:[],games:0};
+ p.seenAt=Date.now(); /* última conexión: la ven los padres */
  return p.days[t];}
 /* dificultad automática (1 fácil … 5 reto) según el desempeño reciente */
 function adlvl(){const p=prof();return p&&p.autoLevel?p.autoLevel:2;}
@@ -535,6 +536,7 @@ function stopGames(){
  try{if(typeof ldCleanup==="function")ldCleanup();}catch(e){}
  try{if(typeof exTypedCleanup==="function")exTypedCleanup();}catch(e){} // examen: teclado físico
  try{if(typeof stageCleanup==="function")stageCleanup();}catch(e){} // escenario en canvas
+ try{if(typeof shClose==="function")shClose();}catch(e){} // videos cortos
  try{if(typeof esClean==="function")esClean();}catch(e){} // preguntas con reloj y concentración
  try{if(typeof agCleanup==="function")agCleanup();}catch(e){} // agentes: voz, micrófono y lienzo
  try{if(typeof gxCleanup==="function")gxCleanup();}catch(e){} // rescate galáctico // mi día visual (el avisador global sigue corriendo) // rincón de la calma (no corta la pausa superpuesta)
