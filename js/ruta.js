@@ -2,12 +2,15 @@
 /* ============ PREVIA DE CONOCIMIENTOS Y PLAN DE ENTRENAMIENTO ============
    1) Previa: dos preguntas por cada base, en partes cortas. «No me lo han enseñado» no cuenta como error: ese tema se enseña.
    2) Procesos que fallan: cada opción errada dice qué se hizo mal (q.er); se suman en m.er y bajan cuando el proceso sale bien.
-   3) Plan: semanas de 3 temas en orden; primero las bases flojas y nunca un tema antes de lo que necesita (MG_PRE).
+   3) Plan: semanas de 3 temas (4 en primaria: tres de matemáticas de procesos distintos y uno de otra materia); primero las bases flojas y nunca un tema antes de lo que necesita (MG_PRE).
    4) No se pregunta lo que no se ha enseñado: quiz, misiones y exámenes usan solo temas vistos (mgSeen).
    En p.mg: pv:{parte:día}, er:{mensaje:{n,t}}, wk:{d:lunes,ids}, mig. En cada tema: cl:día de la clase, nv:1 no visto, dm:día en que lo dominó.
    Las funciones …Of(p) reciben cualquier perfil: también las usa el panel de padres. Prefijo mg. */
-function mgPvParts(g){return g===10?MG_PARTS:g?[["B","🧱",g===2?"Números, operaciones y gráficas":"Lo de segundo grado",["a1","a2","a3","a4","a5"]]]:[];}
-function mgBases(g){return g===10?[].concat.apply([],MG_PARTS.map(function(x){return x[3];})):g===3?["a1","a2","a3","a4","a5"]:[];}
+const MG_PK=[["B","➕","Números, sumas y restas",["a1","a2","a3"]],["M","✖️","Multiplicar, repartir y fracciones",["a4","a13","a14","a16"]],["P","📍","Plano, conjuntos y datos",["a17","a15","a18","a5"]],["F","🕐","Medidas y figuras",["a19","a20"]]];
+function mgPvParts(g){return g===10?MG_PARTS:g?MG_PK:[];}
+function mgBases(g){return g===10||g===3?[].concat.apply([],mgPvParts(g).map(function(x){return x[3];})):[];}
+/* temas por semana y versión del reparto: al cambiarla se arma de nuevo la semana guardada */
+const MG_WKV=2;function mgWkN(p){return mgPGof(p)<=3?4:3;}
 function mgSeen(r){return !!(r&&(r.cl||r.st>0));}
 /* temas del grado + las bases de las que ya sabemos algo */
 function mgScope(p){const g=mgPGof(p),m=mgStOf(p).t;return mgBases(g).filter(function(id){const r=m[id];return r&&(r.st||r.nv||r.cl);}).map(mgById).concat(mgTopics(g||-1));}
@@ -23,18 +26,20 @@ function mgEr3(s){return s.replace(/\b(sumas|restas|multiplicas|divides|cambias|
 
 /* ---------- orden del plan ---------- */
 function mgOrder(p){const m=mgStOf(p).t,S=mgScope(p),In={},E={},g=mgPGof(p);S.forEach(function(t){In[t.id]=1;});const st=function(id){return mgState(m[id]);},rk=function(t){const s=st(t.id);return(s===2?0:s===1?100:200)+(t.g!==g?0:t.per*10)-MG_W[t.a];};
- const L=S.filter(function(t){return st(t.id)!==3;}).map(function(t,i){return[t,rk(t),i];}).sort(function(a,b){return a[1]-b[1]||a[2]-b[2];}).map(function(x){return x[0];}),mt=function(t){return MG_AR[t.a].m==="MA";},Q=[L.filter(mt),L.filter(function(t){return !mt(t);})],out=[];
+ const L=S.filter(function(t){return st(t.id)!==3;}).map(function(t,i){return[t,rk(t),i];}).sort(function(a,b){return a[1]-b[1]||a[2]-b[2];}).map(function(x){return x[0];}),mt=function(t){return MG_AR[t.a].m==="MA";},kid=g<=3,seq=[],Q=[L.filter(mt),L.filter(function(t){return !mt(t);})],out=[];
  const ready=function(t){return(MG_PRE[t.id]||[]).every(function(q){return E[q]||!In[q]||st(q)===3;});};
- while(Q[0].length+Q[1].length){const f=out.length%3===2?1:0;let done=false;[f,1-f].forEach(function(k){if(done)return;const i=Q[k].findIndex(ready);if(i>=0){const t=Q[k].splice(i,1)[0];E[t.id]=1;out.push(t);done=true;}});if(!done){const t=(Q[0].length?Q[0]:Q[1]).shift();E[t.id]=1;out.push(t);}}
+ /* primaria: de lo que ya puede ver, el proceso que hace más tiempo no sale (así no es pura suma) */
+ const at=function(k){if(!kid||k)return Q[k].findIndex(ready);let b=-1,bv=1e9;Q[0].forEach(function(t,i){if(!ready(t))return;const v=seq.lastIndexOf(MG_STR[t.id]);if(v<bv){bv=v;b=i;}});return b;};
+ while(Q[0].length+Q[1].length){const f=(kid?out.length%4===3:out.length%3===2)?1:0;let done=false;[f,1-f].forEach(function(k){if(done)return;const i=at(k);if(i>=0){const t=Q[k].splice(i,1)[0];if(!k)seq.push(MG_STR[t.id]);E[t.id]=1;out.push(t);done=true;}});if(!done){const t=(Q[0].length?Q[0]:Q[1]).shift();E[t.id]=1;out.push(t);}}
  return out;}
 /* lo primero que hace falta para poder con este tema */
 function mgFirst(id,p){const m=mgStOf(p||prof()).t,S={};mgScope(p||prof()).forEach(function(t){S[t.id]=1;});for(let i=0;i<9;i++){const q=(MG_PRE[id]||[]).find(function(x){return S[x]&&mgState(m[x])!==3;});if(!q)break;id=q;}return id;}
 function mgMonday(){const d=(new Date().getDay()+6)%7;return mgDay(-d);}
-function mgWeekOf(p){const w=(p.mg||{}).wk;return w&&w.d===mgMonday()&&w.ids&&w.ids.length?w.ids.filter(mgById):mgOrder(p).slice(0,3).map(function(t){return t.id;});}
-function mgWeek(){const p=prof(),m=mgSt(),d=mgMonday();if(!m.wk||m.wk.d!==d||!m.wk.ids||!m.wk.ids.length){m.wk={d:d,ids:mgWeekOf(p)};save();}
+function mgWeekOf(p){const w=(p.mg||{}).wk;return w&&w.d===mgMonday()&&w.v===MG_WKV&&w.ids&&w.ids.length?w.ids.filter(mgById):mgOrder(p).slice(0,mgWkN(p)).map(function(t){return t.id;});}
+function mgWeek(){const p=prof(),m=mgSt(),d=mgMonday();if(!m.wk||m.wk.d!==d||m.wk.v!==MG_WKV||!m.wk.ids||!m.wk.ids.length){m.wk={d:d,v:MG_WKV,x:"",ids:mgWeekOf(p)};save();}
  /* semana completa: se suman los tres que siguen */
- if(m.wk.ids.length&&m.wk.ids.every(function(id){return mgState(m.t[id])===3;})){const N=mgOrder(p).slice(0,3).map(function(t){return t.id;});if(N.length){m.wk.ids=m.wk.ids.concat(N);m.wk.x=d;save();}}return mgWeekOf(p);}
-function mgPlanOf(p){const wk=mgWeekOf(p),R=mgOrder(p).filter(function(t){return wk.indexOf(t.id)<0;}),nx=[];for(let i=0;i<R.length;i+=3)nx.push(R.slice(i,i+3));const m=mgStOf(p).t,mo=mgMonday();return{wk:wk.map(mgById),nx:nx,won:MG_T.filter(function(t){const r=m[t.id];return r&&r.st===3&&r.dm&&r.dm>=mo&&wk.indexOf(t.id)<0;})};}
+ if(m.wk.ids.length&&m.wk.ids.every(function(id){return mgState(m.t[id])===3;})){const N=mgOrder(p).slice(0,mgWkN(p)).map(function(t){return t.id;});if(N.length){m.wk.ids=m.wk.ids.concat(N);m.wk.x=d;save();}}return mgWeekOf(p);}
+function mgPlanOf(p){const wk=mgWeekOf(p),R=mgOrder(p).filter(function(t){return wk.indexOf(t.id)<0;}),nx=[],k=mgWkN(p);for(let i=0;i<R.length;i+=k)nx.push(R.slice(i,i+k));const m=mgStOf(p).t,mo=mgMonday();return{wk:wk.map(mgById),nx:nx,won:MG_T.filter(function(t){const r=m[t.id];return r&&r.st===3&&r.dm&&r.dm>=mo&&wk.indexOf(t.id)<0;})};}
 function mgReplan(){const e=prof().est,m=mgSt();m.wk={d:"",ids:[]};if(e&&e.plan)e.plan.g=0;}
 
 /* temas que respondió sin que nadie se los enseñara (antes de esta versión): vuelven a «por aprender» una sola vez */
@@ -58,7 +63,7 @@ function mgMapHTML(p,par){const m=mgStOf(p).t,v=(p.mg||{}).pv||{},ids=[];mgPvPar
 function mgErCard(p,par){const L=mgErOf(p,par?8:5);if(!L.length)return"";return '<div class="card pver"><h3>'+(par?"🔍 Procesos que fallan":"🔍 Lo que vamos a corregir")+'</h3>'+L.map(function(x){return '<div class="pvx"><b>'+esc(par?mgEr3(x.m):x.m)+'</b><small>'+esc(x.t.nm)+(x.n>1?" · "+x.n+" veces":"")+'</small></div>';}).join("")+'</div>';}
 
 /* ================= PLAN DE ENTRENAMIENTO ================= */
-function screenPlan(){agTheme();if(typeof stopGames==="function")stopGames();const p=prof(),need=mgPvNeed(p);mgWeek();const P=mgPlanOf(p),w=mgSt().wk,more=w.x===w.d&&w.ids.length>3,m=mgSt().t,ok=P.wk.filter(function(t){return mgState(m[t.id])===3;}).length,left=P.nx.reduce(function(a,w){return a+w.length;},0);
+function screenPlan(){agTheme();if(typeof stopGames==="function")stopGames();const p=prof(),need=mgPvNeed(p);mgWeek();const P=mgPlanOf(p),w=mgSt().wk,more=w.x===w.d&&w.ids.length>mgWkN(p),m=mgSt().t,ok=P.wk.filter(function(t){return mgState(m[t.id])===3;}).length,left=P.nx.reduce(function(a,w){return a+w.length;},0);
  const row=function(t){const r=m[t.id],s=mgState(r);return mgRow("mgTopic('"+t.id+"')",s===3?"✅":t.ic,esc(t.nm),s===3?"Dominado":r&&r.cl?"Practica hasta dominarlo":s?"Repasa la clase y practica":"Empieza por la clase","",mgChip(r));};
  render(topbar("screenGrado()")+'<div class="mghero"><canvas id="mgRing" aria-hidden="true"></canvas><div><h1>Mi plan de entrenamiento</h1><p>'+(P.wk.length?ok+' de '+P.wk.length+' temas de esta semana':'Todo dominado')+'</p></div></div>'
  +(need?mgRow("screenPrevia()","🧭",mgPvAny(p)?"Termina la previa":"Primero, la previa","Así el plan arranca donde lo necesitas","main"):"")
@@ -66,7 +71,7 @@ function screenPlan(){agTheme();if(typeof stopGames==="function")stopGames();con
  +(P.won.length?'<p class="agnote">También dominaste esta semana: <b>'+P.won.map(function(t){return esc(t.nm);}).join("</b>, <b>")+'</b>.</p>':'')
  +mgErCard(p)
  +P.nx.slice(0,3).map(function(w,i){return '<h3 class="esh">'+(i?"En "+(i+1)+" semanas":"La próxima semana")+'</h3><div class="card">'+w.map(function(t){return '<button class="pvrow" onclick="mgTopic(\''+t.id+'\')"><span>'+t.ic+' '+esc(t.nm)+'</span>'+mgChip(m[t.id])+'</button>';}).join("")+'</div>';}).join("")
- +(left>9?'<p class="agnote">Y después, '+(left-9)+' temas más. El plan cambia solo según lo que vayas dominando.</p>':'')+mgBtn("screenPrevia()","🧭 Ver mi previa"));mgRing("mgRing",{ok:ok,t:P.wk.length||1});}
+ +(left>3*mgWkN(p)?'<p class="agnote">Y después, '+(left-3*mgWkN(p))+' temas más. El plan cambia solo según lo que vayas dominando.</p>':'')+mgBtn("screenPrevia()","🧭 Ver mi previa"));mgRing("mgRing",{ok:ok,t:P.wk.length||1});}
 
 /* ---------- lo no enseñado no se pregunta ---------- */
 function mgSeenIt(L,back){L.forEach(function(id){const r=mgR0(id);r.cl=r.cl||todayStr();r.nv=0;if(!r.st)r.st=1;});save();if(back)mgTopic(back);}

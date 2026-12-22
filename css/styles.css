@@ -572,3 +572,4 @@ body.parent .parsec .card{border:0;box-shadow:none;padding:0;margin:0;background
 .pvic{font-size:3.2rem;line-height:1}.pvrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;border:0;border-bottom:1px solid rgba(100,116,139,.22);background:none;color:inherit;font:inherit;text-align:left;padding:8px 0;line-height:1.3}.pvrow:last-child{border-bottom:0}
 .pvx{padding:9px 0;border-bottom:1px solid rgba(100,116,139,.22);line-height:1.35}.pvx:last-child{border:0}.pvx b{display:block;font-size:.98rem}.pvx small{opacity:.8;font-size:.85rem}.pvb summary{cursor:pointer;font-weight:700;min-height:32px}
 .mger{background:#FFEDD5!important;color:#7C2D12!important}.eqnv{justify-content:center;font-weight:700;opacity:.92}
+.mgpick .eschips{margin:10px 0 0}

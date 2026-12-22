@@ -92,7 +92,12 @@ function agSay(list,done,opt){
   /* idioma sin voz instalada: usa la voz de Gemini del curso de idiomas, si hay clave */
   if(de&&!v&&S.geminiKey){AGV.gem=true;geminiTTS(txt,fin,++SPEAK_SEQ).then(function(ok){if(!ok&&run===AGV.run)dev();});}else dev();};
  setTimeout(next,40);}
-function agMathSpeech(s){return String(s).replace(/<\/?[a-z][^>]*>/gi," ").replace(/≤/g," menor o igual que ").replace(/≥/g," mayor o igual que ").replace(/</g," menor que ").replace(/>/g," mayor que ")
+/* fórmulas de física y química en palabras: unidades, exponentes, cargas, subíndices y flechas */
+function agSciSpeech(s){const D=function(m){return m.split("").map(function(c){const i="⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c);return i>=0?i:"₀₁₂₃₄₅₆₇₈₉".indexOf(c);}).join("");};
+ return s.replace(/\b1 mol\b/g,"un mol").replace(/\bm\/s²/g,"metros por segundo al cuadrado").replace(/\bkm\/h\b/g,"kilómetros por hora").replace(/\bm\/s\b/g,"metros por segundo").replace(/\bg\/mol\b/g,"gramos por mol")
+ .replace(/(\d) ?(N|J|W|kg|km|cm|m|g|s)(?![\wáéíóúñ₀-₉⁰¹²³⁴-⁹])/g,function(_,n,u){return n+" "+{N:"newtons",J:"julios",W:"vatios",kg:"kilos",km:"kilómetros",cm:"centímetros",m:"metros",g:"gramos",s:"segundos"}[u];})
+ .replace(/([⁰¹²³⁴-⁹]*)([⁺⁻])/g,function(_,n,q){return " "+(n?D(n)+" ":"")+(q==="⁺"?"más ":"menos ");}).replace(/[⁰¹²³⁴-⁹]+/g,function(m){return m==="²"?" al cuadrado ":m==="³"?" al cubo ":" a la "+D(m)+" ";}).replace(/[₀-₉]+/g,function(m){return " "+D(m)+" ";}).replace(/→/g," da ").replace(/\( ?(\d+), (\d+) ?\)/g,"$1 coma $2");}
+function agMathSpeech(s){return agSciSpeech(String(s)).replace(/<\/?[a-z][^>]*>/gi," ").replace(/≤/g," menor o igual que ").replace(/≥/g," mayor o igual que ").replace(/</g," menor que ").replace(/>/g," mayor que ")
  .replace(/²/g," al cuadrado ").replace(/√/g," raíz de ").replace(/°/g," grados ").replace(/≈/g," es más o menos ").replace(/−/g,"-").replace(/(^|[\s(=])-\s?(?=\d)/g,"$1 menos ").replace(/(\d|x)\s*\/\s*(?=\d)/g,"$1 sobre ").replace(/(\d)\.(\d)/g,"$1 punto $2").replace(/·/g," por ");}
 
 /* ---------- micrófono ---------- */

@@ -27,8 +27,8 @@ f:12 − 7 = 5¦3 − 1 = 2 >> Ahora sí: 12 menos 7 da 5. Y 3 menos 1 da 2.
 f:42 − 17 = 25 >> Quedan 25. Para revisar, suma 25 más 17 y te debe dar 42.`,"53 − 28: 13 − 8 = 5 y 4 − 2 = 2. Resultado: 25.");
 MG_G.a3=[function(){const u=mgR(0,6),v=mgR(u+1,9),A=mgR(4,9),B=mgR(1,A-2),a=A*10+u,b=B*10+v;return mgN("Restar prestando","¿Cuánto es "+a+" − "+b+"?",a-b,[[a-b+10,"Olvidas quitar la decena que prestas"],[(A-B)*10+(v-u),"Restas el dígito menor del mayor en vez de pedir prestado"],a-b+1],"A "+u+" no le puedo quitar "+v+": pido prestado. "+(u+10)+" − "+v+" = "+(u+10-v)+". Total "+(a-b)+".");},
  function(){const a=mgR(41,90),b=mgR(12,38),n=pick(MG_NK);return mgN("Problema",n+" tenía "+a+" canicas y perdió "+b+". ¿Cuántas le quedan?",a-b,[[a+b,"Sumas cuando el problema pide restar"],[a-b+10,"Olvidas quitar la decena que prestas"],a-b-1],"Perdió, entonces tiene menos: se resta. "+a+" − "+b+" = "+(a-b)+".");}];
-mgT("a4",2,"MA",3,"✖️","Multiplicar es sumar repetido",`
-e:🍪🍪🍪 🍪🍪🍪 >> Hay 2 platos con 3 galletas cada uno. ¿Cuántas hay?
+mgT("a4",2,"MA",1,"✖️","Multiplicar es sumar repetido",`
+arr:2,3,🍪 >> Hay 2 platos con 3 galletas cada uno. ¿Cuántas hay?
 f:3 + 3 = 6 >> Puedes sumar: 3 más 3 son 6.
 f:2 × 3 = 6 >> O decirlo más corto: 2 veces 3 es 6. ¡Eso es multiplicar!
 f:3 × 2 = 2 × 3 >> Si cambias el orden, da lo mismo. Así te aprendes la mitad.
@@ -168,7 +168,7 @@ MG_G.c1=[function(){const a=mgR(3,9),b=mgR(3,9);return mgN("Tablas","¿Cuánto e
  function(){const a=mgR(12,49),b=mgR(2,6),d=Math.floor(a/10)*10,u=a%10;return mgN("Por una cifra","¿Cuánto es "+a+" × "+b+"?",a*b,[a*b+10,[d*b+u,"Multiplicas las decenas, pero olvidas multiplicar las unidades"],a*b-b],d+" × "+b+" = "+d*b+" y "+u+" × "+b+" = "+u*b+". Suman "+a*b+".");},
  function(){const a=mgR(3,9),b=mgR(4,9),n=pick(MG_NK);return mgN("Problema",n+" lee "+a+" páginas cada día. ¿Cuántas lee en "+b+" días?",a*b,[[a+b,"Sumas en vez de multiplicar"],a*b+a,a*b-1],"Es "+a+" repetido "+b+" veces: "+a*b+".");}];
 mgT("c2",3,"MA",2,"➗","Dividir es repartir",`
-e:🍫🍫🍫🍫🍫🍫 👧 👦 >> Dividir es repartir en partes iguales. 6 chocolates entre 2 niños: 3 para cada uno.
+arr:2,3,🍫 >> Dividir es repartir en partes iguales. 6 chocolates entre 2 niños: 3 para cada uno.
 f:6 ÷ 2 = 3 >> Se escribe así: 6 dividido entre 2 es 3.
 f:¿24 ÷ 6? → 6 × 4 = 24 >> El truco: busca en las tablas. ¿6 por cuánto da 24? Por 4.
 f:17 ÷ 5 = 3 y sobran 2 >> A veces sobra algo. Eso se llama residuo.
