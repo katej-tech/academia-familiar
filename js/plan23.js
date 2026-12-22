@@ -17,23 +17,23 @@ f:7 + 5 = 12 >> 7 más 5 da 12. Pero en las unidades solo cabe un número.
 li:Escribe el 2¦Lleva 1 a las decenas >> Dejas el 2 y llevas una decena al otro lado.
 f:1 + 2 + 1 = 4 >> Ahora las decenas: 2 más 1, más la que llevabas: 4.
 f:27 + 15 = 42 >> ¡Listo! 42. No olvides sumar la que llevas.`,"38 + 26: 8 + 6 = 14, dejo 4 y llevo 1. 3 + 2 + 1 = 6. Resultado: 64.");
-MG_G.a2=[function(){const u=mgR(4,9),v=mgR(11-u,9),a=mgR(1,4)*10+u,b=mgR(1,4)*10+v;return mgN("Sumar llevando","¿Cuánto es "+a+" + "+b+"?",a+b,[a+b-10,a+b+1,a+b+10],u+" + "+v+" = "+(u+v)+": dejas "+(u+v-10)+" y llevas 1. Total "+(a+b)+".");},
- function(){const a=mgR(15,48),b=mgR(13,45),n=pick(MG_NK);return mgN("Problema",n+" tiene "+a+" láminas y le regalan "+b+". ¿Cuántas tiene ahora?",a+b,[Math.abs(a-b),a+b-10,a+b+1],"Le regalan, entonces tiene más: se suma. "+a+" + "+b+" = "+(a+b)+".");}];
+MG_G.a2=[function(){const u=mgR(4,9),v=mgR(11-u,9),a=mgR(1,4)*10+u,b=mgR(1,4)*10+v;return mgN("Sumar llevando","¿Cuánto es "+a+" + "+b+"?",a+b,[[a+b-10,"Olvidas sumar la decena que llevas"],a+b+1,[a+b+10,"Llevas una decena de más"]],u+" + "+v+" = "+(u+v)+": dejas "+(u+v-10)+" y llevas 1. Total "+(a+b)+".");},
+ function(){const a=mgR(15,48),b=mgR(13,45),n=pick(MG_NK);return mgN("Problema",n+" tiene "+a+" láminas y le regalan "+b+". ¿Cuántas tiene ahora?",a+b,[[Math.abs(a-b),"Restas cuando el problema pide sumar"],[a+b-10,"Olvidas sumar la decena que llevas"],a+b+1],"Le regalan, entonces tiene más: se suma. "+a+" + "+b+" = "+(a+b)+".");}];
 mgT("a3",2,"MA",2,"➖","Restar prestando",`
 f:42 − 17 >> Vamos a restar 42 menos 17. Empieza por las unidades.
 e:2️⃣ 🤔 7️⃣ >> A 2 no le puedo quitar 7. ¿Qué hago? ¡Pido prestado!
 li:El 4 presta 1 y queda en 3¦El 2 se vuelve 12 >> La decena de al lado me presta 10. El 4 queda en 3 y el 2 se vuelve 12.
 f:12 − 7 = 5¦3 − 1 = 2 >> Ahora sí: 12 menos 7 da 5. Y 3 menos 1 da 2.
 f:42 − 17 = 25 >> Quedan 25. Para revisar, suma 25 más 17 y te debe dar 42.`,"53 − 28: 13 − 8 = 5 y 4 − 2 = 2. Resultado: 25.");
-MG_G.a3=[function(){const u=mgR(0,6),v=mgR(u+1,9),A=mgR(4,9),B=mgR(1,A-2),a=A*10+u,b=B*10+v;return mgN("Restar prestando","¿Cuánto es "+a+" − "+b+"?",a-b,[a-b+10,(A-B)*10+(v-u),a-b+1],"A "+u+" no le puedo quitar "+v+": pido prestado. "+(u+10)+" − "+v+" = "+(u+10-v)+". Total "+(a-b)+".");},
- function(){const a=mgR(41,90),b=mgR(12,38),n=pick(MG_NK);return mgN("Problema",n+" tenía "+a+" canicas y perdió "+b+". ¿Cuántas le quedan?",a-b,[a+b,a-b+10,a-b-1],"Perdió, entonces tiene menos: se resta. "+a+" − "+b+" = "+(a-b)+".");}];
+MG_G.a3=[function(){const u=mgR(0,6),v=mgR(u+1,9),A=mgR(4,9),B=mgR(1,A-2),a=A*10+u,b=B*10+v;return mgN("Restar prestando","¿Cuánto es "+a+" − "+b+"?",a-b,[[a-b+10,"Olvidas quitar la decena que prestas"],[(A-B)*10+(v-u),"Restas el dígito menor del mayor en vez de pedir prestado"],a-b+1],"A "+u+" no le puedo quitar "+v+": pido prestado. "+(u+10)+" − "+v+" = "+(u+10-v)+". Total "+(a-b)+".");},
+ function(){const a=mgR(41,90),b=mgR(12,38),n=pick(MG_NK);return mgN("Problema",n+" tenía "+a+" canicas y perdió "+b+". ¿Cuántas le quedan?",a-b,[[a+b,"Sumas cuando el problema pide restar"],[a-b+10,"Olvidas quitar la decena que prestas"],a-b-1],"Perdió, entonces tiene menos: se resta. "+a+" − "+b+" = "+(a-b)+".");}];
 mgT("a4",2,"MA",3,"✖️","Multiplicar es sumar repetido",`
 e:🍪🍪🍪 🍪🍪🍪 >> Hay 2 platos con 3 galletas cada uno. ¿Cuántas hay?
 f:3 + 3 = 6 >> Puedes sumar: 3 más 3 son 6.
 f:2 × 3 = 6 >> O decirlo más corto: 2 veces 3 es 6. ¡Eso es multiplicar!
 f:3 × 2 = 2 × 3 >> Si cambias el orden, da lo mismo. Así te aprendes la mitad.
 li:× 1: queda igual¦× 2: el doble¦× 10: agrega un cero >> Y hay trucos: por 1 queda igual, por 2 es el doble y por 10 se agrega un cero.`,"4 bolsas con 5 dulces: 5 + 5 + 5 + 5 = 20. Es lo mismo que 4 × 5 = 20.");
-MG_G.a4=[function(){const a=mgR(2,5),b=pick([2,3,4,5,10]);return mgN("Grupos iguales","Hay "+a+" cajas con "+b+" colores cada una. ¿Cuántos colores hay?",a*b,[a+b,a*b+b,a*b-1],a+" veces "+b+" es "+a*b+".");},
+MG_G.a4=[function(){const a=mgR(2,5),b=pick([2,3,4,5,10]);return mgN("Grupos iguales","Hay "+a+" cajas con "+b+" colores cada una. ¿Cuántos colores hay?",a*b,[[a+b,"Sumas los dos números en vez de multiplicar"],a*b+b,a*b-1],a+" veces "+b+" es "+a*b+".");},
  function(){const a=mgR(2,9),b=pick([2,5,10,3]);return mgN("Tablas","¿Cuánto es "+a+" × "+b+"?",a*b,[a+b,a*b+a,a*b-b],"Suma "+a+" veces el "+b+": "+a*b+".");},
  function(){const a=mgR(3,5),b=mgR(2,6);return mgS("Suma repetida","¿Cuál es lo mismo que "+Array(a).fill(b).join(" + ")+"?",a+" × "+b,[a+" + "+b,(a+1)+" × "+b,b+" × "+b,a+" × "+(b+2)],"El "+b+" está repetido "+a+" veces.");}];
 mgT("a5",2,"MA",4,"📊","Leer gráficas",`
@@ -165,8 +165,8 @@ f:9 × 6 = 60 − 6 = 54 >> Truco del 9: multiplica por 10 y quita una vez el n�
 f:23 × 4 = 80 + 12 >> Con números grandes, parte en decenas y unidades: 20 por 4 y 3 por 4.
 f:23 × 4 = 92 >> Suma las dos partes y listo: 92.`,"36 × 3 = 30 × 3 + 6 × 3 = 90 + 18 = 108.");
 MG_G.c1=[function(){const a=mgR(3,9),b=mgR(3,9);return mgN("Tablas","¿Cuánto es "+a+" × "+b+"?",a*b,[a*b+a,a*b-b,a+b],a+" × "+b+" = "+a*b+".");},
- function(){const a=mgR(12,49),b=mgR(2,6),d=Math.floor(a/10)*10,u=a%10;return mgN("Por una cifra","¿Cuánto es "+a+" × "+b+"?",a*b,[a*b+10,d*b+u,a*b-b],d+" × "+b+" = "+d*b+" y "+u+" × "+b+" = "+u*b+". Suman "+a*b+".");},
- function(){const a=mgR(3,9),b=mgR(4,9),n=pick(MG_NK);return mgN("Problema",n+" lee "+a+" páginas cada día. ¿Cuántas lee en "+b+" días?",a*b,[a+b,a*b+a,a*b-1],"Es "+a+" repetido "+b+" veces: "+a*b+".");}];
+ function(){const a=mgR(12,49),b=mgR(2,6),d=Math.floor(a/10)*10,u=a%10;return mgN("Por una cifra","¿Cuánto es "+a+" × "+b+"?",a*b,[a*b+10,[d*b+u,"Multiplicas las decenas, pero olvidas multiplicar las unidades"],a*b-b],d+" × "+b+" = "+d*b+" y "+u+" × "+b+" = "+u*b+". Suman "+a*b+".");},
+ function(){const a=mgR(3,9),b=mgR(4,9),n=pick(MG_NK);return mgN("Problema",n+" lee "+a+" páginas cada día. ¿Cuántas lee en "+b+" días?",a*b,[[a+b,"Sumas en vez de multiplicar"],a*b+a,a*b-1],"Es "+a+" repetido "+b+" veces: "+a*b+".");}];
 mgT("c2",3,"MA",2,"➗","Dividir es repartir",`
 e:🍫🍫🍫🍫🍫🍫 👧 👦 >> Dividir es repartir en partes iguales. 6 chocolates entre 2 niños: 3 para cada uno.
 f:6 ÷ 2 = 3 >> Se escribe así: 6 dividido entre 2 es 3.
