@@ -134,13 +134,22 @@ function gateReset(){
  afReset(email,function(err){
   if(err){if(fb)fb.innerHTML='<b style="color:#DC2626">'+esc(afErr(err))+'</b>';}
   else{if(fb)fb.innerHTML='<b style="color:var(--par-acc)">✓ Te enviamos un correo para recuperar tu contraseña. Revisa tu bandeja de entrada (y la carpeta de spam).</b>';}});}
+let _gateBusy=false,_gateMiss=0;
 function gateLogin(){
+ if(_gateBusy)return; /* cada envío es un intento para Firebase: sin esto, tocar varias veces termina en bloqueo */
  const email=(document.getElementById("gMail").value||"").trim();
  const pass=document.getElementById("gPass").value;
- const fb=document.getElementById("gfb");
+ const fb=document.getElementById("gfb"),b=document.querySelector("form .pbtn:not([type=button])");
  if(!email||!pass){fb.innerHTML='Escribe tu correo y contraseña';return;}
+ _gateBusy=true;if(b)b.disabled=true;const free=function(){_gateBusy=false;if(b)b.disabled=false;};
  fb.innerHTML='⏳ Entrando…';
  afLogin(email,pass,function(err){
-  if(err){fb.innerHTML='<b style="color:#DC2626">'+esc(afErr(err))+'</b>';return;}
-  S.hasAccount=true;_gateRouted=true;
+  if(err){const c=err.code||"",many=/too-many/.test(c),st=_gateRole==="child";let h="";
+   if(/password|cred|user-not-found|login/.test(c)){_gateMiss++;
+    if(pass!==pass.trim())h="La contraseña tiene un espacio al principio o al final: bórralo.";
+    else if(_gateMiss>=2)h=st?"Antes de seguir probando, pide en casa que miren tu contraseña: Panel de padres → Hijos → tu nombre → Datos de acceso.":"Si no la recuerdas, usa «¿Olvidaste tu contraseña?». Muchos intentos seguidos bloquean la entrada.";}
+   else if(many&&st)h="Mientras tanto, pide en casa que revisen tu contraseña: Panel de padres → Hijos → tu nombre → Datos de acceso.";
+   fb.innerHTML='<b style="color:#DC2626">'+esc(afErr(err))+'</b>'+(h?'<br><span class="mut">'+h+'</span>':'');
+   setTimeout(free,many?60000:_gateMiss>=3?8000:600);return;}
+  free();_gateMiss=0;S.hasAccount=true;_gateRouted=true;
   if(typeof afPull==="function")afPull(function(){screenStart();});else screenStart();});}

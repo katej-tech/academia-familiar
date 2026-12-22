@@ -123,7 +123,8 @@ function afInviteChild(email,name,age,password,cb,grado){
  email=(email||"").trim().toLowerCase();name=(name||"").trim();
  if(!name){cb({message:"Escribe el nombre del hijo"});return;}
  if(!afValidEmail(email)){cb({code:"auth/invalid-email"});return;}
- var pass=(password&&(""+password).length>=6)?(""+password):afGenPass(name);
+ password=(""+(password||"")).trim(); /* el teclado del celular suele dejar un espacio al final */
+ var pass=password.length>=6?password:afGenPass(name);
  var sAuth=afSecondaryApp().auth();
  sAuth.createUserWithEmailAndPassword(email,pass).then(function(cred){
   var cuid=cred.user.uid;
@@ -144,6 +145,9 @@ function afInviteChild(email,name,age,password,cb,grado){
   });
  }).catch(function(e){try{sAuth.signOut();}catch(_){}cb(e);});}
 /* lee los perfiles de los hijos invitados (para que el padre vea sus estadísticas) */
+/* datos de acceso de un hijo, para el dueño de la familia: los que se definieron al crear la cuenta */
+function afMemberAccess(uid,cb){var u=afUser();if(!u||!afReady||afMember){cb(null);return;}
+ afDB.collection("families").doc(u.uid).get().then(function(d){var a=(d.exists&&d.data().memberAuth)||{};cb(a[uid]||null);}).catch(function(){cb(null);});}
 function afLoadMembers(cb){
  var u=afUser();if(!u||!afReady){cb([]);return;}
  afDB.collection("families").doc(u.uid).collection("profiles").get().then(function(qs){
@@ -196,6 +200,7 @@ function afLoadChild(uid,fid){
   enterHome();
  }).catch(function(){if(typeof screenGate==="function")screenGate();});}
 function afErr(e){var c=(e&&e.code)||"";
+ if(/too-many-requests/.test(c)||/unusual activity|too many/i.test((e&&e.message)||""))return "Hubo muchos intentos seguidos y Google bloqueó la entrada por un rato en este dispositivo. La cuenta está bien. Espera sin intentar y vuelve más tarde.";
  if(/wrong-password|invalid-cred|invalid-login/.test(c))return "Correo o contraseña incorrectos";
  if(/user-not-found/.test(c))return "No existe esa cuenta — usa \"Crear cuenta\"";
  if(/email-already-in-use/.test(c))return "Ese correo ya tiene cuenta — usa \"Entrar\"";
