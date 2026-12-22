@@ -22,7 +22,7 @@ function preWatch(){if(preCloud()){const u=afUser().uid;if(PRE.uid!==u){preStop(
  if(!PRE.tk)PRE.tk=setInterval(preTick,5000);preTick();}
 function preTick(){if(!preSeen())return preStop();
  if(preCloud()&&!PRE.un&&Date.now()-(PRE.try||0)>20000)return preWatch(); /* la sesión llegó después, o falló la consulta */
- if(preCloud()&&Date.now()-PRE.at>30000&&childProfiles().some(function(p){return p.type!=="adulto"&&parActive(p);})){PRE.at=Date.now();const u=afUser().uid;afDB.collection("families").doc(u).get().then(function(d){if(!d.exists||PRE.uid!==u)return;const P=d.data().profiles||{};Object.keys(P).forEach(function(k){if(P[k]&&P[k].type!=="adulto")preIn("l:"+k,P[k]);});prePaint();}).catch(function(){});}
+ if(preCloud()&&Date.now()-PRE.at>30000&&childProfiles().some(function(p){return p.type!=="adulto"&&parActive(p);})){PRE.at=Date.now();const u=afUser().uid;afDB.collection("families").doc(u).get().then(function(d){if(!d.exists||PRE.uid!==u)return;if(typeof afTake==="function"&&AFS.ok&&AFS.uid===u&&afUser()&&afUser().uid===u)afTake(d.data(),afUser()); /* de paso, el panel muestra el avance de hoy */const P=d.data().profiles||{};Object.keys(P).forEach(function(k){if(P[k]&&P[k].type!=="adulto")preIn("l:"+k,P[k]);});prePaint();}).catch(function(){});}
  prePaint();}
 /* un hijo puede tener perfil en la cuenta de la familia y también cuenta propia: se muestra una sola vez, con la señal más reciente */
 function preKids(){const L=childProfiles().filter(function(p){return p.type!=="adulto"&&parActive(p);}).map(function(p){return{ref:"l:"+p.id,p:p};}).concat((PRE.mem||PAR.mem||[]).filter(function(m){return m.type!=="adulto";}).map(function(m){return{ref:"c:"+m.uid,p:m};})),M={};

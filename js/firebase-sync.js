@@ -38,10 +38,7 @@ function afPush(){var u=afUser();if(!u)return;
     var mf=Object.keys(pd).filter(function(k){return k&&["type","grado","agAI","geminiKey","groqKey","courses","videos"].indexOf(k)<0;}).map(function(k){return new firebase.firestore.FieldPath(k);});
     afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid).set(pd,{mergeFields:mf}).catch(function(){});}
    return;}
-  // merge: no borra memberIndex/memberAuth (datos de los hijos invitados) que no están en S.
-  // La clave de Gemini SÍ se guarda en el doc PRIVADO de la familia (solo la familia lo lee por las reglas),
-  // para que el padre la tenga en sus dispositivos. A los hijos invitados se les comparte aparte (afShareKeyWithChildren).
-  afDB.collection("families").doc(u.uid).set(JSON.parse(JSON.stringify(S)),{merge:true}).catch(function(){});
+  afPushFamily(u);
  }catch(e){}}
 /* comparte datos del padre (clave de Gemini, cursos…) con TODOS los hijos invitados */
 function afSharePayloadWithChildren(payload){
@@ -72,16 +69,50 @@ function afRefreshFamilyKey(cb){
    .catch(function(e){if(cb)cb(false,e&&e.message||"error");});
  }}
 window.afRefreshFamilyKey=afRefreshFamilyKey;
-function afPull(done){var u=afUser();if(!u){if(done)done();return;}
+/* ---------- cuenta de la familia: bajar y unir ANTES de subir (js/fusion.js) ----------
+   Antes cada aparato subía todo, incluida su copia vieja de los otros perfiles, y borraba avance. */
+var AFS={uid:"",ok:false,base:null,pat:{},gen:0,busy:false,cbs:[],next:0,err:""};
+function afBaseLoad(uid){try{var o=JSON.parse(localStorage.getItem("af-sync")||"null");return o&&o.u===uid?o.b:null;}catch(e){return null;}}
+/* si no cabe, se sigue sin ella: la unión funciona igual, solo que con menos detalle. Nunca debe quitarle espacio al avance */
+function afBaseSave(){try{var t=JSON.stringify({u:AFS.uid,b:AFS.base});if(t.length>1500000)throw 0;localStorage.setItem("af-sync",t);}catch(e){try{localStorage.removeItem("af-sync");}catch(_){}}}
+function afCopy(x){return JSON.parse(JSON.stringify(x));}
+/* pone el resultado en S sin cambiar los objetos que otra pantalla esté usando */
+function afApply(M){Object.keys(M).forEach(function(k){if(k!=="profiles"&&!fuSame(S[k],M[k]))S[k]=M[k];});
+ Object.keys(M.profiles).forEach(function(id){var p=S.profiles[id],q=M.profiles[id];if(!p){S.profiles[id]=q;return;}Object.keys(q).forEach(function(k){if(!fuSame(p[k],q[k]))p[k]=q[k];});});
+ Object.keys(S.profiles).forEach(function(id){if(!M.profiles[id]&&id!==current.profile)delete S.profiles[id];});}
+/* une lo que hay en la nube con lo de este aparato */
+function afTake(cloud,u){var base=afCopy(cloud),b=AFS.uid===u.uid&&AFS.base||afBaseLoad(u.uid),M=fuFamily(b,afCopy(S),cloud,u.uid,afCopy(DEFAULT_STATE));
+ if(!Object.keys(M.profiles).length)M.profiles=afCopy(DEFAULT_STATE.profiles||{});
+ afApply(M);AFS.uid=u.uid;AFS.base=base;AFS.gen++;AFS.ok=true;AFS.err="";AFS.pat={};var t=Date.now();Object.keys(S.profiles).concat(Object.keys(base.profiles||{})).forEach(function(id){AFS.pat[id]=t;});
+ if(typeof normalizeProfiles==="function")normalizeProfiles();
+ try{localStorage.setItem("academiaFam2",JSON.stringify(S));}catch(e){}afBaseSave();}
+/* done(true) si bajó y unió; done(false) si no se pudo (sin internet): entonces tampoco se sube nada */
+function afPull(done){var u=afUser();if(!u||afMember){if(done)done(false);return;}
+ if(done)AFS.cbs.push(done);if(AFS.busy)return;AFS.busy=true;
+ var end=function(ok){AFS.busy=false;var L=AFS.cbs;AFS.cbs=[];L.forEach(function(f){try{f(ok);}catch(e){}});};
  afDB.collection("families").doc(u.uid).get().then(function(snap){
-  if(snap.exists){var cloud=snap.data();var lt=S.updatedAt||0,ct=cloud.updatedAt||0;
-   if(ct>=lt){var localKey=S.geminiKey||"";var base=JSON.parse(JSON.stringify(DEFAULT_STATE));deepMerge(base,cloud);
-    base.geminiKey=localKey||base.geminiKey||""; // la clave de Gemini SIEMPRE gana la del dispositivo (no se pierde al sincronizar)
-    S=base;if(typeof normalizeProfiles==="function")normalizeProfiles();localStorage.setItem("academiaFam2",JSON.stringify(S));}
-   else afPush();
-  }else afPush();
-  if(done)done();
- }).catch(function(){if(done)done();});}
+  var v=afUser();if(!v||v.uid!==u.uid||afMember)return end(false);
+  if(!snap.exists&&S.childProfile===u.uid)return end(false); /* es un hijo con cuenta propia y no se pudo leer su familia: aquí no hay nada que hacer */
+  var go=function(){afTake(snap.exists?snap.data():{},u);afPushFamily(u);end(true);};if(snap.exists)return go();
+  /* sin datos: cuenta nueva, o un hijo con cuenta propia que apenas está entrando (a ese lo carga afLoadChild) */
+  afCheckMember(u,function(m){var w=afUser();if(m||!w||w.uid!==u.uid||afMember)end(false);else go();});
+ }).catch(function(){AFS.err="red";AFS.next=Date.now()+15000;end(false);});}
+/* sube solo lo que cambió aquí. Si hace más de un minuto que no se sincroniza ese perfil, primero baja */
+function afPushFamily(u){
+ if(!AFS.ok||AFS.uid!==u.uid){if(!AFS.busy&&Date.now()>=AFS.next)afPull();return;}
+ var now=afCopy(S),d=fuUpload(AFS.base,fuClean(now),firebase.firestore.FieldValue.delete());if(!d)return;
+ var ids=Object.keys(d.profiles||{}),t=Date.now();
+ if(ids.some(function(id){return AFS.base.profiles&&AFS.base.profiles[id]&&t-(AFS.pat[id]||0)>60000;})){if(!AFS.busy&&t>=AFS.next)afPull();return;}
+ var dev=fuDev();ids.forEach(function(id){var p=S.profiles[id];if(!p||!now.profiles[id])return;if(!p.sy)p.sy={};p.sy[dev]=(p.sy[dev]||0)+1;now.profiles[id].sy=afCopy(p.sy);d.profiles[id].sy={};d.profiles[id].sy[dev]=p.sy[dev];});
+ d.updatedAt=t;var gen=AFS.gen;
+ afDB.collection("families").doc(u.uid).set(d,{merge:true}).then(function(){if(AFS.uid!==u.uid||!AFS.ok||AFS.gen!==gen)return; /* mientras subía llegó otra copia de la nube: esa ya es la base */
+  var B=AFS.base;Object.keys(now).forEach(function(k){if(!FU_SKIP[k])B[k]=now[k];});
+  B.profiles=B.profiles||{};ids.forEach(function(id){if(now.profiles[id]){B.profiles[id]=now.profiles[id];AFS.pat[id]=Date.now();}else{delete B.profiles[id];delete AFS.pat[id];}});if(now.gone)B.gone=now.gone;AFS.err="";afBaseSave();
+ }).catch(function(){AFS.err="red";});}
+/* al escoger perfil o volver a la app: si hace rato no se consulta, trae lo nuevo */
+function afFresh(){if(!afUser()||afMember||AFS.busy||Date.now()<AFS.next)return;var o=Date.now();Object.keys(AFS.pat).forEach(function(id){o=Math.min(o,AFS.pat[id]);});if(!AFS.ok||Date.now()-o>60000)afPull();}
+window.addEventListener("online",function(){AFS.next=0;afFresh();});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)afFresh();});
 function afSignup(email,pass,cb){afAuth.createUserWithEmailAndPassword(email,pass)
  .then(function(){afPush();cb(null);}).catch(cb);}
 function afLogin(email,pass,cb){afAuth.signInWithEmailAndPassword(email,pass)
@@ -188,7 +219,7 @@ function afLoadChild(uid,fid){
   var prof=snap.exists?snap.data():afNewMemberProfile("Estudiante",7,"kid");
   var localKey=(S&&S.geminiKey)||""; // clave que ya estaba en ESTE dispositivo
   var base=JSON.parse(JSON.stringify(DEFAULT_STATE));
-  base.profiles={};base.profiles[uid]=prof;base.role="child";base.childProfile=uid;base.hasAccount=true;base.updatedAt=Date.now();
+  base.profiles={};base.profiles[uid]=prof;base.role="child";base.childProfile=uid;base.hasAccount=true;base.owner=uid;base.updatedAt=Date.now();
   base.geminiKey=prof.geminiKey||localKey||"";
   base.groqKey=prof.groqKey||(S&&S.groqKey)||""; // respaldo de IA compartido por el padre // gana la clave que compartió el padre (la buena); si no hay, se queda la local. Así una clave vieja mal copiada en la tablet se corrige sola al entrar.
   if(prof.courses)base.courses=prof.courses; // hereda los cursos que asignó el padre
@@ -229,7 +260,7 @@ function afAccountCard(){
   +'<button class="pbtn ghost" onclick="afDoSignup()">Crear cuenta nueva</button>'
   +'<p id="acctfb" style="margin-top:6px"></p></div>';}
 function afManualSync(){var f=document.getElementById("acctfb");if(f)f.innerHTML='⏳ Sincronizando…';
- afPush();afPull(function(){if(f)f.innerHTML='<b style="color:var(--par-acc)">✓ Sincronizado</b>';if(document.getElementById("acctbox"))setTimeout(screenParentDash,800);});}
+ afPull(function(ok){if(f)f.innerHTML=ok?'<b style="color:var(--par-acc)">✓ Sincronizado</b>':'<b style="color:#B45309">No se pudo: revisa el internet. El avance sigue guardado en este aparato.</b>';if(ok&&document.getElementById("acctbox"))setTimeout(screenParentDash,800);});}
 function afDoLogin(){var e=document.getElementById("acmail").value.trim(),p=document.getElementById("acpass").value,fb=document.getElementById("acctfb");
  if(!e||!p){fb.innerHTML='Escribe tu correo y contraseña';return;}
  fb.innerHTML='⏳ Entrando…';

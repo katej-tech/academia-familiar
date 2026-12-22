@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="13.10.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="13.10.1"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -10,6 +10,7 @@ let S=load();
 /* ---- perfiles dinámicos (varios hijos) ---- */
 function normalizeProfiles(){
  if(!S.profiles)S.profiles={};
+ if(S.gone)for(const id in S.gone)if(Object.keys(S.profiles).length>1)delete S.profiles[id];
  for(const id in S.profiles){const p=S.profiles[id];
   if(!p.type)p.type=(id==="nina")?"teen":"kid";
   if(!p.days)p.days={};if(!p.stats)p.stats={};
@@ -35,7 +36,7 @@ function newProfile(name,age,type){
  else if(type==="adulto")S.profiles[id]={name:name||"Mi perfil",alias:"",age:age,type:"adulto",emoji:"🧑",coins:0,xp:0,streak:0,lastDay:"",days:{},stats:{},best:{}};
  else S.profiles[id]={name:name||"Explorador",alias:"",age:age,type:"kid",emoji:"🦖",coins:0,xp:0,streak:0,lastDay:"",days:{},stats:{},map:{unlocked:1,stars:{}},worldWins:{},critters:[],mastery:{},signals:{read:{n:0,slow:0,err:0},math:{n:0,err:0},en:{n:0,err:0},seq:{n:0,err:0}}};
  save();return id;}
-function deleteProfile(id){if(S.profiles[id]&&Object.keys(S.profiles).length>1){delete S.profiles[id];if(S.aiBank)delete S.aiBank[id];save();}}
+function deleteProfile(id){if(S.profiles[id]&&Object.keys(S.profiles).length>1){delete S.profiles[id];if(S.aiBank)delete S.aiBank[id];if(!S.gone)S.gone={};S.gone[id]=Date.now();/* para que otro aparato no lo devuelva */save();}}
 /* perfil de adulto: uno solo por familia, se crea la primera vez que se toca "Mi perfil" */
 function getOrCreateAdultProfile(){
  const found=childProfiles().find(p=>p.type==="adulto");

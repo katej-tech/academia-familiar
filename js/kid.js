@@ -8,7 +8,7 @@ function streakReminderHTML(){
   if(p.streak>0&&p.lastDay===ys)msgs.push("🔥 <b>"+esc(p.name)+"</b>: ¡juega hoy para no perder tu racha de "+p.streak+(p.streak===1?" día":" días")+"!");});
  if(!msgs.length)return "";
  return '<div class="card" style="border:3px solid #F59E0B;background:#FFF7E0;font-size:1rem;line-height:1.6">'+msgs.join("<br>")+'</div>';}
-function screenStart(){setTheme("parent");if(typeof preLeave==="function"&&!(typeof afMember!=="undefined"&&afMember))preLeave();current.profile=null;
+function screenStart(){setTheme("parent");if(typeof preLeave==="function"&&!(typeof afMember!=="undefined"&&afMember))preLeave();current.profile=null;if(typeof afFresh==="function")afFresh(); /* trae lo que se hizo en otro aparato antes de escoger perfil */
  if(typeof stopGames==="function")stopGames();
  if(typeof startUsageTracking==="function")startUsageTracking();
  if(typeof recStart==="function")recStart();
