@@ -70,6 +70,7 @@ function renderQ(){
  +'<div class="timerbar"><div id="tb" style="width:100%"></div></div>'
  +textBlock+qtext
  +QZ.order.map((it,k)=>'<button class="tbtn opt" id="op'+k+'" onclick="ansQ('+k+')">'+esc(it.o)+'</button>').join(""));
+ if(typeof nsQz==="function")nsQz();
  QZ.tick=setInterval(()=>{QZ.timeLeft-=1.25;
   const el=document.getElementById("tb");if(el)el.style.width=Math.max(0,QZ.timeLeft)+"%";
   if(QZ.timeLeft<=0){clearInterval(QZ.tick);timeUp();}},250);}
@@ -79,24 +80,24 @@ function timeUp(){
  toast("⏱️ ¡Tiempo!",false,1200);
  quizExplain(q,null);}
 /* si se equivoca: se detiene, muestra la correcta + explicación (la del banco o, con clave, la de la IA) y sigue al tocar */
-function quizExplain(q,chosen){
- clearInterval(QZ.tick);QZ.chosen=chosen;
+function quizExplain(q,chosen,ns){
+ clearInterval(QZ.tick);QZ.chosen=chosen;if(typeof nsOff==="function")nsOff();
  if(QZ.stage&&typeof Stage!=="undefined"&&Stage.active()){
   const cvi=QZ.order.findIndex(function(o){return o.i===q.a;}),vi=QZ.order.findIndex(function(o){return o.o===chosen;}),canAI=aiOn()&&typeof aiWhyText==="function";
-  Stage.result({ok:false,correct:cvi,chosen:vi,msg:"La correcta es: "+q.ops[q.a]+(q.exp?String.fromCharCode(10)+"💡 "+q.exp:""),autoMs:0,onDone:function(){QZ.i++;renderQ();},
+  Stage.result({ok:false,correct:cvi,chosen:vi,msg:(ns?"Te lo explico. ":"")+"La correcta es: "+q.ops[q.a]+(ns?" (te la vuelvo a poner al final)":"")+(q.exp?String.fromCharCode(10)+"💡 "+q.exp:""),autoMs:0,onDone:function(){QZ.i++;renderQ();},
    why:canAI?function(){aiWhyText(QZ.subject,q.q,q.ops[q.a],chosen,false).then(function(x){Stage.say("💡 "+x);}).catch(function(){Stage.say("No pude explicarlo ahora. La correcta es: "+q.ops[q.a]);});}:null});
   return;}
  const btns=document.querySelectorAll(".opt");
  btns.forEach(function(b,i){b.disabled=true;if(QZ.order[i]&&QZ.order[i].i===q.a){b.style.borderColor="#16A34A";b.style.color="#86EFAC";}});
  const host=btns.length?btns[0].parentNode:null;if(!host){QZ.i++;return renderQ();}
  const d=document.createElement("div");d.id="qzExp";
- d.innerHTML='<div class="card" style="border-color:#DC2626;line-height:1.6"><b>❌ La correcta es:</b> '+esc(q.ops[q.a])+(q.exp?'<div style="margin-top:6px">💡 '+esc(q.exp)+'</div>':'')+'</div><div id="qzAI"></div>'
+ d.innerHTML='<div class="card" style="border-color:'+(ns?"var(--teen-cyan)":"#DC2626")+';line-height:1.6"><b>'+(ns?"Te lo explico. La correcta es:":"❌ La correcta es:")+'</b> '+esc(q.ops[q.a])+(q.exp?'<div style="margin-top:6px">💡 '+esc(q.exp)+'</div>':'')+'</div><div id="qzAI"></div>'
   +(aiOn()&&typeof aiExplain==="function"?'<button class="tbtn" style="text-align:center" onclick="quizAskAI()">🤖 Explícame por qué</button>':'')
   +'<button class="tbtn acc" style="text-align:center" onclick="QZ.i++;renderQ()">Continuar →</button>';
  host.appendChild(d);d.scrollIntoView({behavior:"smooth",block:"nearest"});}
 function quizAskAI(){const q=QZ.qs[QZ.i];if(!q)return;aiExplain("qzAI",QZ.subject,(q.t?q.t+" — ":"")+q.q,q.ops[q.a],QZ.chosen);}
 function ansQ(k){
- clearInterval(QZ.tick);
+ clearInterval(QZ.tick);if(typeof nsOff==="function")nsOff();
  const q=QZ.qs[QZ.i],ok=QZ.order[k].i===q.a;
  const secs=Math.round((100-QZ.timeLeft)/5);
  recordAnswer(QZ.subject,ok,secs);

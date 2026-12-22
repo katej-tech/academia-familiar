@@ -8,7 +8,7 @@ function streakReminderHTML(){
   if(p.streak>0&&p.lastDay===ys)msgs.push("🔥 <b>"+esc(p.name)+"</b>: ¡juega hoy para no perder tu racha de "+p.streak+(p.streak===1?" día":" días")+"!");});
  if(!msgs.length)return "";
  return '<div class="card" style="border:3px solid #F59E0B;background:#FFF7E0;font-size:1rem;line-height:1.6">'+msgs.join("<br>")+'</div>';}
-function screenStart(){setTheme("parent");current.profile=null;
+function screenStart(){setTheme("parent");if(typeof preLeave==="function"&&!(typeof afMember!=="undefined"&&afMember))preLeave();current.profile=null;
  if(typeof stopGames==="function")stopGames();
  if(typeof startUsageTracking==="function")startUsageTracking();
  if(typeof recStart==="function")recStart();
@@ -38,7 +38,8 @@ function screenStart(){setTheme("parent");current.profile=null;
  +'<p class="center" style="margin-top:6px"><button class="pbtn ghost" style="font-size:.92rem" onclick="doLogout()">🚪 Cerrar sesión / cambiar de cuenta</button></p></div>');}
 function enterProfile(id){if(!S.profiles[id])return;current.profile=id;touchDay();save();enterHome();}
 /* la primera vez pregunta grado y gustos; después entra directo a su inicio */
-function enterHome(){if(profType()==="adulto")return screenAdultHome();if(typeof esFirst==="function"&&esFirst())return;if(profType()==="teen")screenTeenHome();else screenKidMap();}
+function enterHome(){if(typeof startUsageTracking==="function")startUsageTracking(); /* los hijos con cuenta propia no pasan por screenStart: sin esto no se contaban sus minutos ni su conexión */
+ if(profType()==="adulto")return screenAdultHome();if(typeof esFirst==="function"&&esFirst())return;if(profType()==="teen")screenTeenHome();else screenKidMap();}
 function enterAdultProfile(){enterProfile(getOrCreateAdultProfile());}
 function enterKid(){enterProfile("nino");}
 function enterTeen(){enterProfile("nina");}

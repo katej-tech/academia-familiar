@@ -69,7 +69,7 @@ function eqShow(){const E=EQ;if(!E||!AGS)return;if(E.o.gen&&!E.o.qs[E.i]&&E.i<E.
  x.innerHTML='<div class="eqtop"><span>'+(E.i+1)+' de '+N+(q.k?' · '+esc(q.k):'')+'</span>'+(E.o.sim?'<b id="eqClock">⏱️</b>':'')+'</div>'
   +(q.ctx?(same?'<details class="agread"><summary>Volver a ver el texto</summary>':'<div class="agread">')+eqCtx(q.ctx)+(same?'</details>':'</div>'):'')+(q.fig?eqFigHTML(q.fig):'')+(long||q.ctx&&!same&&!q.beat?'<div class="agread eqq"'+(q.en?' lang="en"':'')+'>'+esc(q.q)+'</div>':'');
  if(q.fig)eqFigDraw(q.fig);
- document.getElementById("agCtl").innerHTML=E.ord.map(function(o,k){return '<button class="agchoice eqo" id="eqo'+k+'"'+(q.en||q.enO?' lang="en"':'')+' onclick="eqA('+k+')"><b class="eql">'+"ABCD"[k]+'</b><span>'+esc(q.ops[o])+'</span></button>';}).join("")+(E.o.nv?'<button class="agchoice eqnv" onclick="eqNV()">🤷 No me lo han enseñado</button>':'')
+ document.getElementById("agCtl").innerHTML=E.ord.map(function(o,k){return '<button class="agchoice eqo" id="eqo'+k+'"'+(q.en||q.enO?' lang="en"':'')+' onclick="eqA('+k+')"><b class="eql">'+"ABCD"[k]+'</b><span>'+esc(q.ops[o])+'</span></button>';}).join("")+(E.o.nv?'<button class="agchoice eqnv" onclick="eqNV()">🤷 No me lo han enseñado</button>':typeof nsBtn==="function"?nsBtn("eqNS()",E.o.sim?"No sé: explícame al final":""):'')
   +'<div class="agtools"><button onclick="eqSay()">🔊 Escuchar</button>'+((q.a==="MA"||/^[fq]\d/.test(q.tp||""))&&typeof openBoard==="function"?'<button onclick="openBoard({q:EQ.o.qs[EQ.i].q})">✏️ Pizarra</button>':'')+(E.o.sim?'<button onclick="eqSkip()">Dejar para el final</button>':(q.tip?'<button onclick="eqTip()">💡 Pista</button>':''))+'</div>';
  if(!agTeen())eqSay();else agHush();}
 function eqCtx(t){return String(t).split("\n").map(function(p){return '<p style="margin:0 0 9px">'+esc(p)+'</p>';}).join("");}
@@ -92,15 +92,16 @@ function eqA(k){const E=EQ;if(!E||E.lock||!AGS)return;E.lock=true;const q=E.o.qs
 function eqNext(){const E=EQ;if(!E||!E.lock)return;E.i++;eqShow();window.scrollTo(0,0);}
 /* cuaderno de errores: entra lo que falla; sale cuando lo acierta dos veces en días o rondas distintas */
 function eqNote(q,ok){const e=esSt(),key=q.id||q.q,i=e.err.findIndex(function(x){return (x.id||x.q)===key;});
- if(ok){if(i>=0){e.err[i].b=(e.err[i].b||0)+1;if(e.err[i].b>=2)e.err.splice(i,1);}return;}
+ if(ok){if(i>=0){e.err[i].b=(e.err[i].b||0)+1;if(e.err[i].b>=2){e.err.splice(i,1);if(typeof nsDone==="function")nsDone(key);}}return;}
  if(i>=0){e.err[i].b=0;e.err[i].n=(e.err[i].n||1)+1;return;}
  const c={a:q.a,q:q.q,ops:q.ops,e:q.e,b:0,n:1,d:todayStr()};["ctx","fig","k","tip","id","en","enO","tp"].forEach(function(f){if(q[f]&&!(f==="ctx"&&q.beat))c[f]=q[f];});e.err.unshift(c);if(e.err.length>40)e.err.pop();}
 function eqEnd(){const E=EQ;if(!E)return;if(E.tk)clearInterval(E.tk);const n=E.o.qs.length,pct=Math.round(E.ok/n*100),p=prof(),co=Math.round(pct/10)+(E.o.sim?10:3),ch=AGS?AGS.ch:agSt().ch;p.coins+=co;p.xp+=15;save();
  if(pct>=70){sWIN();confetti(24);}const o=E.o;let extra="";if(o.onEnd)extra=o.onEnd(E,pct)||"";
  const bad=E.A.filter(function(x){return !x.ok&&!x.nv;});agCleanup();EQ=null;agTheme();
  render(topbar(o.back)+'<div class="card endcard">'+agPic(ch,112,pct>=60?0:.4)+'<h2>'+(o.hd?esc(o.hd):E.ok+' de '+n)+'</h2><p style="margin-bottom:12px">'+(E.msg?esc(E.msg):pct>=85?"Excelente. Este tema ya es tuyo.":pct>=60?"Vas bien. Repasa lo que falló y subes otro escalón.":"Hoy encontraste qué reforzar: eso vale mucho.")+' · +'+co+' 🪙</p>'+extra
- +(bad.length&&o.sim?'<details style="text-align:left;margin:12px 0"><summary style="cursor:pointer;font-weight:700">Revisar mis '+bad.length+' errores</summary>'+bad.map(function(x){return '<div class="eqrev"><b>'+esc(x.q.q)+'</b>'+(x.blank?'<br>Sin responder':'<br>Marcaste: '+esc(x.ch))+'<br><span class="okk">Correcta: '+esc(x.q.ops[0])+'</span><br>'+esc(x.q.e)+'</div>';}).join("")+'</details>':'')
- +(bad.length?'<p class="agnote">'+(bad.length===1?"El error quedó":"Los errores quedaron")+' en tu cuaderno para repasar.</p>':'')
+ +(bad.length&&o.sim?'<details style="text-align:left;margin:12px 0"><summary style="cursor:pointer;font-weight:700">Revisar lo que no salió ('+bad.length+')</summary>'+bad.map(function(x){return '<div class="eqrev"><b>'+esc(x.q.q)+'</b>'+(x.blank?'<br>Sin responder':x.ns?'<br>Dijiste: no sé':'<br>Marcaste: '+esc(x.ch))+'<br><span class="okk">Correcta: '+esc(x.q.ops[0])+'</span><br>'+esc(x.q.e)+'</div>';}).join("")+'</details>':'')
+ +(typeof nsEndHTML==="function"?nsEndHTML(E,extra):'')
+ +(bad.some(function(x){return !x.ns;})?'<p class="agnote">'+(bad.filter(function(x){return !x.ns;}).length===1?"El error quedó":"Los errores quedaron")+' en tu cuaderno para repasar.</p>':'')
  +(o.again?'<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="'+o.again+'">Otra ronda</button>':'')+'<button class="'+agBtn("white")+'" style="text-align:center" onclick="'+o.back+'">Volver</button></div>');agPortraits();}
 
 /* ---------- figuras de las preguntas: barras, línea y tabla ---------- */

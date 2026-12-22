@@ -102,6 +102,8 @@ const Stage=(function(){
   c.font="700 "+fs+"px "+FONT;st.qlines=wrap(c,q.q||"",bw-28);
   const picH=q.pic?54:0;
   let bh=Math.max(m*1.15,28+picH+st.qlines.length*fs*1.28);
+  /* lo que explica el personaje también cuenta para el alto del globo (y se conserva al redibujar) */
+  if(st.sayTx){const n=st.sayTx.length,sf=n>150?15:n>90?17:n>40?19:22;c.font="700 "+sf+"px "+FONT;st.sayFs=sf;st.sayLines=wrap(c,st.sayTx,bw-28);bh=Math.max(bh,28+picH+st.sayLines.length*sf*1.28);}else st.sayLines=null;
   st.bub={x:bx,y:y,w:bw,h:bh};st.mx=pad+m*.5;st.my=y+Math.max(m*.62,bh*.5);
   y+=bh+16;
   /* opciones */
@@ -223,13 +225,12 @@ const Stage=(function(){
    resize(st);let last=performance.now();
    (function loop(){if(S0!==st)return;st.raf=requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;frame(st,dt);})();
    return api;},
-  ask:function(q){const st=S0;if(!st)return;st.q=q;st.res=null;st.sayLines=null;st.mood=null;st.phase="ask";st.tAsk=st.t;st.timedOut=false;st.press=-1;st.hover=-1;
+  ask:function(q){const st=S0;if(!st)return;st.q=q;st.res=null;st.sayTx=null;st.sayLines=null;st.mood=null;st.phase="ask";st.tAsk=st.t;st.timedOut=false;st.press=-1;st.hover=-1;
    st.cv.setAttribute("aria-label",String(q.q||"")+". Opciones: "+(q.ops||[]).join(", "));resize(st);},
   result:function(r){const st=S0;if(!st)return;st.res=r;st.tRes=st.t;st.phase="res";st.mood=r.ok?"happy":"sad";
    if(r.ok){const cd=st.cards[r.correct];if(cd)burst(st,cd.x+cd.w/2,cd.y+cd.h/2);}
    resize(st);if(r.msg)api.say(r.msg);},
-  say:function(text){const st=S0;if(!st)return;const c=st.ctx,len=String(text).length,fs=len>150?15:len>90?17:len>40?19:22;c.font="700 "+fs+"px "+FONT;st.sayFs=fs;st.sayLines=wrap(c,text,st.bub.w-28);
-   const need=28+(st.q&&st.q.pic?54:0)+st.sayLines.length*fs*1.28;if(need>st.bub.h){const dy=need-st.bub.h;st.bub.h=need;st.cards.forEach(function(cd){cd.y+=dy;});st.chipY+=dy;st.H+=dy;const d=Math.min(2,window.devicePixelRatio||1);st.cv.height=Math.round(st.H*d);st.cv.style.height=st.H+"px";st.ctx.setTransform(d,0,0,d,0,0);}},
+  say:function(text){const st=S0;if(!st)return;st.sayTx=String(text);resize(st);},
   mood:function(m){if(S0)S0.mood=m;},
   _m:function(c,theme,x,y,r,t){(theme==="teen"?mascotTeen:mascotKid)(c,x,y,r,t,"idle",[.4,.1]);},
   active:function(){return !!S0;},

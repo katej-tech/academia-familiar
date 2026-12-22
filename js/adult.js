@@ -17,6 +17,7 @@ function screenAdultHome(){setTheme("adulto");if(typeof agSetLang==="function")a
   +'<h1 class="title" style="margin-top:4px">Hola, '+esc(p.name)+'</h1>'
   +'<p class="mut" style="margin-top:4px">⭐ Nivel '+level(p.xp)+' &nbsp;·&nbsp; 🪙 '+p.coins+' &nbsp;·&nbsp; 🔥 '+p.streak+'</p>'
   +'</div>'
+  +(typeof afMember!=="undefined"&&afMember?'':'<div class="card" id="preBox" hidden></div>')
   +adultReminderHTML()
   +(typeof screenDeutsch==="function"?'<div class="agduo">'+[["de","🇩🇪","Mi alemán","agDe","zuri"],["en","🇬🇧","Mi inglés","ag","zuri"],["pt","🇧🇷","Mi portugués","agPt","nimbo"],["it","🇮🇹","Mi italiano","agIt","globo"]].map(function(x){return '<button onclick="screenIdioma(\''+x[0]+'\')">'+agPic((p[x[3]]&&p[x[3]].ch)||x[4],80,.9)+'<b>'+x[1]+' '+x[2]+'</b><small>conversar, oír, leer y hablar</small></button>';}).join("")+'</div>':'')
   +'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenEstudio()"><span style="font-size:2rem">🧭</span><span style="flex:1"><b>Mi estudio</b><br><span class="mut" style="font-size:.82rem">Lecturas, Saber 11, técnicas de razonamiento y matemáticas</span></span></button>'
@@ -28,4 +29,4 @@ function screenAdultHome(){setTheme("adulto");if(typeof agSetLang==="function")a
   +((typeof courses==="function"&&courses().length)?'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenCourses()"><span style="font-size:2rem">🎓</span><span style="flex:1"><b>Mis cursos</b><br><span class="mut" style="font-size:.82rem">Enlaces asignados desde el panel de padres</span></span></button>':'')
   +(typeof screenSalas==="function"?'<button class="abtn" style="text-align:left;display:flex;align-items:center;gap:14px" onclick="screenSalas()"><span style="font-size:2rem">🌐</span><span style="flex:1"><b>Salas en línea</b><br><span class="mut" style="font-size:.82rem">Conquista del saber: juega con tu familia</span></span></button>':'')
   +'<button class="abtn ghost" onclick="screenParentLogin()">👨‍👩‍👧 Panel de padres</button>'
-  +'<button class="abtn ghost" onclick="screenStart()">↩️ Cambiar de perfil</button>');if(typeof agPortraits==="function")agPortraits();}
+  +'<button class="abtn ghost" onclick="screenStart()">↩️ Cambiar de perfil</button>');if(typeof agPortraits==="function")agPortraits();if(typeof preWatch==="function"&&document.getElementById("preBox"))preWatch();}

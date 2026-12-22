@@ -573,3 +573,8 @@ body.parent .parsec .card{border:0;box-shadow:none;padding:0;margin:0;background
 .pvx{padding:9px 0;border-bottom:1px solid rgba(100,116,139,.22);line-height:1.35}.pvx:last-child{border:0}.pvx b{display:block;font-size:.98rem}.pvx small{opacity:.8;font-size:.85rem}.pvb summary{cursor:pointer;font-weight:700;min-height:32px}
 .mger{background:#FFEDD5!important;color:#7C2D12!important}.eqnv{justify-content:center;font-weight:700;opacity:.92}
 .mgpick .eschips{margin:10px 0 0}
+/* hijos en línea (presencia.js) */
+#preBox[hidden]{display:none}#preBox header{display:flex;align-items:center;justify-content:space-between;gap:10px}#preBox header b{font-size:.9rem;color:#475569}#preBox header b.on{color:#15803D}#preBox p{font-size:.85rem;margin-top:10px;line-height:1.5}
+.prerow{display:flex;align-items:center;gap:14px;margin-top:12px}.prerow .em{position:relative;font-size:2rem;line-height:1}.prerow .em i{position:absolute;right:-3px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#94A3B8;border:2px solid #fff}.prerow .em i.on{background:#16A34A}.prerow small{display:block;font-size:.88rem;color:#475569;margin-top:2px}.prerow small b{color:#15803D}
+.prerow .em i.on,.parseen i.on{animation:prePul 1.8s infinite}@keyframes prePul{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%,100%{box-shadow:0 0 0 9px rgba(22,163,74,0)}}
+@media (prefers-reduced-motion:reduce){.prerow .em i.on,.parseen i.on{animation:none}}

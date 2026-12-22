@@ -231,7 +231,7 @@ function screenMathTeen(){setTheme("teen");
   +'<p class="tsection">Temas de '+g+'.º</p>'+cur.map(row).join(""));}
 function mtGrade(n){mtSt().grade=n;save();screenMathTeen();}
 function mtNewQ(mode){
- let id=mode;
+ let id=mode;if(MT.force){mode=id=MT.force;MT.force=null;}
  if(mode==="mix"){const g=mtSt().grade;id=pick(MT_TOPICS.filter(function(t){return t.g===g&&!t.link;})).id;}
  const q=MT_GEN[id](mtLvl(id));q.topic=id;return q;}
 function mtStart(mode){setTheme("teen");MT={mode:mode,i:0,n:6,ok:0,seen:{},lvl:mode==="mix"?0:mtLvl(mode)};mtNext();}
@@ -247,12 +247,13 @@ function mtNext(){
   +'<div class="card" style="text-align:center;font-size:clamp(1.05rem,4.6vw,1.3rem);line-height:1.7;border-color:var(--teen-cyan)">'+q.q+'</div>'
   +(typeof boardBtn==="function"?boardBtn():"")
   +q.ops.map(function(o,k){return '<button class="tbtn opt" id="mo'+k+'" style="font-size:1.1rem" onclick="mtAns('+k+')">'+o+'</button>';}).join("")
+  +(typeof nsOn==="function"&&nsOn()?'<button class="tbtn nsb" style="text-align:center" onclick="mtNS()">🤷 No sé, explícame</button>':'')
   +'<div id="mtFb"></div>');}
 function mtAns(k){
  if(MT.done)return;MT.done=true;
  const q=MT.q,ok=k===q.a,g=mtSt().grade;
  recordAnswer("Mate "+g+"°",ok,Math.round((Date.now()-MT.qt)/1000));
- document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;});
+ document.querySelectorAll(".opt,.nsb").forEach(function(b){b.disabled=true;});if(ok&&typeof nsHit==="function")nsHit("mt_"+(q.topic||MT.mode));
  const b=document.getElementById("mo"+k),r=document.getElementById("mo"+q.a);
  if(r){r.style.borderColor="#16A34A";r.style.color="#86EFAC";}
  if(ok){MT.ok++;sOK();prof().coins+=1;}else{sNO();if(b){b.style.borderColor="#DC2626";b.style.color="#FCA5A5";}}

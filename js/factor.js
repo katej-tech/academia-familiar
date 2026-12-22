@@ -149,6 +149,7 @@ function facLesson(id){setTheme("teen");
   +'<div class="card" style="line-height:1.9"><b>Ejemplo</b><div style="font-size:1.15rem;margin-top:6px">'+c.ex.map(function(l,i){return '<div'+(i===c.ex.length-1?' style="color:var(--teen-cyan);font-weight:800"':'')+'>'+l+'</div>';}).join("")+'</div></div>'
   +'<button class="tbtn acc" style="text-align:center" onclick="facStart(\''+id+'\')">✏️ Practicar este caso</button>');}
 function facNewQ(mode){
+ if(FAC.force){const f=FAC.force;FAC.force=null;return FAC_GEN[f]();}
  if(mode==="which")return facWhich();
  const id=mode==="mix"?pick(FAC_CASES).id:mode;return FAC_GEN[id]();}
 function facStart(mode){setTheme("teen");
@@ -164,12 +165,14 @@ function facNext(){
   +'<div class="card" style="text-align:center;font-size:clamp(1.3rem,6vw,1.7rem);font-weight:800;line-height:1.6;border-color:var(--teen-cyan)">'+q.q+'</div>'
   +(typeof boardBtn==="function"?boardBtn():"")
   +q.ops.map(function(o,k){return '<button class="tbtn opt" id="fo'+k+'" style="font-size:1.12rem" onclick="facAns('+k+')">'+o.h+'</button>';}).join("")
+  +(typeof nsOn==="function"&&nsOn()?'<button class="tbtn nsb" style="text-align:center" onclick="facNS()">🤷 No sé, explícame</button>':'')
   +'<div id="facFb"></div>');}
 function facAns(k){
  if(FAC.done)return;FAC.done=true;
  const q=FAC.q,ok=k===q.a;
  recordAnswer("Factorización",ok,Math.round((Date.now()-FAC.qt)/1000));
- document.querySelectorAll(".opt").forEach(function(b){b.disabled=true;});
+ document.querySelectorAll(".opt,.nsb").forEach(function(b){b.disabled=true;});
+ if(ok&&typeof nsHit==="function"){const c=FAC_CASES.find(function(x){return q.which?x.nm===q.ops[q.a].h:x.id===q.caseId;});if(c)nsHit("fac_"+c.id);}
  const b=document.getElementById("fo"+k),r=document.getElementById("fo"+q.a);
  if(r){r.style.borderColor="#16A34A";r.style.color="#86EFAC";}
  if(ok){FAC.ok++;sOK();prof().coins+=1;}else{sNO();if(b){b.style.borderColor="#DC2626";b.style.color="#FCA5A5";}}

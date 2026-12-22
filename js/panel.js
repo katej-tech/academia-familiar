@@ -10,9 +10,9 @@ function parGet(ref){return parPeople().find(function(x){return x.ref===ref;});}
 function parKids(){return parPeople().filter(function(x){return x.p.type!=="adulto";});}
 function parActive(p){return !!(p.lastDay||p.seenAt||Object.keys(p.days||{}).length);}
 /* ---------- datos ---------- */
-function parAgo(p){let t=p.seenAt||0;if(!t&&p.lastDay)t=new Date(p.lastDay+"T12:00:00").getTime();if(!t)return{tx:"Todavía no ha entrado",c:"#64748B",d:99};
+function parAgo(p,ya){let t=p.seenAt||0;if(!t&&p.lastDay)t=new Date(p.lastDay+"T12:00:00").getTime();if(!t)return{tx:"Todavía no ha entrado",c:"#64748B",d:99};
  const x=new Date(t),d0=new Date();d0.setHours(0,0,0,0);const y=new Date(t);y.setHours(0,0,0,0);const d=Math.max(0,Math.round((d0-y)/864e5)),h=p.seenAt?", "+recHora(String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")):"";
- if(p.seenAt&&Date.now()-t<180000)return{tx:"Conectado ahora",c:"#15803D",d:0};if(d===0)return{tx:"Hoy"+h,c:"#15803D",d:0};if(d===1)return{tx:"Ayer"+h,c:"#B45309",d:1};return{tx:"Hace "+d+" días ("+x.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][x.getMonth()]+")",c:"#B91C1C",d:d};}
+ if(!ya&&p.seenAt&&Math.abs(Date.now()-t)<45000&&!(p.awayAt>=p.seenAt))return{tx:"En línea ahora",c:"#15803D",d:0,on:1};if(d===0)return{tx:"Hoy"+h,c:"#15803D",d:0};if(d===1)return{tx:"Ayer"+h,c:"#B45309",d:1};return{tx:"Hace "+d+" días ("+x.getDate()+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][x.getMonth()]+")",c:"#B91C1C",d:d};}
 function parWeek(p,n){const o={ex:0,ok:0,sec:0,days:0,L:[]};for(let i=(n||7)-1;i>=0;i--){const k=mgDay(-i),d=(p.days||{})[k]||{},a=d.active||d.sec||0;o.ex+=d.ex||0;o.ok+=d.ok||0;o.sec+=a;if(d.ex||a>60)o.days++;o.L.push({d:k,ex:d.ex||0,ok:d.ok||0,sec:a});}return o;}
 function parMin(s){return s>=3600?String(Math.round(s/360)/10).replace(".",",")+" h":Math.round(s/60)+" min";}
 /* qué mejorar: primero los temas del programa que falló, luego las áreas y materias con menos aciertos */
@@ -27,7 +27,7 @@ function screenParentDash(){setTheme("parent");const T=PAR.sel?parGet(PAR.sel):n
  const body=T?parChildHTML(T):PAR.tab==="hijos"?parHijosHTML():PAR.tab==="rec"?parRecHTML():PAR.tab==="aj"?parAjustesHTML():parResHTML();
  render('<div class="partop"><button class="back" onclick="'+(T?"parOpen('')":"screenStart()")+'" aria-label="Volver">←</button><b>'+(T?esc(T.p.name||"Hijo"):"Panel de padres")+'</b></div>'
  +'<nav class="partabs" aria-label="Secciones del panel">'+PAR_TABS.map(function(t){const on=!T&&PAR.tab===t[0]||T&&t[0]==="res";return '<button class="'+(on?"on":"")+'"'+(on?' aria-current="page"':'')+' onclick="parTab(\''+t[0]+'\')"><i>'+t[1]+'</i>'+t[2]+'</button>';}).join("")+'</nav>'
- +(PAR.tab==="aj"&&!T?"":'<span id="acctbox" hidden></span>')+'<div id="parBox">'+body+'</div>');parDraw();parLoad();}
+ +(PAR.tab==="aj"&&!T?"":'<span id="acctbox" hidden></span>')+'<div id="parBox">'+body+'</div>');parDraw();parLoad();preWatch();}
 function parTab(t){PAR.tab=t;PAR.sel="";PAR.add="";screenParentDash();}
 function parOpen(ref){PAR.sel=ref;if(ref)PAR.tab="res";screenParentDash();}
 /* lee a los hijos con cuenta propia una vez por minuto; repinta solo si la pantalla no tiene un formulario abierto */
@@ -42,9 +42,9 @@ function parResHTML(){const K=parKids(),A=K.filter(function(x){return parActive(
  +(A.length?'<div class="pargrid">'+A.map(parCard).join("")+'</div>':'<div class="card"><b>Todavía no hay actividad</b><p class="mut" style="margin-top:6px">Cuando tus hijos practiquen, aquí verás su avance y qué reforzar.</p></div>')
  +(N.length?'<div class="card"><b>Sin estrenar</b>'+N.map(function(x){return '<button class="parline" onclick="parOpen(\''+x.ref+'\')"><span class="em">'+(x.p.emoji||"🙂")+'</span><span><b>'+esc(x.p.name)+'</b><small>'+parGrade(x.p)+'</small></span><i>›</i></button>';}).join("")+'</div>':'')
  +(me.length?'<div class="card"><b>Tu propio estudio</b>'+me.map(function(x){return '<button class="parline" onclick="parOpen(\''+x.ref+'\')"><span class="em">'+(x.p.emoji||"🧑")+'</span><span><b>'+esc(x.p.name)+'</b><small>'+parAgo(x.p).tx+' · 🔥 '+(x.p.streak||0)+'</small></span><i>›</i></button>';}).join("")+'</div>':'');}
-function parCard(x){const p=x.p,a=parAgo(p),w=parWeek(p),C=mgCount(p),W=parWeak(p,3),mx=Math.max.apply(null,w.L.map(function(d){return d.ex;}).concat([10]));
+function parCard(x){const p=x.p,a=preAgo(x.ref,p),w=parWeek(p),C=mgCount(p),W=parWeak(p,3),mx=Math.max.apply(null,w.L.map(function(d){return d.ex;}).concat([10]));
  return '<article class="card parcard"><header><span class="em">'+(p.emoji||"🙂")+'</span><div><h3>'+esc(p.name)+'</h3><small>'+parGrade(p)+(x.uid?" · cuenta propia":"")+'</small></div></header>'
- +'<p class="parseen"><i style="background:'+a.c+'"></i><span>Última conexión: <b style="color:'+a.c+'">'+a.tx+'</b></span></p>'
+ +'<p class="parseen" data-pre="'+x.ref+'">'+preSeenHTML(a)+'</p>'
  +'<div class="parwk" role="img" aria-label="Ejercicios de los últimos 7 días: '+w.L.map(function(d){return d.ex;}).join(", ")+'">'+w.L.map(function(d){return '<span><u style="height:'+(d.ex?Math.max(12,d.ex/mx*100):0)+'%"></u><em>'+"DLMMJVS".charAt(new Date(d.d+"T12:00:00").getDay())+'</em></span>';}).join("")+'</div>'
  +'<dl class="parkpi"><div><dt>'+w.days+' de 7</dt><dd>días activos</dd></div><div><dt>'+parMin(w.sec)+'</dt><dd>esta semana</dd></div><div><dt>'+(w.ex?Math.round(w.ok/w.ex*100)+" %":"—")+'</dt><dd>de aciertos</dd></div></dl>'
  +(C.t?'<div class="parprog"><span>Temas dominados</span><b>'+C.ok+' de '+C.t+'</b><i><u style="width:'+Math.round(C.ok/C.t*100)+'%"></u></i></div>':'')
@@ -54,12 +54,13 @@ function parCard(x){const p=x.p,a=parAgo(p),w=parWeek(p),C=mgCount(p),W=parWeak(
 function parRemind(){const u="https://wa.me/?text="+encodeURIComponent("¡Hola! 🎓 Hoy te espera tu quiz en la Academia. Son 5 minutos: "+recLink());window.open(u,"_blank","noopener");}
 /* ---------- DETALLE DE UN HIJO ---------- */
 function parFold(k,t,h,open){return h?'<details class="parsec"'+(open?" open":"")+'><summary>'+t+'</summary><div>'+h+'</div></details>':"";}
-function parChildHTML(x){const p=x.p,a=parAgo(p),w=parWeek(p),w14=parWeek(p,14),C=mgCount(p),W=parWeak(p,8),G=parGood(p),m=mgStOf(p),err=((p.est&&p.est.err)||[]).slice().sort(function(q,r){return (r.n||1)-(q.n||1);}).slice(0,8),kid=p.type==="kid"||!p.type,g=mgPGof(p),id="'"+(x.id||x.uid)+"'";
+function parChildHTML(x){const p=x.p,a=preAgo(x.ref,p),w=parWeek(p),w14=parWeek(p,14),C=mgCount(p),W=parWeak(p,8),G=parGood(p),m=mgStOf(p),err=((p.est&&p.est.err)||[]).slice().sort(function(q,r){return (r.n||1)-(q.n||1);}).slice(0,8),kid=p.type==="kid"||!p.type,g=mgPGof(p),id="'"+(x.id||x.uid)+"'";
  const est=Object.keys(p.stats||{}).sort(function(q,r){return p.stats[r].attempts-p.stats[q].attempts;});
- return '<div class="card"><p class="parseen big"><i style="background:'+a.c+'"></i><span>Última conexión: <b style="color:'+a.c+'">'+a.tx+'</b></span></p>'
+ return '<div class="card"><p class="parseen big" data-pre="'+x.ref+'">'+preSeenHTML(a)+'</p>'
  +'<p class="parsum">'+(w.ex?'Esta semana entró <b>'+w.days+(w.days===1?" día":" días")+'</b>, estudió <b>'+parMin(w.sec)+'</b> y acertó <b>'+Math.round(w.ok/w.ex*100)+' %</b> de '+w.ex+' ejercicios.':'Esta semana no ha practicado.')+(G.length?' Le va bien en <b>'+G.map(esc).join("</b>, <b>")+'</b>.':'')+'</p>'
  +'<canvas id="parCh" data-v="'+w14.L.map(function(d){return d.ex+"/"+d.ok+"/"+d.d;}).join(",")+'" role="img" aria-label="Ejercicios por día en las últimas dos semanas"></canvas><p class="mut parcap"><i style="background:#0E9488"></i>aciertos <i style="background:#F1A9A0"></i>errores · últimos 14 días</p>'+(p.type==="adulto"?"":parBtn("parRemind()","💬 Recordarle que entre","ghost"))+'</div>'
  +'<div class="card"><h3>🎯 Para mejorar</h3>'+(W.length?W.map(function(q){return '<div class="parbar"><span>'+esc(q.t)+(q.s?'<small>Le cuesta: '+esc(q.s)+'</small>':'')+'</span><i><u style="width:'+Math.max(4,q.v)+'%;background:'+mgCol(q.v)+'"></u></i><b>'+q.v+' %</b></div>';}).join("")+'<p class="mut" style="margin-top:10px">La app ya le vuelve a poner estos temas hasta que los domine.</p>':'<p class="mut" style="margin-top:6px">Nada pendiente. '+(C.t&&!mgPvAny(p)?"Aparecerá cuando haga la previa de conocimientos.":"")+'</p>')+'</div>'
+ +(typeof nsParHTML==="function"?nsParHTML(p):"")
  +mgParPlan(p)
  +(C.t?'<div class="card"><h3>🎓 Programa de '+(g===10&&!kid?esGradeOf(p):g)+'.º</h3><p class="mut" style="margin:4px 0 8px">'+C.ok+' dominados · '+C.pr+' en práctica · '+C.re+' por reforzar · '+(C.t-C.ok-C.pr-C.re)+' por aprender</p>'+mgAreas(g).map(function(k){const c=mgCount(p,k),v=Math.round(c.ok/c.t*100);return '<div class="parbar"><span>'+MG_AR[k].ic+' '+MG_AR[k].nm+'</span><i><u style="width:'+v+'%"></u></i><b>'+c.ok+'/'+c.t+'</b></div>';}).join("")+'</div>':'')
  +(m.ex.length?'<div class="card"><h3>📝 Últimos exámenes</h3>'+mgExHTML(m.ex.slice(-5).reverse()).replace('class="card"','class="parex"')+'</div>':'')

@@ -6,7 +6,7 @@ function screenParentLogin(){setTheme("parent");
  +'<button class="pbtn" onclick="checkPin()">Entrar</button>'
  +'<button class="pbtn ghost" onclick="screenStart()">Volver</button><p id="fb"></p></div></div>');}
 function checkPin(){
- if(document.getElementById("pin").value===S.pin){current.profile=null;PAR.tab="res";PAR.sel="";screenParentDash();}
+ if(document.getElementById("pin").value===S.pin){if(typeof preLeave==="function")preLeave();current.profile=null;PAR.tab="res";PAR.sel="";screenParentDash();}
  else document.getElementById("fb").innerHTML='<b style="color:#DC2626">PIN incorrecto</b>';}
 function last7(){const ds=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
  ds.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));}return ds;}

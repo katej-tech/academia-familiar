@@ -40,6 +40,7 @@ function afRoute(u){
 /* cerrar sesión / cambiar de cuenta */
 function doLogout(){
  if(!confirm("¿Cerrar sesión? Tendrás que volver a entrar con tu correo y contraseña."))return;
+ if(typeof preLeave==="function")preLeave();
  try{if(typeof afLogout==="function")afLogout();}catch(e){}
  current.profile=null;
  if(typeof afMember!=="undefined")afMember=null;
