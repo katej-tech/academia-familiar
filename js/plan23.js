@@ -61,7 +61,7 @@ Tu planta está amarilla y la tierra está seca. ¿Qué necesita?|Agua|Una cobij
 ¿Cuál NO está vivo?|El río|El pez|El hongo|La flor|En el río viven animales, pero el río no nace ni crece como ellos.
 ¿Qué le pasa a un gatito con el tiempo?|Crece y se vuelve gato|Se vuelve otra especie|Se queda igual siempre|Se vuelve una planta|Todos los seres vivos crecen y cambian.
 Un robot baila y habla. ¿Está vivo?|No, porque no nace ni crece|Sí, porque se mueve|Sí, porque habla|Sí, porque tiene ojos|Moverse y hablar no basta para estar vivo.
-¿De dónde nace una planta de fríjol?|De una semilla|De una piedra|De una nube|De un huevo|La semilla guarda una planta pequeñita.
+¿De dónde nace una planta de fríjol?|De una semilla|De una piedra|De un árbol|De un huevo|La semilla guarda una planta pequeñita.
 ¿Cuál grupo tiene solo seres vivos?|Hormiga, pino y ballena|Pino, roca y ballena|Hormiga, mesa y río|Avión, perro y rosa|La roca, la mesa, el río y el avión no viven.`);
 mgT("a7",2,"CN",2,"🐸","Los animales y su hogar",`
 e:🐠 🌊 >> Cada animal vive donde encuentra comida y refugio. Ese lugar se llama hábitat.
@@ -117,8 +117,8 @@ e:🚦 🤝 >> Para vivir bien juntos hay normas: esperar el turno, respetar y n
 vs:DERECHO: algo que mereces¦DEBER: algo que te toca hacer >> Tienes derecho a estudiar. Y tienes el deber de hacer tus tareas.
 e:👩‍🚒 👮 👩‍⚕️ 🧑‍🌾 >> Cada persona ayuda con su trabajo: bomberos, médicos, campesinos y muchos más.
 e:💬 😌 >> Si hay un problema, lo mejor es hablar, escuchar y buscar un acuerdo.`,"Dos niños quieren el mismo balón. Acuerdan jugar por turnos: resolvieron el conflicto hablando.",`
-¿Para qué sirven las normas?|Para convivir mejor|Para aburrirnos|Para ganar siempre|Para castigar|Ayudan a que todos estemos bien.
-¿Cuál es un derecho de los niños?|Estudiar|Conducir un carro|Trabajar|No dormir|Todos los niños tienen derecho a la educación.
+¿Para qué sirven las normas?|Para convivir mejor|Para jugar más rápido|Para ganar siempre|Para castigar|Ayudan a que todos estemos bien.
+¿Cuál es un derecho de los niños?|Estudiar|Conducir un carro|Trabajar|Faltar a clase|Todos los niños tienen derecho a la educación.
 ¿Cuál es un deber en el salón?|Escuchar cuando otro habla|Gritar|Correr entre las sillas|Usar las cosas de otros sin permiso|Es respeto por los demás.
 ¿Quién apaga los incendios?|Los bomberos|Los panaderos|Los músicos|Los pintores|También hacen rescates.
 Un compañero empuja a otro en la fila. ¿Qué es mejor hacer?|Hablar y buscar a un adulto|Empujarlo más fuerte que él|Reírse del que se cayó|Irse sin decirle a nadie|Se resuelve con palabras y con ayuda.
@@ -133,9 +133,9 @@ e:🏙️ 🚌 🏪 >> En la ciudad hay edificios, buses y muchos almacenes.
 e:🥔 🚚 🛒 >> El campo le manda comida a la ciudad.
 e:👕 🔧 🚚 >> Y la ciudad le manda ropa, herramientas y máquinas al campo. ¡Se necesitan!
 vs:RURAL: el campo¦URBANO: la ciudad >> Al campo se le dice zona rural. A la ciudad, zona urbana.`,"El huevo de tu desayuno salió de una finca, viajó en camión y llegó a la tienda.",`
-¿Cómo se llama la zona del campo?|Rural|Urbana|Marina|Lunar|Urbana es la ciudad.
+¿Cómo se llama la zona del campo?|Rural|Urbana|Marina|Industrial|Urbana es la ciudad.
 ¿Qué se ve más en la ciudad que en el campo?|Edificios y buses|Cultivos y vacas|Bosques y ríos|Gallinas y huertas|Viven muchas personas juntas.
-¿De dónde viene la papa?|De un cultivo en el campo|De una fábrica de carros|Del mar|De una nube|La siembran los campesinos.
+¿De dónde viene la papa?|De un cultivo en el campo|De una fábrica de carros|Del mar|De un árbol|La siembran los campesinos.
 ¿Por qué se necesitan el campo y la ciudad?|Intercambian productos|Son lugares iguales|Compiten por ganar|No tienen caminos|Uno manda alimentos y la otra, máquinas y servicios.
 ¿Qué trabajo es del campo?|Ordeñar vacas|Manejar el metro|Vender en un centro comercial|Pilotar un avión|Es una labor de la finca.
 ¿Qué es producir?|Hacer o cultivar algo|Comprar algo en la tienda|Guardar algo en un cajón|Botar algo a la basura|El campesino produce alimentos.
