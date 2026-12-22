@@ -76,7 +76,7 @@ e:🐻‍❄️ ❄️ >> El oso polar tiene mucho pelo y grasa para el frío. �
 ¿Dónde vive una rana adulta?|En la tierra y cerca del agua|En la arena seca del desierto|En el fondo del mar salado|En la nieve de la montaña|Es un anfibio.
 El oso de anteojos come frutas, plantas y a veces carne. ¿Qué es?|Omnívoro|Herbívoro|Carnívoro|Una planta|Omnívoro es el que come de todo.
 ¿Para qué le sirven las patas de pato, como aletas?|Para nadar|Para trepar árboles|Para cavar túneles|Para agarrar ramas|Sus dedos unidos empujan el agua.
-Un camaleón cambia de color. ¿Para qué le ayuda?|Para esconderse|Para volar|Para respirar|Para dormir más|Así es más difícil que lo vean.
+El insecto palo parece una ramita. ¿Para qué le ayuda?|Para esconderse|Para volar|Para respirar|Para dormir más|Así es más difícil que lo vean y se lo coman.
 Talaron el bosque donde vivía el mono. ¿Qué perdió?|Su hogar y su comida|Sus patas y su cola|Su color y su voz|Su nombre y su edad|Sin hábitat, el animal no encuentra comida ni refugio.
 ¿Qué come un animal omnívoro?|Plantas y animales|Solo plantas|Solo animales|Solo agua|El oso y las personas somos omnívoros.`);
 mgT("a8",2,"CN",2,"🫀","Mi cuerpo por dentro",`
@@ -91,7 +91,7 @@ e:🦴 💪 >> Los huesos te sostienen y los músculos te mueven. ¡Trabajan en 
 ¿Para qué sirven los huesos?|Para sostener el cuerpo|Para digerir la comida|Para respirar el aire|Para mover la sangre|Sin huesos no podrías estar de pie.
 ¿Por qué late más rápido el corazón cuando corres?|El cuerpo necesita más oxígeno|El cuerpo necesita dormir|El corazón se asusta al correr|El estómago pide más comida|La sangre lleva el oxígeno a los músculos.
 ¿Qué ayuda a cuidar tus huesos?|Tomar leche y hacer ejercicio|Dormir muy poco|Comer solo dulces|Ver televisión todo el día|El calcio y el movimiento los hacen fuertes.
-¿Qué parte del cuerpo manda las órdenes?|El cerebro|El hígado|La rodilla|El hueso|El cerebro dirige lo que piensas y haces.
+¿Con qué órgano recuerdas lo que estudiaste?|El cerebro|Los pulmones|El estómago|Los músculos|En el cerebro se guardan los recuerdos.
 ¿Qué hacen los pulmones?|Toman el aire|Muelen la comida|Mueven los huesos|Limpian los dientes|De ahí el oxígeno pasa a la sangre.
 Doblas el brazo. ¿Quién hace la fuerza?|Los músculos|Las uñas|El pelo|Los pulmones|Los músculos jalan los huesos.
 ¿Dónde empieza el viaje de la comida?|En la boca|En el estómago|En el corazón|En el intestino|Los dientes y la saliva empiezan el trabajo.`);
@@ -107,7 +107,7 @@ e:🚿 ⏱️ >> El agua limpia es poca. Cierra la llave mientras te cepillas.`,
 ¿De qué están hechas las nubes?|De gotitas de agua|De humo de fábricas|De algodón muy suave|De polvo de estrellas|El vapor se enfría y forma gotitas.
 Dejas una paleta al sol. ¿Qué cambio ocurre?|De sólido a líquido|De líquido a sólido|De gas a sólido|Ninguno|El calor la derrite.
 ¿Cómo se ahorra agua?|Cerrando la llave al cepillarse|Dejando la llave abierta|Lavando el carro todos los días|Regando cuando llueve|Cada minuto con la llave abierta se van varios litros.
-Dejas un helado al sol. ¿Qué le pasa?|Se derrite|Se congela más|Se evapora de una vez|Se vuelve piedra|El calor vuelve líquido lo sólido.
+Te bañas con agua caliente y el espejo se llena de gotitas. ¿De dónde salieron?|Del vapor que se enfrió|De adentro del espejo|De la lluvia de afuera|Del jabón derretido|El vapor toca el espejo frío y se vuelve agua.
 ¿Qué pasa si metes agua al congelador?|Se vuelve hielo|Se vuelve vapor|Desaparece|Se vuelve sal|El frío vuelve sólida el agua.
 La ropa mojada se seca al sol. ¿A dónde fue el agua?|Al aire, como vapor|Al centro de la ropa|Al suelo, como hielo|Al Sol, volando|El calor evapora el agua.
 Llovió y corre agua por la montaña. ¿A dónde llega al final?|Al río y al mar|A la Luna|Al volcán|A las nubes de una vez|Luego se evapora y todo vuelve a empezar.`);
@@ -217,7 +217,7 @@ e:🍎 🌱 >> Dentro del fruto hay semillas. Y cada semilla puede ser una plant
 ¿Cómo ayudan las abejas a las flores?|Llevan el polen|Les dan agua|Las tapan del sol|Se las comen|Gracias a eso se forman frutos y semillas.
 ¿Qué le pasa a una planta sin luz por mucho tiempo?|No puede hacer su alimento|Crece más verde y fuerte|Da más flores que antes|Toma alimento de otras plantas|Necesita luz para la fotosíntesis.
 ¿Qué hace la raíz?|Toma agua del suelo|Atrae a las abejas|Guarda las semillas|Recibe la luz del sol|También sostiene la planta en la tierra.
-¿Qué gas sueltan las plantas y nosotros respiramos?|El oxígeno|El humo|El vapor|El gas de la estufa|Por eso los bosques son tan importantes.
+¿Por qué los árboles ayudan al aire del barrio?|Sueltan oxígeno|Fabrican viento|Lo hacen más pesado|Lo pintan de verde|Sus hojas hacen fotosíntesis y sueltan oxígeno.
 Desaparecen las abejas. ¿Qué pasa con muchas plantas?|Dan menos frutos|Crecen el doble|Dejan de necesitar agua|Cambian de lugar|Las abejas llevan el polen de flor en flor.
 ¿Dónde se forman las semillas de un mango?|Dentro del fruto|En la raíz|En la corteza|En las hojas|El fruto protege la semilla.`);
 mgT("c7",3,"CN",2,"🐍","Cadenas alimentarias",`
@@ -250,8 +250,8 @@ Echas sal al agua y no la ves. ¿Qué pasó?|Se disolvió|Desapareció|Se evapor
 ¿Cuál es una mezcla?|Una ensalada de frutas|Un lingote de oro|Un cubo de hielo puro|Una moneda de cobre|Une varias cosas que se pueden separar.
 Juntas arroz, lentejas y maíz. ¿Qué hiciste?|Una mezcla|Un líquido|Un metal|Un gas|Cada material sigue siendo el mismo y se puede separar.
 ¿Cómo separas arena y agua?|Con un filtro|Con un imán|Con una lupa|Con una regla|El filtro deja pasar el agua y atrapa la arena.
-Hay clavos de hierro entre la arena. ¿Qué usas para sacarlos?|Un imán|Un filtro de café|Un ventilador|Un vaso de agua|El imán atrae el hierro.
-¿Cuál toma la forma del vaso?|El jugo|La piedra|El dado|La llave|Los líquidos toman la forma del recipiente.`);
+Tienes agua con sal. ¿Cómo recuperas la sal?|Dejando evaporar el agua|Pasándola por un colador|Acercando un imán|Mirándola con una lupa|El agua se va al aire y la sal queda en el fondo.
+Inflas un globo y el aire lo llena por todas partes. ¿Qué es el aire?|Un gas|Un sólido|Un líquido|Un metal|Los gases ocupan todo el espacio que tienen.`);
 mgT("c9",3,"CN",4,"🪐","El sistema solar",`
 e:☀️ 🪐 🌍 >> El Sol es una estrella. A su alrededor giran ocho planetas.
 li:Mercurio, Venus¦Tierra, Marte¦Júpiter, Saturno¦Urano, Neptuno >> Los más cercanos son rocosos. Los más lejanos son gigantes.
