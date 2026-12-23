@@ -15,7 +15,8 @@ const KZ_LS=[["🧹","Mi mesa está ordenada"],["✏️","Tengo lápiz y cuadern
 /* ---------- datos ---------- */
 function kzOnOf(p){return !!p&&(p.type==="kid"||!p.type)&&!!mgPGof(p)&&(p.kzc||{}).on!==0;}
 function kzOn(){return !!current.profile&&kzOnOf(prof());}
-function kzC(p){const c=p.kzc||{};return{m:c.m||5,cap:c.cap||30,n:c.n||0,end:c.end?1:0};}
+function kzC(p){const c=p.kzc||{};return{m:c.m||5,cap:c.cap||30,n:c.n||0,end:c.end===0?0:1};} /* de fábrica: el recreo se abre solo con el plan completo (lo pidió Katerine) */
+function kzFaltan(z){const n=Math.max(0,z.t-(z.n||0));return n===1?"falta 1 paso":"faltan "+n+" pasos";}
 /* tamaño del plan: sale de los días anteriores, así da lo mismo en cualquier aparato */
 function kzN(p){const c=kzC(p),t=todayStr();if(c.n)return c.n;let n=3,si=0,no=0;Object.keys(p.days||{}).filter(function(d){return d<t&&p.days[d].kz&&p.days[d].kz.t;}).sort().forEach(function(d){const z=p.days[d].kz;if((z.n||0)>=z.t){no=0;if(++si>=5&&n<5){n++;si=0;}}else if(++no>=3){no=0;si=0;if(n>3)n--;}});return n;}
 function kzFalta(p){let si=0;const n=kzN(p),t=todayStr();Object.keys(p.days||{}).filter(function(d){return d<=t&&p.days[d].kz&&p.days[d].kz.t===n;}).sort().forEach(function(d){const z=p.days[d].kz;if((z.n||0)>=z.t)si++;});return Math.max(1,5-si%5);}
@@ -72,8 +73,8 @@ function kzListo(){kzPlan().ls=1;KZ.ck={};KZ.dijo=0;save();kzGo();}
 function kzHomeHTML(){const p=prof(),z=kzPlan(),L=kzList(z),s=kzCur(z),mj=kzMjDe(p),c=kzC(p),l=kzLeft(p),f=!s;
  return '<section class="kzcard" aria-label="Mi plan de hoy"><header><b>🚀 Mi plan de hoy</b><button onclick="screenKz()">'+z.n+' de '+z.t+' ›</button></header><canvas id="kzMap" role="img" aria-label="'+esc(L.map(function(x,i){return (i+1)+". "+x.nm+(x.ok?", listo":"");}).join("; "))+'"></canvas>'
  +(mj&&!f?'<p class="kzmj">🌱 Mi mejora: <b>'+KZ_MJ[mj][1]+'</b></p>':'')
- +(s?'<button class="kbtn yellow" onclick="kzGo()">▶ Paso '+(s.i+1)+': '+esc(s.nm)+(c.end?'':'<small>+'+c.m+' min de recreo</small>')+'</button>':z.mj?'<p class="kzmj">🏁 ¡Plan completo! Mañana seguimos.</p>':'<button class="kbtn yellow" onclick="screenKzCierre()">🏁 Cerrar mi día</button>')
- +'<button class="kzfuel'+(l>0?" on":"")+'" onclick="screenKzPlay()"><span>🪐 Recreo</span><b>'+(l>0?"quedan "+kzT(l):f?"Terminó por hoy":c.end?"Se abre al terminar el plan":"🔒 Gana minutos con tu plan")+'</b></button></section>';}
+ +(s?'<button class="kbtn yellow" onclick="kzGo()">▶ Paso '+(s.i+1)+': '+esc(s.nm)+(c.end?(z.t-z.n===1?'<small>¡El último! Después, recreo</small>':''):'<small>+'+c.m+' min de recreo</small>')+'</button>':z.mj?'<p class="kzmj">🏁 ¡Plan completo! Mañana seguimos.</p>':'<button class="kbtn yellow" onclick="screenKzCierre()">🏁 Cerrar mi día</button>')
+ +'<button class="kzfuel'+(l>0?" on":"")+'" onclick="screenKzPlay()"><span>🪐 Recreo</span><b>'+(l>0?"quedan "+kzT(l):f?"Terminó por hoy":c.end?"🔒 "+kzFaltan(z).replace("f","F"):"🔒 Gana minutos con tu plan")+'</b></button></section>';}
 
 function screenKz(){setTheme("kid");if(typeof stopGames==="function")stopGames();const p=prof(),z=kzPlan(),L=kzList(z),s=kzCur(z),mj=kzMjDe(p),c=kzC(p),l=kzLeft(p),q=kzFalta(p);
  render(topbar("screenKidMap()")+kzTop("🚀","Mi plan de hoy",s?z.n+" de "+z.t+" pasos":"¡Completo!")
@@ -102,7 +103,7 @@ function screenKzPlay(){if(kzLeft()<=0)return screenKzLock("screenKzPlay");setTh
  render(topbar("screenKidMap()")+kzTop("🪐","Recreo","Te quedan "+kzT(kzLeft())+". El reloj corre solo mientras juegas")+kzApps());}
 /* fin = se acabó mientras jugaba */
 function screenKzLock(fn,fin,x){KZ.fn=fn||KZ.fn;kzZona(0);setTheme("kid");if(typeof stopGames==="function")stopGames();const p=prof(),z=kzPlan(),s=kzCur(z),c=kzC(p),L=kzList(z),mas=!s&&kzMin(p)<c.cap;
- const h=fin?"Se acabó el recreo":s?"El recreo se gana":"El recreo terminó por hoy",t=(x?x+" ":"")+(s?(c.end?"Termina tu plan y se abre.":"Haz el paso "+(s.i+1)+" y ganas "+c.m+" minutos."):mas?"Con 10 aciertos más ganas 2 minutos.":"Mañana tu plan trae minutos nuevos.");
+ const h=fin?"Se acabó el recreo":s?"El recreo se gana":"El recreo terminó por hoy",t=(x?x+" ":"")+(s?(c.end?"Se abre al terminar tu plan: "+kzFaltan(z)+".":"Haz el paso "+(s.i+1)+" y ganas "+c.m+" minutos."):mas?"Con 10 aciertos más ganas 2 minutos.":"Mañana tu plan trae minutos nuevos.");
  render(topbar("screenKidMap()")+'<div class="kzcard"><canvas id="kzMap" aria-hidden="true"></canvas></div><div class="card center"><h2 style="margin-bottom:6px">'+h+'</h2><p style="font-size:1.1rem">'+t+'</p></div>'
  +(s?'<button class="kbtn green" onclick="kzGo()">▶ Paso '+(s.i+1)+': '+esc(s.nm)+'</button>':(mas?'<button class="kbtn green" onclick="screenGrado()">🎓 Practicar</button>':'')+'<button class="kbtn '+(mas?"white":"green")+'" onclick="screenLeer()">📖 Leer un cuento</button>')
  +'<button class="kbtn white" onclick="screenKidMap()">Volver al inicio</button><p class="center" style="margin-top:12px"><button class="kzask" onclick="screenKzAsk()">👨‍👩‍👦 Pedir más tiempo</button></p>');kzPaint();speakES(h+". "+t);}
@@ -130,7 +131,7 @@ function kzTick(){if(!KZ.zone)return;if(!kzOn())return kzZona(0);const n=Date.no
 function kzGuarda(){try{const i=document.getElementById("plbName"),P=plbPlanets();if(!i||!PLB.cfg||P.length>=12)return"";const nm=(i.value||"").trim()||"Planeta "+(P.length+1),cfg=Object.assign({},PLB.cfg,{nm:nm});P.push({id:"p"+Date.now(),nm:nm,cfg:cfg,img:typeof snapshotPlanet==="function"?snapshotPlanet(cfg):"",t:Date.now()});return "Guardé tu planeta "+nm+".";}catch(e){return"";}}
 function kzFinRecreo(){const x=kzGuarda();try{if(typeof salaLeave==="function")salaLeave(true);}catch(e){}kzZona(0);screenKzLock("",1,x);}
 /* dentro del rescate galáctico: las misiones enseñan; el marciano y la galaxia son recreo */
-function kzGalaxia(scr){if(!kzOn())return true;if(scr!=="build"&&scr!=="galaxy"){kzZona(0);return true;}if(kzLeft()>0){kzZona(1);return true;}toast("Eso es del recreo. Gana minutos con tu plan 🚀",false,2200);return false;}
+function kzGalaxia(scr){if(!kzOn())return true;if(scr!=="build"&&scr!=="galaxy"){kzZona(0);return true;}if(kzLeft()>0){kzZona(1);return true;}toast("Eso es del recreo. Primero tu plan 🚀",false,2200);return false;}
 
 /* ---------- puertas: entrar al recreo pide minutos; salir detiene el reloj ---------- */
 const KZ_IN=["screenPlanetLab","screenPlanetDrawPick","screenEco","screenTama","screenWorkshop","screenGamesPick","screenWorlds","screenLudo","screenSalas","screenBricks","gamePaperPlane"],
@@ -170,13 +171,13 @@ function kzSemana(){const o=kzLienzo("kzWk",84);if(!o)return;const c=o.c,p=prof(
 /* ---------- panel de padres ---------- */
 function kzPar(x){const p=x.p;if(!(p.type==="kid"||!p.type)||!mgPGof(p))return"";const on=kzOnOf(p),c=kzC(p),z=((p.days||{})[todayStr()]||{}).kz,L=kzList(z),D=[0,1,2,3,4,5,6].map(function(i){return ((p.days||{})[mgDay(-i)]||{}).kz;}).filter(function(q){return q&&q.t;}),ok=D.filter(function(q){return (q.n||0)>=q.t;}).length,mj=z&&z.mj||kzMjDe(p),g=kzMin(p),us=Math.min(g,Math.round(((z&&z.us)||0)/60));
  const sel=function(k,nm,O,v){return '<label class="parlb" for="kz_'+k+'">'+nm+'</label><select id="kz_'+k+'" onchange="kzParSet(\''+x.ref+'\',\''+k+'\',this.value)">'+O.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select>';};
- return '<div class="card"><h3>🚀 Plan diario y recreo</h3>'+(on?'<p style="margin:8px 0">'+(L.length?'Hoy: <b>'+(z.n||0)+' de '+z.t+' pasos</b>. Recreo: ganó <b>'+g+' min</b> y usó <b>'+us+' min</b>.':'Hoy todavía no empieza su plan.'+(g?' Tiene '+g+' min de recreo.':''))+'</p>'
+ return '<div class="card"><h3>🚀 Plan diario y recreo</h3>'+(on?'<p style="margin:8px 0">'+(L.length?'Hoy: <b>'+(z.n||0)+' de '+z.t+' pasos</b>. Recreo: ganó <b>'+g+' min</b> y usó <b>'+us+' min</b>.'+(c.end&&(z.n||0)<z.t?' Se abre cuando termine el plan.':''):'Hoy todavía no empieza su plan.'+(g?' Tiene '+g+' min de recreo.':''))+'</p>'
   +L.map(function(s){return '<div class="partop2"><span>'+s.ic+' '+esc(s.nm)+'</span><span>'+(s.ok?"✅ Listo":"Pendiente")+'</span></div>';}).join("")
   +(D.length?'<p class="mut" style="margin-top:8px">Últimos 7 días: completó el plan <b>'+ok+' de '+D.length+(D.length===1?" día":" días")+'</b> que entró.'+(mj?' Mejora que escogió: '+KZ_MJ[mj][1].toLowerCase()+'.':'')+'</p>':'')
   +'<button type="button" class="pbtn ghost" onclick="kzParMas(\''+x.ref+'\')">🎁 Darle 10 min de recreo hoy</button>':'<p class="mut" style="margin:8px 0">El plan está apagado: el recreo se abre con aciertos, sin límite de tiempo.</p>')
  +'<details class="parsec" style="margin-top:10px"'+(KZ.par?" open":"")+' ontoggle="KZ.par=this.open"><summary>⚙️ Reglas del recreo</summary><div>'
  +sel("on","Recreo",[["1","Se gana con el plan diario"],["0","Sin plan ni límite de tiempo"]],on?"1":"0")
- +(on?sel("end","¿Cuándo se abre?",[["0","Con cada paso que termina"],["1","Solo al terminar todo el plan"]],String(c.end))+sel("m","Minutos por cada paso",[["3","3 min"],["5","5 min"],["8","8 min"],["10","10 min"]],String(c.m))+sel("cap","Máximo de recreo al día",[["15","15 min"],["20","20 min"],["30","30 min"],["45","45 min"],["60","1 hora"]],String(c.cap))
+ +(on?sel("end","¿Cuándo se abre?",[["1","Solo al terminar todo el plan"],["0","Con cada paso que termina"]],String(c.end))+sel("m","Minutos por cada paso",[["3","3 min"],["5","5 min"],["8","8 min"],["10","10 min"]],String(c.m))+sel("cap","Máximo de recreo al día",[["15","15 min"],["20","20 min"],["30","30 min"],["45","45 min"],["60","1 hora"]],String(c.cap))
   +sel("n","Tamaño del plan",[["0","Crece solo (de 3 a 5 pasos)"],["3","3 pasos"],["4","4 pasos"],["5","5 pasos"]],String(c.n))+'<p class="mut" style="margin-top:10px">El tamaño nuevo se aplica desde el plan de mañana. Al completar el plan recibe 5 min más. Aprender, leer, dibujar y Calma siempre están abiertos.</p>':'')+'</div></details></div>';}
 function kzParGuarda(x,msg){save();const fin=function(ok){toast(ok?msg:"No se pudo guardar. Revisa la conexión",ok,2400);screenParentDash();};if(x.uid)afSetMemberKz(x.uid,x.p.kzc,fin);else fin(true);}
 function kzParSet(ref,k,v){const x=parGet(ref);if(!x)return;if(!x.p.kzc)x.p.kzc={};x.p.kzc[k]=parseInt(v,10)||0;kzParGuarda(x,"✓ Guardado");}

@@ -163,7 +163,7 @@ function hubApps(){
   +(typeof screenRoutine==="function"?appIcon("screenRoutine()","📅","Mi día","linear-gradient(160deg,#FDE68A,#F59E0B)"):"")
   +(typeof screenCalm==="function"?appIcon("screenCalm()","💙","Calma","linear-gradient(160deg,#93C5FD,#6366F1)"):"")
   +'</div>';
- if(kz)html+=sec("🪐 Recreo · "+(abierto?"quedan "+kzT(kzLeft()):"🔒 gana minutos con tu plan"))+kzApps()+'<div class="appgrid">'+appIcon("screenMyStuff()","🛍️","Mi mundo","linear-gradient(160deg,#C4B5FD,#8B5CF6)")+'</div>';
+ if(kz)html+=sec("🪐 Recreo · "+(abierto?"quedan "+kzT(kzLeft()):"🔒 primero, tu plan"))+kzApps()+'<div class="appgrid">'+appIcon("screenMyStuff()","🛍️","Mi mundo","linear-gradient(160deg,#C4B5FD,#8B5CF6)")+'</div>';
  else html+=sec("🎮 Recreo "+(abierto?"· ¡abierto! 🔓":"· 🔒 después de aprender"))+'<div class="appgrid">'
   +appIcon("screenGamesPick()","🎮","Juegos","linear-gradient(160deg,#A5B4FC,#6366F1)",{locked:!abierto})
   +appIcon("playSoft('screenTama')","🐾","Mascota","linear-gradient(160deg,#FCD34D,#F59E0B)",{locked:blq})
