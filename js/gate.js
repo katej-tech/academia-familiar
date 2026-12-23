@@ -20,7 +20,7 @@ function boot(){
   setTimeout(function(){if(!_gateRouted){if(typeof afUser==="function"&&afUser())screenStart();else screenGate();}},2600);
  }else{
   // sin nube (offline o Firebase no cargó): si ya tuvo cuenta, deja entrar; si no, gate con aviso
-  if(S.hasAccount)screenStart();else screenGate();
+  if(S.hasAccount){if(typeof afRecall==="function")afRecall();screenStart();}else screenGate();
  }}
 /* lo llama firebase-sync en cada cambio de sesión */
 function afRoute(u){

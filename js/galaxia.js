@@ -140,7 +140,7 @@ function screenGalaxia(){setTheme("teen");
  (function loop(){if(!GX||!document.body.contains(cv)){gxCleanup();return;}GX.raf=requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;gxFrame(dt);})();}
 function gxHitBtn(x,y){if(!GX)return null;for(let i=GX.btns.length-1;i>=0;i--){const b=GX.btns[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return b;}return null;}
 function gxTap(x,y){if(!GX)return;const b=gxHitBtn(x,y);if(b){try{beep([660],.04);}catch(e){}b.fn();return;}if(GX.scr==="galaxy")gxPlaceStar(x,y);}
-function gxGo(scr){if(!GX)return;GX.scr=scr;GX.t0=GX.t;GX.parts=[];if(scr!=="mission")GX.M=null;}
+function gxGo(scr){if(!GX||typeof kzGalaxia==="function"&&!kzGalaxia(scr))return;GX.scr=scr;GX.t0=GX.t;GX.parts=[];if(scr!=="mission")GX.M=null;}
 function gxFrame(dt){
  const g=GX,c=g.c,W=g.W,H=g.H;g.t+=dt;g.btns=[];
  /* fondo: espacio con nebulosas y estrellas en paralaje */
@@ -389,7 +389,7 @@ function gxEndMission(){
  const M=GX.M,s=gxSt(),pct=M.ok/M.n,stars=pct>=.9?3:pct>=.7?2:1;
  s.bank+=M.ok;s.total+=M.ok;
  if(!M.mix){const t=M.tables[0],pl=s.planets[t]||{};pl.rescued=true;pl.stars=Math.max(pl.stars||0,stars);s.planets[t]=pl;}
- const p=prof();p.coins+=M.ok;p.xp+=M.ok*4;save();
+ const p=prof();p.coins+=M.ok;p.xp+=M.ok*4;save();if(typeof kzHit==="function")kzHit("tabla");
  GX.R={stars:stars,ok:M.ok,mix:M.mix,t:M.tables[0],t0:GX.t};try{sWIN();}catch(e){}
  gxGo("rescue");gxBurst(GX.W/2,GX.H*.36,60,null,{v:320,up:120,life:1.6});}
 function gxRescue(c,W,H){
@@ -399,7 +399,8 @@ function gxRescue(c,W,H){
  gxTxt(c,R.mix?"¡Repaso completado!":"¡Planeta rescatado!",W/2,H*.56,Math.min(30,W*.08),"#fff","center",800);
  for(let i=0;i<3;i++)gxStar(c,W/2-50+i*50,H*.64,18*Math.min(1,Math.max(0,(g.t-R.t0)*2-i*.4)),i<R.stars?"#FACC15":"rgba(148,163,184,.4)",0);
  gxTxt(c,R.ok+" de 10 a la primera · +"+R.ok+" ⭐ para tu galaxia",W/2,H*.72,16,"#E2E8F0","center",700);
- gxBtn(c,20,H-140,W-40,52,"🌌 Poner mis estrellas en la galaxia","#7C3AED",function(){gxGo("galaxy");},{light:"#A78BFA"});
+ if(typeof KZ!=="undefined"&&KZ.nuevo)gxBtn(c,20,H-140,W-40,52,"🚀 Seguir mi plan","#16A34A",function(){KZ.nuevo=0;if(kzCur(kzPlan()))kzGo();else screenKzCierre();},{light:"#4ADE80"});
+ else gxBtn(c,20,H-140,W-40,52,"🌌 Poner mis estrellas en la galaxia","#7C3AED",function(){gxGo("galaxy");},{light:"#A78BFA"});
  gxBtn(c,20,H-78,W-40,52,"🗺️ Volver al mapa","#0891B2",function(){gxGo("home");},{light:"#22D3EE"});}
 
 /* ---------- MI GALAXIA ---------- */

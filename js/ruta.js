@@ -57,7 +57,7 @@ function mgPv(k){const x=mgPvParts(mgPG()).find(function(z){return z[0]===k;});i
   return mgBadHTML(bad)+(nx?mgBtn("mgPv('"+nx[0]+"')","Seguir con: "+nx[2]+" →",1)+mgBtn("screenPlan()","📅 Ver mi plan"):mgBtn("screenPlan()","📅 Ver mi plan de entrenamiento",1));}}));}
 function mgPvEnd(E,k){const G={},bad=[],m=mgSt();E.A.forEach(function(x){const g=G[x.q.tp]||(G[x.q.tp]={n:0,ok:0,nv:0});g.n++;if(x.ok)g.ok++;if(x.nv)g.nv=1;});
  Object.keys(G).forEach(function(id){const g=G[id],r=mgR0(id);if(g.ok===g.n){r.nv=0;if(r.st!==3||mgDue(r))mgMaster(id);}else{bad.push(id);r.lv=0;if(g.nv&&!g.ok){r.nv=1;r.st=0;}else{r.nv=0;r.st=2;}}});
- if(!m.pv)m.pv={};m.pv[k]=todayStr();mgReplan();save();return bad;}
+ if(!m.pv)m.pv={};m.pv[k]=todayStr();mgReplan();save();if(typeof kzHit==="function")kzHit("quiz");return bad;}
 function mgMapHTML(p,par){const m=mgStOf(p).t,v=(p.mg||{}).pv||{},ids=[];mgPvParts(mgPGof(p)).forEach(function(x){if(v[x[0]])ids.push.apply(ids,x[3]);});if(!ids.length)return"";
  return '<h3 class="esh">'+(par?"Bases":"Mi mapa de bases")+'</h3><div class="card">'+ids.map(function(id){const t=mgById(id),r=m[id],l='<span>'+t.ic+' '+esc(t.nm)+'</span>'+mgChip(r);return par?'<div class="partop2">'+l+'</div>':'<button class="pvrow" onclick="mgTopic(\''+id+'\')">'+l+'</button>';}).join("")+'</div>';}
 function mgErCard(p,par){const L=mgErOf(p,par?8:5);if(!L.length)return"";return '<div class="card pver"><h3>'+(par?"🔍 Procesos que fallan":"🔍 Lo que vamos a corregir")+'</h3>'+L.map(function(x){return '<div class="pvx"><b>'+esc(par?mgEr3(x.m):x.m)+'</b><small>'+esc(x.t.nm)+(x.n>1?" · "+x.n+" veces":"")+'</small></div>';}).join("")+'</div>';}

@@ -99,10 +99,10 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  render(topbar("screenStart()")
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
- +(typeof examLocked==="function"&&examLocked()?"":(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>'+kidRuta()+'</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
+ +(typeof examLocked==="function"&&examLocked()?"":typeof kzOn==="function"&&kzOn()?kzHomeHTML()+mgHomeHTML():(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>'+kidRuta()+'</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
  +(typeof screenAgentTalk==="function"&&!(typeof examLocked==="function"&&examLocked())?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>en inglés</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas</small></button></div>':"")
  +hubApps());
- if(typeof stageMascot==="function")stageMascot("heroM","kid");if(typeof agPortraits==="function")agPortraits();}
+ if(typeof stageMascot==="function")stageMascot("heroM","kid");if(typeof agPortraits==="function")agPortraits();if(typeof kzPaint==="function"&&document.getElementById("kzMap"))kzPaint();}
 /* ===== apps por iconos, como la pantalla de un celular ===== */
 function appIcon(onclick,ic,label,bg,opts){
  opts=opts||{};
@@ -113,12 +113,13 @@ function appIcon(onclick,ic,label,bg,opts){
   +'<span class="lb">'+label+'</span></button>';}
 function hubApps(){
  const d=touchDay();
- const faltaEst=Math.max(0,DAILY_GOAL-(d.ok||0));
- const faltaArt=Math.max(0,ART_GOAL-(d.art||0));
+ const kz=typeof kzOn==="function"&&kzOn();
+ const faltaEst=kz?0:Math.max(0,DAILY_GOAL-(d.ok||0));
+ const faltaArt=kz?0:Math.max(0,ART_GOAL-(d.art||0));
  const abierto=dailyGoalDone();
  const sec=t=>'<p class="appsec">'+t+'</p>';
  const blq=softLocked();
- let html=(typeof examLocked==="function"&&examLocked())?"":balanceCardHTML();
+ let html=kz||(typeof examLocked==="function"&&examLocked())?"":balanceCardHTML();
  html+=sec("📌 Lo del cole");
  html+='<div class="appgrid">'
   +(typeof screenExam==="function"?appIcon("screenExam()","📝","Examen","linear-gradient(160deg,#C084FC,#7C3AED)",{badge:(typeof examProgress==="function"&&examProgress().m<examProgress().t)?(examProgress().t-examProgress().m):0}):"")
@@ -129,6 +130,7 @@ function hubApps(){
  html+=sec("📚 Aprender");
  html+='<div class="appgrid">'
   +appIcon("screenCole()","📚","Aprender","linear-gradient(160deg,#4ADE80,#16A34A)",{badge:faltaEst?faltaEst:0})
+  +(kz?appIcon("screenEstudio()","🧭","Mi estudio","linear-gradient(160deg,#5EEAD4,#4F46E5)")+appIcon("screenSpace()","🔭","Espacio","linear-gradient(160deg,#93C5FD,#1E3A8A)"):"")
   +appIcon("screenEnglishHub()","🇬🇧","Inglés","linear-gradient(160deg,#FCA5A5,#EF4444)")
   +(typeof screenCapsules==="function"?appIcon("screenCapsules()","🎞️","Cápsulas","linear-gradient(160deg,#67E8F9,#0891B2)"):"")
   +(typeof screenReadComp==="function"?appIcon("screenReadComp()","🔎","Comprensión","linear-gradient(160deg,#FDE68A,#D97706)"):"")
@@ -141,11 +143,11 @@ function hubApps(){
   +'</div>';
  html+=sec("🧠 Pensar y crear aprendiendo");
  html+='<div class="appgrid">'
-  +(typeof screenWorlds==="function"?appIcon("screenWorlds()","🏁","Mundos y carreras","linear-gradient(160deg,#FDE047,#F97316)"):"")
+  +(!kz&&typeof screenWorlds==="function"?appIcon("screenWorlds()","🏁","Mundos y carreras","linear-gradient(160deg,#FDE047,#F97316)"):"")
   +(typeof screenLogicLab==="function"?appIcon("screenLogicLab()","🔷","Lógica 3D","linear-gradient(160deg,#C4B5FD,#6D28D9)"):"")
   +(typeof screenBrain==="function"?appIcon("screenBrain()","🧠","Cerebro","linear-gradient(160deg,#C4B5FD,#7C3AED)"):"")
   +(typeof screenChess==="function"?appIcon("screenChess()","♟️","Ajedrez","linear-gradient(160deg,#94A3B8,#334155)"):"")
-  +(typeof screenPlanetLab==="function"?appIcon("screenPlanetLab()","🪐","Planetas","linear-gradient(160deg,#818CF8,#4338CA)"):"")
+  +(!kz&&typeof screenPlanetLab==="function"?appIcon("screenPlanetLab()","🪐","Planetas","linear-gradient(160deg,#818CF8,#4338CA)"):"")
   +'</div>';
  html+=sec("🎨 Arte y manos");
  html+='<div class="appgrid">'
@@ -153,16 +155,16 @@ function hubApps(){
   +appIcon("gameColoring()","🖍️","Colorear","linear-gradient(160deg,#F9A8D4,#EC4899)")
   +(typeof screenColor3D==="function"?appIcon("screenColor3D()","🖍️✨","Colorear 3D","linear-gradient(160deg,#93C5FD,#2563EB)"):"")
   +appIcon("gameCursive()","✍️","Cursiva","linear-gradient(160deg,#FDBA74,#EA580C)")
-  +(typeof screenBricks==="function"?appIcon("screenBricks()","🧱","Bloques","linear-gradient(160deg,#FCA5A5,#DC2626)"):"")
-  +(typeof gamePaperPlane==="function"?appIcon("gamePaperPlane()","✈️","Avión","linear-gradient(160deg,#93C5FD,#2563EB)"):"")
+  +(!kz&&typeof screenBricks==="function"?appIcon("screenBricks()","🧱","Bloques","linear-gradient(160deg,#FCA5A5,#DC2626)"):"")
+  +(!kz&&typeof gamePaperPlane==="function"?appIcon("gamePaperPlane()","✈️","Avión","linear-gradient(160deg,#93C5FD,#2563EB)"):"")
   +'</div>';
  html+=sec("💙 Bienestar");
  html+='<div class="appgrid">'
   +(typeof screenRoutine==="function"?appIcon("screenRoutine()","📅","Mi día","linear-gradient(160deg,#FDE68A,#F59E0B)"):"")
   +(typeof screenCalm==="function"?appIcon("screenCalm()","💙","Calma","linear-gradient(160deg,#93C5FD,#6366F1)"):"")
   +'</div>';
- html+=sec("🎮 Recreo "+(abierto?"· ¡abierto! 🔓":"· 🔒 después de aprender"));
- html+='<div class="appgrid">'
+ if(kz)html+=sec("🪐 Recreo · "+(abierto?"quedan "+kzT(kzLeft()):"🔒 gana minutos con tu plan"))+kzApps()+'<div class="appgrid">'+appIcon("screenMyStuff()","🛍️","Mi mundo","linear-gradient(160deg,#C4B5FD,#8B5CF6)")+'</div>';
+ else html+=sec("🎮 Recreo "+(abierto?"· ¡abierto! 🔓":"· 🔒 después de aprender"))+'<div class="appgrid">'
   +appIcon("screenGamesPick()","🎮","Juegos","linear-gradient(160deg,#A5B4FC,#6366F1)",{locked:!abierto})
   +appIcon("playSoft('screenTama')","🐾","Mascota","linear-gradient(160deg,#FCD34D,#F59E0B)",{locked:blq})
   +(typeof screenWorkshop==="function"?appIcon("playSoft('screenWorkshop')","🧩","Taller","linear-gradient(160deg,#86EFAC,#16A34A)",{locked:blq}):"")
@@ -358,10 +360,10 @@ function screenWritingPick(){setTheme("kid");
  +'<button class="kbtn white" onclick="gameSpell()">⌨️ Escribe la palabra en inglés</button>');}
 /* ===== equilibrio: la app es una GUÍA DE APRENDIZAJE; el juego libre es el recreo ===== */
 function softGoal(){const g=(typeof S!=="undefined"&&S.softGoal!=null)?S.softGoal:5;return Math.max(0,g|0);}
-function softLocked(){return touchDay().ok<softGoal();}
+function softLocked(){if(typeof kzOn==="function"&&kzOn())return kzLeft()<=0;return touchDay().ok<softGoal();}
 function playSoft(fn){
  if(typeof examLocked==="function"&&examLocked()){screenExamLock();return;}
- if(!softLocked()){if(typeof window[fn]==="function")window[fn]();return;}
+ if(!softLocked()||typeof kzOn==="function"&&kzOn()){if(typeof window[fn]==="function")window[fn]();return;} /* con plan diario, la puerta la pone kaizen.js */
  setTheme("kid");if(typeof stopGames==="function")stopGames();
  const d=touchDay(),g=softGoal(),have=Math.min(d.ok,g),pct=Math.round(have/g*100);
  render(topbar("screenKidMap()")
@@ -388,9 +390,9 @@ function balanceCardHTML(){
 const DAILY_GOAL=10; /* aciertos del día para desbloquear los juegos */
 const ART_GOAL=2; // actividades de arte/dibujo necesarias para abrir los juegos
 function artCount(){return touchDay().art||0;}
-function artPlus(n){const d=touchDay();d.art=(d.art||0)+(n||1);save();
+function artPlus(n){const d=touchDay();d.art=(d.art||0)+(n||1);save();if(typeof kzOn==="function"&&kzOn())return kzHit("arte");
  if(d.art===ART_GOAL&&d.ok>=DAILY_GOAL&&typeof toast==="function")toast("🎉 ¡Desbloqueaste los juegos de hoy!",true,2600);}
-function dailyGoalDone(){const d=touchDay();return d.ok>=DAILY_GOAL&&(d.art||0)>=ART_GOAL;}
+function dailyGoalDone(){if(typeof kzOn==="function"&&kzOn())return kzLeft()>0;const d=touchDay();return d.ok>=DAILY_GOAL&&(d.art||0)>=ART_GOAL;}
 function screenGamesLocked(){setTheme("kid");
  const d=touchDay();const have=Math.min(d.ok,DAILY_GOAL);const pctv=Math.round(have/DAILY_GOAL*100);
  const arte=Math.min(artCount(),ART_GOAL);const pctA=Math.round(arte/ART_GOAL*100);

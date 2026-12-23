@@ -31,13 +31,7 @@ window.afOnSave=afOnSave;
 /* la clave de Gemini se guarda en el espacio PRIVADO de la familia (solo el dueño lo lee, por las reglas) */
 function afPush(){var u=afUser();if(!u)return;
  try{
-  if(afMember){ // hijo invitado: guarda SOLO su propio perfil
-   var pid=S.childProfile||u.uid;var prof=S.profiles&&S.profiles[pid];
-   if(prof){prof.updatedAt=Date.now();var pd=JSON.parse(JSON.stringify(prof));
-    // lo que decide el padre (tipo, grado, permiso de IA, claves, cursos, videos) no se sube desde el hijo: con su app abierta pisaba el cambio recién hecho
-    var mf=Object.keys(pd).filter(function(k){return k&&["type","grado","agAI","geminiKey","groqKey","courses","videos"].indexOf(k)<0;}).map(function(k){return new firebase.firestore.FieldPath(k);});
-    afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid).set(pd,{mergeFields:mf}).catch(function(){});}
-   return;}
+  if(afMember){afPushChild(u);return;} // hijo con cuenta propia: solo su perfil
   afPushFamily(u);
  }catch(e){}}
 /* comparte datos del padre (clave de Gemini, cursos…) con TODOS los hijos invitados */
@@ -110,7 +104,8 @@ function afPushFamily(u){
   B.profiles=B.profiles||{};ids.forEach(function(id){if(now.profiles[id]){B.profiles[id]=now.profiles[id];AFS.pat[id]=Date.now();}else{delete B.profiles[id];delete AFS.pat[id];}});if(now.gone)B.gone=now.gone;AFS.err="";afBaseSave();
  }).catch(function(){AFS.err="red";});}
 /* al escoger perfil o volver a la app: si hace rato no se consulta, trae lo nuevo */
-function afFresh(){if(!afUser()||afMember||AFS.busy||Date.now()<AFS.next)return;var o=Date.now();Object.keys(AFS.pat).forEach(function(id){o=Math.min(o,AFS.pat[id]);});if(!AFS.ok||Date.now()-o>60000)afPull();}
+function afFresh(){if(!afUser()||AFS.busy||Date.now()<AFS.next)return;var o=Date.now();Object.keys(AFS.pat).forEach(function(id){o=Math.min(o,AFS.pat[id]);});if(!AFS.ok||AFS.uid!==afUser().uid||Date.now()-o>60000)afSyncNow();}
+function afSyncNow(done){if(afMember)afPullChild(done);else afPull(done);}
 window.addEventListener("online",function(){AFS.next=0;afFresh();});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)afFresh();});
 function afSignup(email,pass,cb){afAuth.createUserWithEmailAndPassword(email,pass)
@@ -209,27 +204,59 @@ function afRemoveMember(childUid,cb){
   if(creds&&creds.email&&creds.pass)afDeleteChildAuth(creds.email,creds.pass,function(ok){cleanup(ok);});
   else cleanup(false);
  }).catch(function(){if(cb)cb({removed:false});});}
-/* ¿esta sesión es de un hijo invitado? devuelve su vínculo de familia o null */
+/* ¿esta sesión es de un hijo invitado? devuelve su vínculo de familia o null.
+   El vínculo se recuerda en el aparato: sin internet, la app se abre igual en su perfil (antes lo trataba como cuenta de padres) */
+function afMemLoad(uid){try{var o=JSON.parse(localStorage.getItem("af-mem")||"null");return o&&o.f&&o.u===uid?{familyId:o.f}:null;}catch(e){return null;}}
+function afMemSave(uid,f){try{if(f)localStorage.setItem("af-mem",JSON.stringify({u:uid,f:f}));else if(afMemLoad(uid))localStorage.removeItem("af-mem");}catch(e){}}
 function afCheckMember(u,cb){
  if(!afReady){cb(null);return;}
- afDB.collection("memberships").doc(u.uid).get().then(function(m){cb(m.exists?m.data():null);}).catch(function(){cb(null);});}
+ var hecho=false,R=afMemLoad(u.uid),end=function(m){if(hecho)return;hecho=true;cb(m);};
+ if(R)setTimeout(function(){end(R);},navigator.onLine===false?0:4000);
+ afDB.collection("memberships").doc(u.uid).get().then(function(m){var d=m.exists?m.data():null;afMemSave(u.uid,d&&d.familyId);end(d);}).catch(function(){end(R);});}
+/* la app abrió sin internet y sin Firebase: si aquí estudia un hijo con cuenta propia, sigue en su perfil */
+function afRecall(){if(afMember||!S.childProfile||S.role!=="child"||!S.profiles[S.childProfile])return;var m=afMemLoad(S.childProfile);if(m)afMember=m;}
 /* el hijo invitado inicia sesión: carga SOLO su perfil desde la familia */
 function afLoadChild(uid,fid){
- afDB.collection("families").doc(fid).collection("profiles").doc(uid).get().then(function(snap){
-  var prof=snap.exists?snap.data():afNewMemberProfile("Estudiante",7,"kid");
-  var localKey=(S&&S.geminiKey)||""; // clave que ya estaba en ESTE dispositivo
-  var base=JSON.parse(JSON.stringify(DEFAULT_STATE));
-  base.profiles={};base.profiles[uid]=prof;base.role="child";base.childProfile=uid;base.hasAccount=true;base.owner=uid;base.updatedAt=Date.now();
-  base.geminiKey=prof.geminiKey||localKey||"";
-  base.groqKey=prof.groqKey||(S&&S.groqKey)||""; // respaldo de IA compartido por el padre // gana la clave que compartió el padre (la buena); si no hay, se queda la local. Así una clave vieja mal copiada en la tablet se corrige sola al entrar.
-  if(prof.courses)base.courses=prof.courses; // hereda los cursos que asignó el padre
-  if(prof.videos)base.videos=prof.videos; // hereda los videos (clases) que asignó el padre
-  if(base.geminiKey&&!prof.geminiKey){try{afDB.collection("families").doc(fid).collection("profiles").doc(uid).set({geminiKey:base.geminiKey},{merge:true});}catch(e){}} // súbela a su perfil para que persista
-  S=base;if(typeof normalizeProfiles==="function")normalizeProfiles();
-  localStorage.setItem("academiaFam2",JSON.stringify(S));
-  current.profile=uid;if(typeof touchDay==="function")touchDay();
-  enterHome();
- }).catch(function(){if(typeof screenGate==="function")screenGate();});}
+ var mine=afMine(uid),inn=false,enter=function(){if(inn)return;inn=true;current.profile=uid;if(typeof touchDay==="function")touchDay();enterHome();};
+ /* sin internet, o si la nube tarda, entra con lo que hay en este aparato; se une cuando responda */
+ var go=function(){if(S.role!=="child"||S.childProfile!==uid)afChildState(uid,S.profiles[uid]);enter();},t=mine?setTimeout(go,navigator.onLine===false?0:4000):0;
+ afPullChild(function(ok){clearTimeout(t);if(ok)enter();else if(mine)go();else if(typeof screenGate==="function")screenGate();});}
+/* ---------- hijo con cuenta propia: también baja y une ANTES de subir ---------- */
+/* lo decide el padre: siempre manda la nube y nunca se sube desde el hijo */
+var AF_PAR=["type","grado","agAI","geminiKey","groqKey","courses","videos","kzc"];
+function afMine(uid){return !!(S.profiles&&S.profiles[uid]&&(!S.owner||S.owner===uid));}
+function afChildRef(u){return afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid);}
+/* deja S solo con el perfil del hijo */
+function afChildState(uid,p){var mine=afMine(uid),o=S,base=afCopy(DEFAULT_STATE);
+ base.profiles={};base.profiles[uid]=p;base.role="child";base.childProfile=uid;base.hasAccount=true;base.owner=uid;base.updatedAt=Date.now();
+ base.geminiKey=p.geminiKey||(o&&o.geminiKey)||""; // gana la clave que compartió el padre; si no hay, se queda la local
+ base.groqKey=p.groqKey||(o&&o.groqKey)||"";
+ if(p.courses)base.courses=p.courses;if(p.videos)base.videos=p.videos; // cursos y videos que asignó el padre
+ if(mine&&o.aiBank)base.aiBank=o.aiBank;
+ S=base;if(typeof normalizeProfiles==="function")normalizeProfiles();}
+function afTakeChild(cloud,u){var id=u.uid,l=afMine(id)?S.profiles[id]:null,b=AFS.uid===id&&AFS.base||afBaseLoad(id),c=cloud||(l?{}:afNewMemberProfile("Estudiante",7,"kid")),p;b=b&&b.profiles&&b.profiles[id];
+ if(!l)p=afCopy(c);
+ else{var x=afCopy(l);FU_ADD=!!b&&fuSure(b,c);p=afCopy(fuMerge(b||undefined,x,c,(x.seenAt||0)>=(c.seenAt||0)?"l":"c",id));FU_ADD=false;
+  if(cloud)AF_PAR.forEach(function(k){if(k in c)p[k]=afCopy(c[k]);else if(!/Key$/.test(k))delete p[k];});
+  /* sin cambiar los objetos que otra pantalla esté usando */
+  Object.keys(l).forEach(function(k){if(!(k in p))delete l[k];});Object.keys(p).forEach(function(k){if(!fuSame(l[k],p[k]))l[k]=p[k];});p=l;}
+ afChildState(id,p);
+ if(S.geminiKey&&cloud&&!cloud.geminiKey){try{afChildRef(u).set({geminiKey:S.geminiKey},{merge:true}).catch(function(){});}catch(e){}} // súbela a su perfil para que persista
+ AFS.uid=id;AFS.base={profiles:{}};AFS.base.profiles[id]=afCopy(cloud||{});AFS.gen++;AFS.ok=true;AFS.err="";AFS.pat={};AFS.pat[id]=Date.now();
+ try{localStorage.setItem("academiaFam2",JSON.stringify(S));}catch(e){}afBaseSave();}
+function afPullChild(done){var u=afUser();if(!u||!afMember){if(done)done(false);return;}
+ if(done)AFS.cbs.push(done);if(AFS.busy)return;AFS.busy=true;
+ var end=function(ok){AFS.busy=false;var L=AFS.cbs;AFS.cbs=[];L.forEach(function(f){try{f(ok);}catch(e){}});};
+ afChildRef(u).get().then(function(snap){var v=afUser();if(!v||v.uid!==u.uid||!afMember)return end(false);
+  afTakeChild(snap.exists?snap.data():null,u);afPushChild(u);end(true);
+ }).catch(function(){AFS.err="red";AFS.next=Date.now()+15000;end(false);});}
+function afPushChild(u){var id=u.uid;
+ if(!AFS.ok||AFS.uid!==id){if(!AFS.busy&&Date.now()>=AFS.next)afPullChild();return;}
+ var p=S.profiles[id];if(!p)return;var b=AFS.base.profiles[id]||{},nuevo=!Object.keys(b).length,now=fuClean(afCopy(p)),d=fuDiff(b,now)||{},t=Date.now();
+ if(!nuevo)AF_PAR.forEach(function(k){delete d[k];});if(!Object.keys(d).length)return;
+ if(t-(AFS.pat[id]||0)>60000){if(!AFS.busy&&t>=AFS.next)afPullChild();return;}
+ var dev=fuDev();if(!p.sy)p.sy={};p.sy[dev]=(p.sy[dev]||0)+1;now.sy=afCopy(p.sy);d.sy={};d.sy[dev]=p.sy[dev];d.updatedAt=t;var gen=AFS.gen;
+ afChildRef(u).set(d,{merge:true}).then(function(){if(AFS.uid!==id||!AFS.ok||AFS.gen!==gen)return;AFS.base.profiles[id]=now;AFS.pat[id]=Date.now();AFS.err="";afBaseSave();}).catch(function(){AFS.err="red";});}
 function afErr(e){var c=(e&&e.code)||"";
  if(/too-many-requests/.test(c)||/unusual activity|too many/i.test((e&&e.message)||""))return "Hubo muchos intentos seguidos y Google bloqueó la entrada por un rato en este dispositivo. La cuenta está bien. Espera sin intentar y vuelve más tarde.";
  if(/wrong-password|invalid-cred|invalid-login/.test(c))return "Correo o contraseña incorrectos";
@@ -277,6 +304,9 @@ function afSetMemberAI(childUid,on,cb){
   afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set({agAI:!!on,updatedAt:Date.now()},{merge:true}),
   afDB.collection("families").doc(u.uid).set({memberIndex:mi},{merge:true})
  ]).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
+/* reglas del recreo del hijo con cuenta propia (js/kaizen.js) */
+function afSetMemberKz(childUid,kzc,cb){var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}
+ afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set({kzc:kzc,updatedAt:Date.now()},{merge:true}).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
 /* grado del hijo con cuenta propia: 0 = lo escoge el estudiante */
 function afSetMemberGrade(childUid,g,cb){
  var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}
