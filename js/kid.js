@@ -206,12 +206,14 @@ function screenCole(){setTheme("kid");const p=prof();
   +ws.map(w=>worldBtn(w,p)).join(""));}
 function screenEnglishHub(){setTheme("kid");const p=prof();
  const ws=KID_WORLDS.filter(w=>w.cat==="en"&&wOK(w));
- render(topbar("screenKidMap()")+subHeader("🇬🇧 Inglés")
+ render(topbar("screenKidMap()")+subHeader("🇬🇧 Inglés")+(snAnotaVoz(),snAviso())
   +(typeof screenAgentTalk==="function"?'<button class="kbtn yellow" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenAgentTalk()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">'+AG_CHARS[agSt().ch].ic+'</span><span style="flex:1"><span>Habla con '+AG_CHARS[agSt().ch].nm+'</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Conversación, sonidos, historias y examen</span></span></button>':"")
   +(typeof screenCapsules==="function"?'<button class="kbtn purple" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenCapsules()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎞️</span><span style="flex:1"><span>Cápsulas</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Mini-lecciones con dibujos, voz y guía 3D</span></span></button>':"")
   +(typeof screenEnglishScenes==="function"?'<button class="kbtn blue" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenEnglishScenes()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎭</span><span style="flex:1"><span>Inglés en acción</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Restaurante, aeropuerto, taxi… con personajes 3D 🌟</span></span></button>':"")
+  +'<button class="kbtn green" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenSonidos()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">👂</span><span style="flex:1"><span>Así suena</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Aprende a decir bien cada palabra</span></span></button>'
+  +'<button class="kbtn purple" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenSx(&quot;en&quot;)"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🏅</span><span style="flex:1"><span>Mi nivel de inglés</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">'+(sxLvl("en")==null?"Examen de escuchar y leer":sxLvl("en")==="0"?"Voy empezando":"Confirmado: "+sxN(sxLvl("en")))+'</span></span></button>'
   +'<button class="kbtn red" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenAcademyKid()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎓</span><span style="flex:1"><span>Academia de Inglés</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Unidades y coronas 👑</span></span></button>'
-  +'<button class="kbtn green" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenLevelsEN()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">📈</span><span style="flex:1"><span>Inglés por niveles A1→B2</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Aprueba exámenes y sube de nivel</span></span></button>'
+  +'<button class="kbtn green" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenLevelsEN()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">📈</span><span style="flex:1"><span>Práctica por niveles</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Gramática y vocabulario</span></span></button>'
   +'<button class="kbtn yellow" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="screenTutorEN()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🎧</span><span style="flex:1"><span>Tutor de inglés (habla)</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">El profe dice y tú repites 🎤</span></span></button>'
   +(typeof gameEnNumDictation==="function"?'<button class="kbtn blue" style="display:flex;align-items:center;gap:14px;text-align:left" onclick="gameEnNumDictation()"><span style="font-size:clamp(2.2rem,10vw,2.8rem)">🔢</span><span style="flex:1"><span>Dictado de números</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">Escucha el número en inglés y escríbelo 🎧</span></span></button>':"")
   +ws.map(w=>worldBtn(w,p)).join(""));}
@@ -1294,28 +1296,29 @@ function renderCH(){
  if(CH.stage){
   render(topbar("screenKidMap()")+'<div id="stageBox"></div>'
    +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
-   +(isEN&&it.word?'<button class="kbtn white" style="flex:1;margin:0;min-height:50px;font-size:1rem" onclick="speakEN(CH.items[CH.i].word)">🔊 Escuchar</button>':'<button class="kbtn white" style="flex:1;margin:0;min-height:50px;font-size:1rem" onclick="speakFast(CH.items[CH.i].q)">🔊 Leer</button>')
+   +(isEN&&it.word?'<button class="kbtn white" style="flex:1;margin:0;min-height:50px;font-size:1rem" onclick="snPreg(CH.items[CH.i])">🔊 Escuchar</button>':'<button class="kbtn white" style="flex:1;margin:0;min-height:50px;font-size:1rem" onclick="speakFast(CH.items[CH.i].q)">🔊 Leer</button>')
    +(isMath&&typeof openBoard==="function"?'<button class="kbtn white" style="flex:1;margin:0;min-height:50px;font-size:1rem" onclick="openBoard()">✏️ Pizarra</button>':'')
    +(function(){const vi=(S.videos||[]).findIndex(v=>v.topic===it._topic);return vi>=0?'<button class="kbtn white" style="flex:1;margin:0;min-height:50px;font-size:1rem" onclick="watchVideo('+vi+')">📺 Clase</button>':'';})()
    +'</div>');
   Stage.open("stageBox",{theme:"kid"});
   Stage.ask({title:head,i:CH.i,n:CH.items.length,q:String(it.q),pic:it.pic||null,ops:shown.map(s=>String(s.o)),onPick:ansCH});
-  const cur=it;setTimeout(()=>{if(CH.items[CH.i]!==cur)return;if(isEN&&it.word)speakEN(it.word.replace(/'/g,""));else speakFast(it.q);},380);
+  const cur=it;setTimeout(()=>{if(CH.items[CH.i]!==cur)return;if(isEN)snPreg(it);else speakFast(it.q);},380);
   return;}
  render(topbar("screenKidMap()")
  +'<div class="progressdots">'+dots(CH.items.length,CH.i)+'</div>'
  +'<p class="center" style="font-family:Fredoka;font-weight:600;margin-bottom:8px">'+head+' · '+(CH.i+1)+'/'+CH.items.length+'</p>'
  +(it.pic?'<div class="bigpic">'+it.pic+'</div>':'')
  +'<div class="bigq center">'+esc(it.q)+'</div>'
- +(isEN&&it.word?'<button class="speaker" onclick="speakEN(\''+esc(it.word).replace(/'/g,"")+'\')"><span class="ic">🔊</span> Escuchar en inglés</button>'
+ +(isEN&&it.word?'<button class="speaker" onclick="snPreg(CH.items[CH.i])"><span class="ic">🔊</span> Escuchar</button>'
    :'<button class="speaker small" onclick="speakES(\''+esc(it.q).replace(/'/g,"\\'")+'\')">🔊 Leer pregunta</button>')
  +'<div class="choices2">'+shown.map((s,vi)=>'<button class="kbtn white" style="font-size:clamp(1.15rem,5vw,1.45rem)" onclick="ansCH('+vi+')">'+esc(s.o)+'</button>').join("")+'</div>'
  +(isMath&&typeof boardBtn==="function"?boardBtn():'')
  +(function(){const vi=(S.videos||[]).findIndex(v=>v.topic===it._topic);return vi>=0?'<button class="kbtn white" style="margin-top:6px;min-height:52px;font-size:1rem" onclick="watchVideo('+vi+')">📺 Ver la clase de este tema</button>':'';})());
- if(isEN&&it.word)setTimeout(()=>speakEN(it.word.replace(/'/g,"")),350);}
+ if(isEN)setTimeout(()=>{if(CH.items[CH.i]===it)snPreg(it);},350);}
 function ansCH(vi){
  const it=CH.items[CH.i];
  const ok=CH.order[vi].k===CH.correctK;
+ const enW=it.word||((KID_TOPICS[it._topic]||{}).en&&snSe(it.ops[it.a])?it.ops[it.a]:""),suena=enW&&snSe(enW)?"\n"+enW+" se oye «"+snSe(enW)+"»":"";
  const subj=(KID_TOPICS[it._topic]&&KID_TOPICS[it._topic].en)?"Inglés":(KID_TOPICS[it._topic]?KID_TOPICS[it._topic].name:CH.label);
  recordAnswer(subj,ok,it.word?12:15);
  if(it._topic)recordTopic(it._topic,ok);
@@ -1325,14 +1328,14 @@ function ansCH(vi){
  }
  if(CH.stage&&typeof Stage!=="undefined"&&Stage.active()){
   const cvi=CH.order.findIndex(o=>o.k===CH.correctK),next=function(){CH.i++;renderCH();};
-  if(ok){sOK();if(it.word)speakEN(it.word.replace(/'/g,""));CH.ok++;
-   Stage.result({ok:true,correct:vi,chosen:vi,msg:pick(["¡Correcto! 🎉","¡Muy bien! ⭐","¡Eso es! 💪","¡Genial! 🌟"]),autoMs:1150,onDone:next});}
-  else{sNO();CH.wrongTopics[it._topic]=(CH.wrongTopics[it._topic]||0)+1;
+  if(ok){sOK();if(enW)speakEN(enW);CH.ok++;
+   Stage.result({ok:true,correct:vi,chosen:vi,msg:pick(["¡Correcto! 🎉","¡Muy bien! ⭐","¡Eso es! 💪","¡Genial! 🌟"])+suena,autoMs:suena?2300:1150,onDone:next});}
+  else{sNO();if(enW)speakEN(enW);CH.wrongTopics[it._topic]=(CH.wrongTopics[it._topic]||0)+1;
    const canAI=typeof aiOn==="function"&&aiOn()&&typeof aiWhyText==="function";
-   Stage.result({ok:false,correct:cvi,chosen:vi,msg:"Era: "+it.ops[it.a]+(it.tip?"\n💡 "+it.tip:""),autoMs:canAI?5200:3000,onDone:next,
+   Stage.result({ok:false,correct:cvi,chosen:vi,msg:"Era: "+it.ops[it.a]+suena+(it.tip?"\n💡 "+it.tip:""),autoMs:canAI?5200:3000,onDone:next,
     why:canAI?function(){aiWhyText(subj,it.q,it.ops[it.a],CH.order[vi].o,true).then(function(t){Stage.say("💡 "+t);speakFast(t);}).catch(function(){Stage.say("Ahora no pude explicarlo 😅 La correcta es: "+it.ops[it.a]);});}:null});}
   return;}
- if(ok){sOK();confetti(8);if(it.word)speakEN(it.word.replace(/'/g,""));toast("¡Correcto! 🎉",true,1000);CH.ok++;}
+ if(ok){sOK();confetti(8);if(enW)speakEN(enW);toast("¡Correcto! 🎉"+suena,true,suena?1700:1000);CH.ok++;}
  else{sNO();CH.wrongTopics[it._topic]=(CH.wrongTopics[it._topic]||0)+1;
   toast("Era: "+it.ops[it.a]+(it.tip?"  💡 "+it.tip:""),false,it.tip?3000:1800);}
  CH.i++;setTimeout(renderCH,ok?1000:1800);}
@@ -1398,16 +1401,8 @@ function lev(a,b){
  return prev[n];}
 /* homófonos: el reconocedor a veces escribe la otra palabra que suena igual */
 const HOMOPHONES={blue:["blew"],red:["read"],one:["won"],two:["to","too"],four:["for","fore"],eight:["ate"],bear:["bare"],horse:["hoarse"],sun:["son"],eye:["i"],hair:["hare"],sea:["see"],flower:["flour"]};
-function speechMatches(target,alts){
- const t=normSpeech(target);
- const tol=t.length<=4?1:2; // tolerancia: pronunciación de niño de 6 años
- const homo=HOMOPHONES[t]||[];
- return alts.some(raw=>{
-  const a=normSpeech(raw);
-  if(!a)return false;
-  if(a===t||a.split(" ").includes(t))return true;
-  if(homo.includes(a)||a.split(" ").some(w=>homo.includes(w)))return true;
-  return lev(a,t)<=tol||a.split(" ").some(w=>lev(w,t)<=tol);});}
+/* antes regalaba 1 o 2 letras y «nami» contaba como «name»: la comparación estricta vive en sonido.js */
+function speechMatches(target,alts){return snOk(target,alts,prof()&&prof().name).ok;}
 function gameSay(){setTheme("kid");
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){return render(topbar("screenKidMap()")
@@ -1432,7 +1427,7 @@ function vrFeedback(ok,heard){
  const box=document.getElementById("vrfb");if(!box)return;
  box.innerHTML=ok
   ?'<div style="background:var(--kid-green);color:#fff;border:4px solid var(--kid-ink);border-radius:16px;padding:14px;text-align:center;font-family:Fredoka;margin-top:12px">¡Muy bien dicho! 🎉</div>'
-  :'<div style="background:var(--kid-red);color:#fff;border:4px solid var(--kid-ink);border-radius:16px;padding:14px;text-align:center;font-family:Fredoka;margin-top:12px">Escuché "'+esc(heard||"…")+'". Oye la palabra 🔊 e intenta otra vez</div>';}
+  :'<div style="background:var(--kid-red);color:#fff;border:4px solid var(--kid-ink);border-radius:16px;padding:14px;text-align:center;font-family:Fredoka;margin-top:12px">Escuché "'+esc(heard||"…")+'". '+esc(snTruco(VR.cur[0])||"Oye la palabra 🔊 e intenta otra vez")+'</div>';}
 function startListen(){
  if(VR.listening)return; // evita dobles arranques que rompían el juego
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;

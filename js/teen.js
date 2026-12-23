@@ -11,7 +11,7 @@ function screenTeenHome(){setTheme("teen");
   +'<div style="flex:1"><h1 class="title" style="margin:0;font-size:1.5rem">Hey, '+esc(p.name)+' '+p.emoji+'</h1>'
   +'<p class="mut" style="margin:3px 0 0;font-size:.88rem">⭐ Nivel '+level(p.xp)+' &nbsp;·&nbsp; 🪙 '+p.coins+' &nbsp;·&nbsp; 🔥 '+p.streak+'</p></div>'
   +'<canvas id="heroT" aria-hidden="true" style="width:76px;height:76px;flex:0 0 auto"></canvas></div></div>'
- +(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof teenNextStepHTML==="function"&&!mgPG()?teenNextStepHTML():"")
+ +(typeof sxHomeHTML==="function"?sxHomeHTML():"")+(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof teenNextStepHTML==="function"&&!mgPG()?teenNextStepHTML():"")
  +missionsHTML()+ai
  +sec("🎭 Tus profes con carácter")
  +(typeof screenAgentTalk==="function"?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>inglés · conversación diaria</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas paso a paso</small></button></div>':"")
@@ -19,7 +19,7 @@ function screenTeenHome(){setTheme("teen");
  +'<div class="tgrid">'
   +(typeof screenEnglishApp==="function"?tile("screenEnglishApp()","🇬🇧","English App","libros · palabras · juegos · cursos","acc wide"):"")
   +tile("screenAcademyTeen()","🎓","English Academy","unidades · 👑")
-  +tile("screenLevelsEN()","📈","Niveles A1→B2","exámenes")
+  +tile("screenSx('en')","🏅","Mi nivel",sxLvl("en")==null?"por confirmar":"confirmado: "+sxN(sxLvl("en")))
   +tile("startFlash()","🎴","Flashcards","vocabulario")
   +tile("startQuiz('Grammar',B_GRAMMAR)","✍️","Grammar",rec("Grammar"))
  +'</div>'

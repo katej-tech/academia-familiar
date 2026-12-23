@@ -215,7 +215,7 @@ function calmOverlay(reason){
 
 /* ---------- detector de frustración: 4 errores seguidos ---------- */
 const CALMW={streak:0,last:0};
-function calmWatch(correct){
+function calmWatch(correct){if(typeof SXX!=="undefined"&&SXX&&SXX.P)return;/* en un examen no se interrumpe */
  const p=prof();if(!p||p.calmWatch===false||(typeof profType==="function"&&profType()!=="kid"))return;
  if(correct){CALMW.streak=0;return;}
  CALMW.streak++;

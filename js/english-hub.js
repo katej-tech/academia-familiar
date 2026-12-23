@@ -116,7 +116,7 @@ function screenEnglishApp(tab){setTheme("teen");
    +(due?'<button class="tbtn acc" style="text-align:center;margin:0 0 8px" onclick="enhStudy()">🧠 Repasar '+Math.min(due,10)+' palabras</button>':(keys.length?'<p class="mut" style="margin-bottom:8px">✅ No tienes repasos pendientes. ¡Lee un libro y agrega palabras nuevas!</p>':'<p class="mut" style="margin-bottom:8px">Empieza leyendo un libro: toca las palabras que no conozcas y guárdalas.</p>'))
    +'<button class="tbtn" style="text-align:center;margin:0" onclick="screenEnglishApp(\'books\')">📚 Seguir leyendo</button></div>'
    +'<p class="tsection">Cursos y práctica</p><div class="tgrid">'
-   +tile("screenAcademyTeen()","🎓","English Academy","unidades")+tile("screenLevelsEN()","📈","Niveles A1→B2","exámenes")
+   +tile("screenAcademyTeen()","🎓","English Academy","unidades")+tile("screenSx('en')","🏅","Mi nivel",sxLvl("en")==null?"por confirmar":"confirmado: "+sxN(sxLvl("en")))+tile("screenLevelsEN()","📈","Práctica por niveles","A1 a B2")
    +tile("enhGrammar()","✍️","Grammar","con explicación")+tile("enhWrite()","📝","Escritura","la IA te corrige")+tile("startComprension()","🧠","Comprensión","lectura")
    +tile("startEar()","🎹","Tu oído","escucha")+tile("screenReadList()","📖","Lecturas cortas","toca y traduce")+'</div>';}
  else if(tab==="books"){

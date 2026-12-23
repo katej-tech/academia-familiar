@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin internet y se actualiza sola al abrir con conexión. */
-const VERSION = "af-v13.11.1";
+const VERSION = "af-v13.12.0";
 const CORE = [
   ".",
   "index.html",
@@ -22,7 +22,7 @@ const CORE = [
   "js/agent-de2.js","js/agent-rom.js","js/agent-pt.js","js/agent-it.js",
   "js/estudio.js",
   "js/lectura.js",
-  "js/saber.js","js/shorts.js","js/plan10.js","js/plan23.js","js/plan2b.js","js/bases.js","js/plan.js","js/ruta.js","js/clases.js","js/clases2.js","js/clases3.js","js/clases4.js","js/clases5.js","js/clases6.js","js/clases7.js","js/clases8.js","js/clases9.js","js/presencia.js","js/nose.js","js/kaizen.js","js/plania.js","js/recordar.js","js/panel.js",
+  "js/saber.js","js/shorts.js","js/plan10.js","js/plan23.js","js/plan2b.js","js/bases.js","js/plan.js","js/ruta.js","js/clases.js","js/clases2.js","js/clases3.js","js/clases4.js","js/clases5.js","js/clases6.js","js/clases7.js","js/clases8.js","js/clases9.js","js/presencia.js","js/nose.js","js/sonido.js","js/suf-en.js","js/suf-idi.js","js/suficiencia.js","js/kaizen.js","js/plania.js","js/recordar.js","js/panel.js",
   "js/home2.js",
   "js/avatar-shop.js",
   "js/games2.js",

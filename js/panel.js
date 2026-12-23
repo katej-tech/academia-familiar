@@ -48,6 +48,7 @@ function parCard(x){const p=x.p,a=preAgo(x.ref,p),w=parWeek(p),C=mgCount(p),W=pa
  +'<div class="parwk" role="img" aria-label="Ejercicios de los últimos 7 días: '+w.L.map(function(d){return d.ex;}).join(", ")+'">'+w.L.map(function(d){return '<span><u style="height:'+(d.ex?Math.max(12,d.ex/mx*100):0)+'%"></u><em>'+"DLMMJVS".charAt(new Date(d.d+"T12:00:00").getDay())+'</em></span>';}).join("")+'</div>'
  +'<dl class="parkpi"><div><dt>'+w.days+' de 7</dt><dd>días activos</dd></div><div><dt>'+parMin(w.sec)+'</dt><dd>esta semana</dd></div><div><dt>'+(w.ex?Math.round(w.ok/w.ex*100)+" %":"—")+'</dt><dd>de aciertos</dd></div></dl>'
  +(C.t?'<div class="parprog"><span>Temas dominados</span><b>'+C.ok+' de '+C.t+'</b><i><u style="width:'+Math.round(C.ok/C.t*100)+'%"></u></i></div>':'')
+ +(p.type!=="adulto"&&typeof sxLvl==="function"?'<p style="margin:10px 0 0">🏅 Inglés: <b>'+(sxLvl("en",p)==null?"nivel por confirmar":sxLvl("en",p)==="0"?"empezando":sxN(sxLvl("en",p))+" confirmado")+'</b></p>':'')
  +'<div class="parmej"><b>Para mejorar</b>'+(W.length?'<ul>'+W.map(function(q){return '<li>'+esc(q.t)+' <em>'+q.v+' %</em></li>';}).join("")+'</ul>':'<p class="mut">'+(w.ex?"Sin puntos débiles por ahora.":"Aparecerá cuando haga un quiz o un examen.")+'</p>')+'</div>'
  +'<footer>'+parBtn("parOpen('"+x.ref+"')","Ver detalle")+parBtn("parRemind()","💬 Recordarle","ghost")+'</footer></article>';}
 /* abre WhatsApp con el mensaje listo; el padre escoge a quién enviarlo (no incluye nombres) */
@@ -61,7 +62,7 @@ function parChildHTML(x){const p=x.p,a=preAgo(x.ref,p),w=parWeek(p),w14=parWeek(
  +'<canvas id="parCh" data-v="'+w14.L.map(function(d){return d.ex+"/"+d.ok+"/"+d.d;}).join(",")+'" role="img" aria-label="Ejercicios por día en las últimas dos semanas"></canvas><p class="mut parcap"><i style="background:#0E9488"></i>aciertos <i style="background:#F1A9A0"></i>errores · últimos 14 días</p>'+(p.type==="adulto"?"":parBtn("parRemind()","💬 Recordarle que entre","ghost"))+'</div>'
  +'<div class="card"><h3>🎯 Para mejorar</h3>'+(W.length?W.map(function(q){return '<div class="parbar"><span>'+esc(q.t)+(q.s?'<small>Le cuesta: '+esc(q.s)+'</small>':'')+'</span><i><u style="width:'+Math.max(4,q.v)+'%;background:'+mgCol(q.v)+'"></u></i><b>'+q.v+' %</b></div>';}).join("")+'<p class="mut" style="margin-top:10px">La app ya le vuelve a poner estos temas hasta que los domine.</p>':'<p class="mut" style="margin-top:6px">Nada pendiente. '+(C.t&&!mgPvAny(p)?"Aparecerá cuando haga la previa de conocimientos.":"")+'</p>')+'</div>'
  +(typeof nsParHTML==="function"?nsParHTML(p):"")
- +(typeof kzPar==="function"?kzPar(x):"")
+ +(typeof kzPar==="function"?kzPar(x):"")+(typeof sxPar==="function"?sxPar(x):"")
  +mgParPlan(p)
  +(C.t?'<div class="card"><h3>🎓 Programa de '+(g===10&&!kid?esGradeOf(p):g)+'.º</h3><p class="mut" style="margin:4px 0 8px">'+C.ok+' dominados · '+C.pr+' en práctica · '+C.re+' por reforzar · '+(C.t-C.ok-C.pr-C.re)+' por aprender</p>'+mgAreas(g).map(function(k){const c=mgCount(p,k),v=Math.round(c.ok/c.t*100);return '<div class="parbar"><span>'+MG_AR[k].ic+' '+MG_AR[k].nm+'</span><i><u style="width:'+v+'%"></u></i><b>'+c.ok+'/'+c.t+'</b></div>';}).join("")+'</div>':'')
  +(m.ex.length?'<div class="card"><h3>📝 Últimos exámenes</h3>'+mgExHTML(m.ex.slice(-5).reverse()).replace('class="card"','class="parex"')+'</div>':'')

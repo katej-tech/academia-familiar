@@ -41,7 +41,7 @@ function nextTutor(){
   +'<div class="card center" style="padding:16px 14px;background:linear-gradient(180deg,#EAF6FF,#D6ECFF)">'
    +'<div style="font-size:3rem">👩‍🏫</div>'
    +'<div style="font-family:Fredoka;font-weight:700;font-size:clamp(1.4rem,7vw,2rem);margin-top:6px">'+esc(it[0])+'</div>'
-   +'<div style="opacity:.75;font-size:1.05rem">'+esc(it[1])+'</div>'
+   +snSeHTML(it[0])+'<div style="opacity:.75;font-size:1.05rem">'+esc(it[1])+'</div>'
   +'</div>'
   +'<button class="speaker" onclick="speakEN(\''+esc(it[0]).replace(/'/g,"")+'\')"><span class="ic">🔊</span> Escuchar al profe</button>'
   +'<button class="kbtn green" id="tumic" onclick="tutorListen()">🎤 ¡Mi turno! Repetir</button>'
@@ -68,7 +68,7 @@ function tutorListen(){
    if(box)box.innerHTML='<div style="background:var(--kid-green);color:#fff;border:4px solid var(--kid-ink);border-radius:16px;padding:14px;text-align:center;font-family:Fredoka;margin-top:12px">¡Excelente pronunciación! 🎉</div>';
    TU.i++;setTimeout(nextTutor,1700);}
   else{sNO();
-   if(box)box.innerHTML='<div style="background:var(--kid-red);color:#fff;border:4px solid var(--kid-ink);border-radius:16px;padding:14px;text-align:center;font-family:Fredoka;margin-top:12px">Escuché "'+esc(alts[0]||"…")+'". Oye al profe 🔊 e inténtalo otra vez</div>';
+   if(box)box.innerHTML='<div style="background:var(--kid-red);color:#fff;border:4px solid var(--kid-ink);border-radius:16px;padding:14px;text-align:center;font-family:Fredoka;margin-top:12px">Escuché "'+esc(alts[0]||"…")+'". '+esc(snTruco((function(){const r=snOk(TU.cur[0],alts,prof().name);return r.words[r.marks.indexOf(false)]||"";})())||"Oye al profe 🔊 e inténtalo otra vez")+'</div>';
    const b=document.getElementById("tumic");if(b)b.textContent="🎤 Intentar otra vez";}};
  rec.onerror=()=>{TU.listening=false;const b=document.getElementById("tumic");if(b)b.textContent="🎤 ¡Mi turno! Repetir";};
  rec.onend=()=>{TU.listening=false;if(!got){const b=document.getElementById("tumic");if(b)b.textContent="🎤 No te escuché — toca y habla";}};

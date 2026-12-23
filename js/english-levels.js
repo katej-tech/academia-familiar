@@ -1,5 +1,5 @@
 "use strict";
-/* ============ INGLÉS POR NIVELES A1→B2 (con IA + exámenes para subir) ============ */
+/* ============ PRÁCTICA DE INGLÉS POR NIVELES A1→B2 (con IA). El examen vive en suficiencia.js ============ */
 const CEFR=[
  {id:"A1",nm:"A1 · Principiante",ic:"🌱",desc:"To be, saludos, vocabulario básico",
   prompt:"nivel A1 (principiante absoluto): verb to be, this/that, saludos, números, colores, familia, presente simple muy básico"},
@@ -31,30 +31,35 @@ const CEFR_BANK={
   {q:"If I had studied, I ___ passed.",ops:["would have","would","will have"],a:0},{q:"The man ___ car was stolen…",ops:["whose","who","which"],a:0},
   {q:"\"Run out of\" significa…",ops:["Quedarse sin","Correr afuera","Apurarse"],a:0},{q:"She asked me where I ___.",ops:["lived","live","living"],a:0},
   {q:"It ___ have been him; he was away.",ops:["can't","must","should"],a:0},{q:"The bridge is ___ repaired now.",ops:["being","been","be"],a:0}]};
-function cefrState(){const p=prof();if(!p.cefr)p.cefr={lvl:0,passed:[false,false,false,false],best:{}};return p.cefr;}
+/* lvl = nivel que está estudiando. Lo decide solo el examen de suficiencia (suficiencia.js). lvl0 = lo que marcaba antes el quiz de 10 preguntas: abre práctica, no confirma nada */
+function cefrState(){const p=prof();if(!p.cefr)p.cefr={lvl:0,passed:[false,false,false,false],best:{}};const c=p.cefr;if(c.lvl0==null)c.lvl0=c.lvl||0;
+ if(typeof sxIdx==="function"){const n=profType()==="kid"?0:sxIdx("en")==null?0:Math.max(0,sxIds("en").indexOf(sxMeta("en")));if(c.lvl!==n)c.lvl=n;}return c;}
+function elOk(i){const n=typeof sxLvl==="function"?sxLvl("en"):null;return n!=null&&CEFR.findIndex(function(x){return x.id===n;})>=i;}
+function elAbre(i){const c=cefrState();return i<=Math.max(c.lvl,c.lvl0||0);}
 function isTeen(){return profType()==="teen";}
 function elBtn(){return isTeen()?"tbtn":"kbtn";}
 function elTheme(){setTheme(isTeen()?"teen":"kid");}
 function screenLevelsEN(){elTheme();const c=cefrState();const cls=elBtn();
  const back=isTeen()?"screenAcademyTeen()":"screenEnglishHub()";
  const path=CEFR.map((lv,i)=>{
-  const unlocked=i<=c.lvl;const passed=c.passed[i];
-  return '<button class="'+cls+(isTeen()?'':' '+(passed?'green':unlocked?'yellow':'white'))+'" style="'+(unlocked?'':'opacity:.5;')+'text-align:left;display:flex;align-items:center;gap:14px" onclick="'+(unlocked?"screenLevelDetail("+i+")":"toast('Aprueba el examen del nivel anterior 🔒',false,1600)")+'">'
+  const unlocked=elAbre(i);const passed=elOk(i);
+  return '<button class="'+cls+(isTeen()?'':' '+(passed?'green':unlocked?'yellow':'white'))+'" style="'+(unlocked?'':'opacity:.5;')+'text-align:left;display:flex;align-items:center;gap:14px" onclick="'+(unlocked?"screenLevelDetail("+i+")":"toast('Se abre cuando el examen de suficiencia confirme el nivel anterior 🔒',false,2200)")+'">'
    +'<span style="font-size:clamp(2rem,9vw,2.6rem)">'+(unlocked?lv.ic:"🔒")+'</span>'
    +'<span style="flex:1"><span style="font-size:clamp(1.05rem,5vw,1.3rem)">'+lv.nm+(passed?' ✓':'')+'</span><br><span style="font-size:.78rem;opacity:.85;font-weight:500">'+lv.desc+'</span></span></button>';
  }).join("");
  render(topbar(back)
-  +'<h2 style="font-size:clamp(1.3rem,6vw,1.6rem);text-align:center;margin-bottom:4px">📈 Inglés por niveles</h2>'
-  +'<p class="'+(isTeen()?'mut':'')+' center" style="margin-bottom:14px">Practica y aprueba el examen (80%) para subir de A1 a B2</p>'
+  +'<h2 style="font-size:clamp(1.3rem,6vw,1.6rem);text-align:center;margin-bottom:4px">📈 Práctica por niveles</h2>'
+  +'<p class="'+(isTeen()?'mut':'')+' center" style="margin-bottom:14px">Gramática y vocabulario. El nivel lo confirma el examen de suficiencia.</p>'
+  +'<button class="'+cls+(isTeen()?' acc':' green')+'" onclick="screenSx(\'en\')">🏅 Mi nivel: '+(sxLvl("en")==null?"por confirmar":sxN(sxLvl("en")))+'</button>'
   +path
-  +(aiOn()?'':'<p class="'+(isTeen()?'mut':'audiotip')+'" style="margin-top:12px">💡 Con la clave de Gemini activa, la IA crea lecciones y exámenes nuevos sin fin. Sin ella, usa un banco fijo.</p>'));}
+  +(aiOn()?'':'<p class="'+(isTeen()?'mut':'audiotip')+'" style="margin-top:12px">💡 Con la clave de Gemini activa, la IA crea prácticas nuevas sin fin. Sin ella, usa un banco fijo.</p>'));}
 function screenLevelDetail(i){elTheme();const lv=CEFR[i],c=cefrState(),cls=elBtn();
  render(topbar("screenLevelsEN()")
   +'<h2 style="font-size:clamp(1.3rem,6vw,1.6rem);text-align:center;margin-bottom:4px">'+lv.ic+' '+lv.nm+'</h2>'
   +'<p class="'+(isTeen()?'mut':'')+' center" style="margin-bottom:14px">'+lv.desc+'</p>'
   +'<button class="'+cls+(isTeen()?'':' blue')+'" onclick="startLevelPractice('+i+')">📚 Practicar</button>'
-  +'<button class="'+cls+(isTeen()?' acc':' green')+'" onclick="startLevelExam('+i+')">📝 Examen del nivel'+(c.passed[i]?' (aprobado ✓)':'')+'</button>'
-  +(c.best['ex'+i]?'<p class="'+(isTeen()?'mut':'')+' center" style="margin-top:10px">Mejor examen: '+c.best['ex'+i]+'%</p>':''));}
+  +'<button class="'+cls+(isTeen()?' acc':' green')+'" onclick="screenSx(\'en\')">🏅 Examen de suficiencia</button>'
+  );}
 let EL2={};
 async function elGen(i,n,exam){
  const lv=CEFR[i];
@@ -74,11 +79,7 @@ async function elGen(i,n,exam){
 async function startLevelPractice(i){elTheme();
  render(topbar("screenLevelsEN()")+'<div class="card center" style="padding:40px"><div class="spin" style="font-size:3rem">⏳</div><h2 style="margin-top:10px">Preparando práctica…</h2></div>');
  const items=await elGen(i,8,false);
- EL2={i,items,k:0,ok:0,exam:false};elNext();}
-async function startLevelExam(i){elTheme();
- render(topbar("screenLevelsEN()")+'<div class="card center" style="padding:40px"><div class="spin" style="font-size:3rem">⏳</div><h2 style="margin-top:10px">Preparando el examen…</h2></div>');
- const items=await elGen(i,10,true);
- EL2={i,items,k:0,ok:0,exam:true};elNext();}
+ EL2={i,items,k:0,ok:0};elNext();}
 function elNext(){
  EL2.lock=false;
  const it=EL2.items[EL2.k];
@@ -87,34 +88,25 @@ function elNext(){
  const cls=elBtn();
  render(topbar("screenLevelsEN()")
   +'<div class="progressdots">'+dots(EL2.items.length,EL2.k)+'</div>'
-  +'<p class="center" style="font-family:Fredoka;font-weight:600;margin-bottom:8px">'+(EL2.exam?"📝 Examen":"📚 Práctica")+' '+CEFR[EL2.i].id+' · '+(EL2.k+1)+'/'+EL2.items.length+'</p>'
+  +'<p class="center" style="font-family:Fredoka;font-weight:600;margin-bottom:8px">'+"📚 Práctica"+' '+CEFR[EL2.i].id+' · '+(EL2.k+1)+'/'+EL2.items.length+'</p>'
   +'<div class="bigq center">'+esc(it.q)+'</div>'
   +order.map((s,vi)=>'<button class="'+cls+(isTeen()?' opt':' white')+'" onclick="elAns('+vi+')">'+esc(s.o)+'</button>').join(""));}
 function elAns(vi){
  if(EL2.lock)return;EL2.lock=true;
  const it=EL2.items[EL2.k],ok=EL2.order[vi].idx===it.a;
  recordAnswer("Inglés",ok,15);
- if(ok){EL2.ok++;sOK();if(!EL2.exam)confetti(6);toast("✓",true,700);}
+ if(ok){EL2.ok++;sOK();confetti(6);toast("✓",true,700);}
  else{sNO();toast("Era: "+esc(it.ops[it.a]),false,1600);}
  EL2.k++;setTimeout(elNext,ok?750:1650);}
 function elFinish(){
  const pct=Math.round(EL2.ok/EL2.items.length*100);
- const c=cefrState();const cls=elBtn();
- const p=prof();p.coins+=EL2.exam?20:8;p.xp+=EL2.exam?25:10;
+ const cls=elBtn();
+ const p=prof();p.coins+=8;p.xp+=10;
  let msg;
- if(EL2.exam){
-  c.best['ex'+EL2.i]=Math.max(c.best['ex'+EL2.i]||0,pct);
-  if(pct>=80){
-   c.passed[EL2.i]=true;
-   if(EL2.i+1<CEFR.length&&c.lvl<EL2.i+1)c.lvl=EL2.i+1;
-   sWIN();confetti(34);
-   const nextTxt=EL2.i+1<CEFR.length?'¡Desbloqueaste '+CEFR[EL2.i+1].id+'! 🔓':'¡Llegaste a B2, el nivel máximo! 🏆';
-   msg='<div class="big" style="font-size:3rem">🎉</div><h2>¡Aprobaste '+CEFR[EL2.i].id+'! ('+pct+'%)</h2><p style="margin-bottom:12px">'+nextTxt+'</p>';
-  }else{sNO();msg='<div class="big" style="font-size:3rem">💪</div><h2>'+pct+'% — casi</h2><p style="margin-bottom:12px">Necesitas 80% para aprobar. ¡Practica y vuelve a intentar!</p>';}
- }else{if(pct>=70)sWIN();msg='<div class="big" style="font-size:3rem">'+(pct>=70?"🌟":"📚")+'</div><h2>Práctica: '+pct+'%</h2><p style="margin-bottom:12px">'+EL2.ok+'/'+EL2.items.length+' correctas</p>';}
+ {if(pct>=70)sWIN();msg='<div class="big" style="font-size:3rem">'+(pct>=70?"🌟":"📚")+'</div><h2>Práctica: '+pct+'%</h2><p style="margin-bottom:12px">'+EL2.ok+'/'+EL2.items.length+' correctas</p>';}
  save();
  const card=isTeen()?'<div class="card endcard">':'<div class="card endcard">';
  render(topbar("screenLevelsEN()")
   +card+msg
-  +'<button class="'+cls+(isTeen()?' acc':' green')+'" onclick="screenLevelDetail('+EL2.i+')">'+(EL2.exam&&EL2.ok/EL2.items.length>=0.8?'Seguir':'Intentar de nuevo')+'</button>'
+  +'<button class="'+cls+(isTeen()?' acc':' green')+'" onclick="screenLevelDetail('+EL2.i+')">Practicar de nuevo</button>'
   +'<button class="'+cls+(isTeen()?'':' white')+'" style="text-align:center" onclick="screenLevelsEN()">Ver niveles</button></div>');}

@@ -8,7 +8,7 @@
    · Aprender, leer, dibujar y Calma nunca se bloquean.
    Datos: p.days[hoy].kz = {L:"quiz|tema:a4|leer", h:{hechos}, n, t, us:segundos usados, o0:aciertos al terminar, ls, mj:mejora, r}. Ajustes del padre: p.kzc. */
 const KZ={zone:0,tk:0,last:0,nuevo:0,rap:0,ck:{},fn:""};
-const KZ_K={quiz:["⚡","Repaso","Calienta motores","#F59E0B"],tema:["📘","Tema de hoy","Clase corta o práctica","#8B5CF6"],tabla:["✖️","Tablas","Rescata un planeta","#0EA5E9"],leer:["📖","Leer","Una lectura y sus preguntas","#22C55E"],en:["💬","Inglés","6 preguntas con voz","#EF4444"],arte:["🎨","Dibujar","Un dibujo o una letra bonita","#EC4899"]};
+const KZ_K={quiz:["⚡","Repaso","Calienta motores","#F59E0B"],tema:["📘","Tema de hoy","Clase corta o práctica","#8B5CF6"],tabla:["✖️","Tablas","Rescata un planeta","#0EA5E9"],leer:["📖","Leer","Una lectura y sus preguntas","#22C55E"],en:["💬","Inglés","Oye, habla y juega con un sonido","#EF4444"],arte:["🎨","Dibujar","Un dibujo o una letra bonita","#EC4899"]};
 const KZ_MJ={leo:["📖","Leer la pregunta dos veces antes de contestar"],calma:["🐢","Contestar sin afán"],ayuda:["🙋","Pedir ayuda cuando no entienda"],mesa:["🧹","Recoger mi mesa al terminar"],otra:["💪","Volver a intentar cuando me equivoque"],voz:["🗣️","Leer un pedacito en voz alta"],pizarra:["✏️","Usar la pizarra para pensar"],hora:["⏰","Empezar mi plan a la misma hora"]};
 const KZ_LS=[["🧹","Mi mesa está ordenada"],["✏️","Tengo lápiz y cuaderno"],["💧","Ya tomé agua y fui al baño"]];
 
@@ -21,7 +21,7 @@ function kzFaltan(z){const n=Math.max(0,z.t-(z.n||0));return n===1?"falta 1 paso
 function kzN(p){const c=kzC(p),t=todayStr();if(c.n)return c.n;let n=3,si=0,no=0;Object.keys(p.days||{}).filter(function(d){return d<t&&p.days[d].kz&&p.days[d].kz.t;}).sort().forEach(function(d){const z=p.days[d].kz;if((z.n||0)>=z.t){no=0;if(++si>=5&&n<5){n++;si=0;}}else if(++no>=3){no=0;si=0;if(n>3)n--;}});return n;}
 function kzFalta(p){let si=0;const n=kzN(p),t=todayStr();Object.keys(p.days||{}).filter(function(d){return d<=t&&p.days[d].kz&&p.days[d].kz.t===n;}).sort().forEach(function(d){const z=p.days[d].kz;if((z.n||0)>=z.t)si++;});return Math.max(1,5-si%5);}
 function kzPlan(){const p=prof(),d=touchDay();if(!d.kz)d.kz={};const z=d.kz;if(!z.h)z.h={};if(z.L)return z;
- const n=kzN(p),w=new Date().getDay(),nx=mgNext(),L=[mgPvNeed(p)||mgDailyIds(1).length?"quiz":"tabla"].concat(nx?["tema:"+nx.t.id]:[],n===3?[["leer","tabla","leer","en","leer","tabla","arte"][w]]:n===4?["leer",["tabla","en","tabla","en","tabla","arte","en"][w]]:["tabla","leer",w%2?"en":"arte"],["leer","tabla","en","arte"]),o=[];
+ const n=kzN(p),w=new Date().getDay(),nx=mgNext(),L=[mgPvNeed(p)||mgDailyIds(1).length?"quiz":"tabla"].concat(nx?["tema:"+nx.t.id]:[],n===3?[["leer","en","tabla","en","leer","en","arte"][w]]:n===4?["leer",["tabla","en","tabla","en","tabla","arte","en"][w]]:["tabla","leer",w%2?"en":"arte"],["leer","tabla","en","arte"]),o=[];
  L.forEach(function(x){if(o.length<n&&!o.some(function(y){return y.split(":")[0]===x.split(":")[0];}))o.push(x);});
  z.L=o.join("|");z.t=o.length;z.n=0;save();return z;}
 function kzList(z){return (z&&z.L?z.L.split("|"):[]).map(function(x,i){const a=x.split(":"),K=KZ_K[a[0]]||KZ_K.quiz,t=a[1]&&mgById(a[1]);return{i:i,k:a[0],id:a[1],ic:t?t.ic:K[0],nm:t?t.nm:K[1],s:K[2],c:K[3],ok:!!(z.h||{})[a[0]]};});}
@@ -54,7 +54,7 @@ function kzGo(){const z=kzPlan(),s=kzCur(z);if(!z.ls&&!z.n)return screenKzListo(
  if(s.k==="tema"){const r=mgSt().t[s.id];return mgSeen(r)?mgPractice(s.id):clStart(s.id);}
  if(s.k==="tabla")return screenGalaxia();
  if(s.k==="leer"){const x=liNext();return x?liOpen(x.id):screenLeer();}
- if(s.k==="en"){const T=(KID_WORLDS.find(function(w){return w.id==="ingles";})||{}),t0=Date.now();return playTopics("Inglés de hoy",(kidG()>=3&&T.topics3||T.topics||[]).filter(function(t){return KID_TOPICS[t];}),{perTopic:3,topicsPerSession:2,total:6,onFinish:function(ok,n){prof().xp+=10;kzHit("en",ok,n,Date.now()-t0);kzFin("💬",ok+" de "+n,ok/n>=.7?"¡Muy buen oído!":"Cada día vas a entender más.");}});}
+ if(s.k==="en")return snClase(snToca().id,1);
  return screenArt();}
 function kzFin(ic,h,t){setTheme("kid");sWIN();render(topbar("screenKidMap()")+'<div class="card endcard"><div class="big">'+ic+'</div><h2>'+h+'</h2><p style="margin-bottom:12px">'+t+'</p>'+kzEndHTML()+'<button class="kbtn white" onclick="screenKidMap()">Volver al inicio</button></div>');}
 

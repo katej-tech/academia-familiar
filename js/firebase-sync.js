@@ -223,7 +223,7 @@ function afLoadChild(uid,fid){
  afPullChild(function(ok){clearTimeout(t);if(ok)enter();else if(mine)go();else if(typeof screenGate==="function")screenGate();});}
 /* ---------- hijo con cuenta propia: también baja y une ANTES de subir ---------- */
 /* lo decide el padre: siempre manda la nube y nunca se sube desde el hijo */
-var AF_PAR=["type","grado","agAI","geminiKey","groqKey","courses","videos","kzc"];
+var AF_PAR=["type","grado","agAI","geminiKey","groqKey","courses","videos","kzc","sxc"];
 function afMine(uid){return !!(S.profiles&&S.profiles[uid]&&(!S.owner||S.owner===uid));}
 function afChildRef(u){return afDB.collection("families").doc(afMember.familyId).collection("profiles").doc(u.uid);}
 /* deja S solo con el perfil del hijo */
@@ -307,6 +307,9 @@ function afSetMemberAI(childUid,on,cb){
 /* reglas del recreo del hijo con cuenta propia (js/kaizen.js) */
 function afSetMemberKz(childUid,kzc,cb){var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}
  afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set({kzc:kzc,updatedAt:Date.now()},{merge:true}).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
+/* otro dato que solo decide el padre (sxc: permiso para repetir el examen de idioma) */
+function afSetMemberCampo(childUid,k,v,cb){var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}var d={updatedAt:Date.now()};d[k]=v;
+ afDB.collection("families").doc(u.uid).collection("profiles").doc(childUid).set(d,{merge:true}).then(function(){if(cb)cb(true);}).catch(function(){if(cb)cb(false);});}
 /* grado del hijo con cuenta propia: 0 = lo escoge el estudiante */
 function afSetMemberGrade(childUid,g,cb){
  var u=afUser();if(!u||!afReady){if(cb)cb(false);return;}

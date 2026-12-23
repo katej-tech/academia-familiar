@@ -108,14 +108,15 @@ let AGXs=null;
 function agxC(){if(!agDe())return cefrState();const a=agSt();if(!a.cefr)a.cefr={lvl:0,passed:[false,false,false],best:{}};return a.cefr;}
 function agxN(){return agDe()?3:CEFR.length;}
 function agxMenu(){agTheme();if(typeof stopGames==="function")stopGames();const c=agxC(),a=agSt(),X=a.exam=a.exam||{},teen=agTeen(),L=teen?CEFR.slice(0,agxN()):CEFR.slice(0,2);
- render(topbar("screenAgentTalk()")+'<h2 style="margin-bottom:4px">🏅 Examen de '+agLN()+'</h2><p class="'+(teen?"mut":"")+'" style="margin-bottom:12px;line-height:1.5">Gramática, lectura, escucha y '+(micAvailable()?"habla":"orden de frases")+'. Con 80 % apruebas el nivel. Sirve para saber cómo vas; no es un certificado oficial.</p>'
- +L.map(function(l,i){const open=i<=c.lvl,r=X[l.id];return '<button class="agrow'+(open&&!c.passed[i]?" main":"")+'" '+(open?'onclick="agxStart('+i+')"':'onclick="toast(\'Aprueba antes el nivel anterior 🔒\',false,1500)" style="opacity:.55"')+'><span class="i">'+(open?l.ic:"🔒")+'</span><span><b>'+l.nm+(c.passed[i]?" ✓":"")+'</b><small>'+(r?"Último: "+r.pct+"%":"17 preguntas, unos 8 minutos")+'</small></span><span class="g">›</span></button>';}).join(""));}
+ render(topbar("screenAgentTalk()")+'<h2 style="margin-bottom:4px">📝 Ensayos de '+agLN()+'</h2><p class="'+(teen?"mut":"")+'" style="margin-bottom:12px;line-height:1.5">Gramática, lectura, escucha y '+(micAvailable()?"habla":"orden de frases")+'. Sirven para practicar: el nivel solo lo confirma el examen de suficiencia.</p>'
+ +'<button class="agrow main" onclick="screenSx(&quot;'+(agDe()?AG_LG:"en")+'&quot;)"><span class="i">🏅</span><span><b>Mi nivel de '+agLN()+'</b><small>Examen de suficiencia y controles</small></span><span class="g">›</span></button>'
+ +L.map(function(l,i){const open=true,r=X[l.id];return '<button class="agrow'+""+'" '+(open?'onclick="agxStart('+i+')"':'onclick="toast(\'Aprueba antes el nivel anterior 🔒\',false,1500)" style="opacity:.55"')+'><span class="i">'+(open?l.ic:"🔒")+'</span><span><b>'+l.nm+'</b><small>'+(r?"Último: "+r.pct+"%":"17 preguntas, unos 8 minutos")+'</small></span><span class="g">›</span></button>';}).join(""));}
 function agxStart(i){agTheme();const id=CEFR[i].id,X=(agDe()?agP().ex:AGX)[id],mic=micAvailable(),Q=[];
  shuffled((agDe()?agP().bank:CEFR_BANK)[id]).slice(0,6).forEach(function(q){Q.push({k:"g",why:q.why,q:q.q,ops:shuffled(q.ops),r:q.ops[q.a]});});
  X.r[1].forEach(function(q){Q.push({k:"r",t:X.r[0],q:q[0],ops:shuffled(q[1]),r:q[1][0]});});
  X.l.forEach(function(q){Q.push({k:"l",au:q[0],q:q[1],ops:shuffled(q[2]),r:q[2][0]});});
  X.s.forEach(function(s){Q.push(mic?{k:"s",say:s,q:"Lee en voz alta:"}:{k:"o",say:s,q:"Escucha y ordena la frase:"});});
- agtFrame("agxMenu()");agOpen("agBox",{ch:agSt().ch,scene:CEFR[i].ic,title:"Examen "+id});AGXs={i:i,id:id,Q:Q,n:0,ok:{g:0,r:0,l:0,s:0},tot:{g:6,r:4,l:4,s:3},bad:[]};agxQ();}
+ agtFrame("agxMenu()");agOpen("agBox",{ch:agSt().ch,scene:CEFR[i].ic,title:"Ensayo "+id});AGXs={i:i,id:id,Q:Q,n:0,ok:{g:0,r:0,l:0,s:0},tot:{g:6,r:4,l:4,s:3},bad:[]};agxQ();}
 function agxQ(){const T=AGXs,q=T.Q[T.n],e=document.getElementById("agCtl");if(!q)return agxEnd();T.lock=false;T.plays=0;T.tries=0;T.t0=Date.now();AGS.prog=T.n/T.Q.length;AGS.mood="calm";AGS.angT=0;agtW("");agtFb("");
  const ops=q.ops?q.ops.map(function(o,i){return '<button class="agchoice" onclick="agxA('+i+')"><b>'+esc(o)+'</b></button>';}).join(""):"";
  if(q.k==="g"){agText(q.q.replace(/___/g,"____"),"en");e.innerHTML=ops;agHush();}
@@ -131,10 +132,10 @@ function agxNext(ok){const T=AGXs;if(!T||T.lock)return;T.lock=true;const q=T.Q[T
 function agxEnd(){const T=AGXs,mic=micAvailable(),K=[["g","✍️","Gramática",agDe()?"agdStart('"+agP().gk+"')":"enhGrammar()"],["r","📖","Lectura","agsMenu()"],["l","👂","Escucha","agpEar()"],["s",mic?"🎤":"🧩",mic?"Habla":"Orden de frases","agpMenu()"]],teen=agTeen();
  const sum=T.ok.g+T.ok.r+T.ok.l+T.ok.s,pct=Math.round(sum/T.Q.length*100),c=agxC(),pass=pct>=80,a=agSt(),p=prof();
  const pc=function(k){return Math.round(T.ok[k]/T.tot[k]*100);},weak=K.slice().sort(function(x,y){return pc(x[0])-pc(y[0]);})[0];
- a.exam=a.exam||{};a.exam[T.id]={pct:pct,d:todayStr(),g:pc("g"),r:pc("r"),l:pc("l"),s:pc("s")};c.best["ex"+T.i]=Math.max(c.best["ex"+T.i]||0,pct);if(pass){c.passed[T.i]=true;if(T.i+1<agxN()&&c.lvl<T.i+1)c.lvl=T.i+1;}
+ a.exam=a.exam||{};a.exam[T.id]={pct:pct,d:todayStr(),g:pc("g"),r:pc("r"),l:pc("l"),s:pc("s")};c.best["ex"+T.i]=Math.max(c.best["ex"+T.i]||0,pct);
  p.coins+=pass?30:10;p.xp+=pass?50:20;agStreak();save();if(pass){sWIN();confetti(34);}
  agCleanup();AGXs=null;agTheme();
- render(topbar("agxMenu()")+'<div class="card endcard">'+agPic(a.ch,110,pass?0:.4)+'<h2>'+T.id+': '+pct+'%</h2><p style="margin-bottom:12px">'+(pass?"¡Aprobado! "+(T.i+1<agxN()&&(teen||T.i<1)?"Se abrió "+CEFR[T.i+1].id+".":""):"Se aprueba con 80%. Ya sabes qué reforzar.")+'</p>'
+ render(topbar("agxMenu()")+'<div class="card endcard">'+agPic(a.ch,110,pass?0:.4)+'<h2>'+T.id+': '+pct+'%</h2><p style="margin-bottom:12px">'+(pass?"¡Muy buen ensayo! El examen de suficiencia es el que confirma tu nivel.":"Ya sabes qué reforzar.")+'</p>'
  +K.map(function(k){const v=pc(k[0]);return '<div class="agbar"><span>'+k[1]+' '+k[2]+'</span><i><u style="width:'+v+'%;background:'+(v>=80?"#22C55E":v>=50?"#F59E0B":"#EF4444")+'"></u></i><b>'+v+'%</b></div>';}).join("")
  +(T.bad.length?'<details style="text-align:left;margin:12px 0"><summary style="cursor:pointer;font-weight:700">Ver mis '+T.bad.length+' errores</summary>'+T.bad.map(function(q){return '<div style="margin-top:8px;line-height:1.5">'+(q.k==="l"?'🔊 «'+esc(q.au)+'»<br>':'')+esc(q.say||q.q)+(q.r?'<br><b style="color:#22C55E">'+esc(q.r)+'</b>':'')+(q.why?'<br><small>'+esc(q.why)+'</small>':'')+'</div>';}).join("")+'</details>':'')
  +(pc(weak[0])<100?'<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="'+(weak[0]==="g"&&!teen?"screenAgentTalk()":weak[3])+'">Practicar '+weak[2].toLowerCase()+'</button>':'')+'<button class="'+agBtn("white")+'" style="text-align:center" onclick="agxMenu()">Volver</button></div>');agPortraits();}

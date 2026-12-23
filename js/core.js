@@ -1,5 +1,5 @@
 "use strict";
-const APP_VERSION="13.11.1"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
+const APP_VERSION="13.12.0"; /* sincronizar con el ?v= de index.html y VERSION de sw.js en cada release */
 /* ============ ESTADO ============ */
 const DEFAULT_STATE={pin:"1234",geminiKey:"",groqKey:"",
  profiles:{
@@ -177,7 +177,9 @@ function geminiTTS(text,onEnd,seq){
 }
 function speakEN(text,onEnd){
  if(muted()){if(onEnd)onEnd();return;}
- if(S.geminiKey){geminiTTS(text,onEnd).then(ok=>{if(!ok)speakENDevice(text,onEnd);});return;}
+ /* la voz inglesa del aparato es inmediata y no gasta cuota. Gemini entra si no hay voz inglesa o si el texto es largo; siempre se le dice el idioma: una palabra suelta («name») la leía en español */
+ const my=++SPEAK_SEQ;text=String(text).replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu," ").trim();
+ if(S.geminiKey&&(!pickEnVoice()||text.length>90)){geminiTTS("Say in clear, natural American English, at a calm pace: "+text,onEnd,my).then(ok=>{if(!ok&&my===SPEAK_SEQ)speakENDevice(text,onEnd);});return;}
  speakENDevice(text,onEnd);}
 function speakENDevice(text,onEnd){
  if(!("speechSynthesis"in window)){toast("🔇 Tu navegador no tiene voz. Prueba en Chrome.",false,2000);if(onEnd)onEnd();return;}
@@ -185,6 +187,7 @@ function speakENDevice(text,onEnd){
  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;u.pitch=1.0;
  const v=pickEnVoice();
  if(v){u.voice=v;u.lang=v.lang;} // usa el idioma real de la voz inglesa
+ else{const lt=pickLatinVoice(),se=lt&&typeof snSe==="function"&&snSe(text,prof()&&prof().name);if(se){u.text=se;u.voice=lt;u.lang=lt.lang;}} // sin voz inglesa: la voz española lee «néim», no «na-me»
  if(onEnd)u.onend=onEnd;
  window.speechSynthesis.speak(u);}
 function pickLatinVoice(){
@@ -221,11 +224,13 @@ function speechText(t){
 function speakFast(text,onEnd){
  if(muted()){if(onEnd)onEnd();return;}
  SPEAK_SEQ++;LAST_SPEAK_T=Date.now();stopGemAudio();
+ if(typeof snTieneEn==="function"&&snTieneEn(text))return snMix(text,false,onEnd);
  text=speechText(text);if(!text){if(onEnd)onEnd();return;}
  speakESDevice(text,onEnd);}
 function speakES(text,onEnd){
  if(muted()){if(onEnd)onEnd();return;}
  const my=++SPEAK_SEQ;LAST_SPEAK_T=Date.now();
+ if(typeof snTieneEn==="function"&&snTieneEn(text))return snMix(text,false,onEnd);/* lo inglés, con voz inglesa */
  text=speechText(text);if(!text){if(onEnd)onEnd();return;}
  // con clave de Gemini, voz premium para textos cortos (preguntas, instrucciones, frases).
  // los cuentos largos usan la voz del dispositivo para no gastar cuota.
@@ -247,7 +252,8 @@ function pickVoiceFor(prefix){
  return list.find(x=>NATURAL.test(x.name))||list[0]||null;}
 function speakLang(langId,text,onEnd){
  if(muted()){if(onEnd)onEnd();return;}
- if(S.geminiKey){geminiTTS(text,onEnd).then(ok=>{if(!ok)speakLangDevice(langId,text,onEnd);});return;}
+ const my=++SPEAK_SEQ,ing={en:"American English",de:"German",pt:"Brazilian Portuguese",it:"Italian"}[langId];
+ if(S.geminiKey&&(!pickVoiceFor(langId)||String(text).length>90)){geminiTTS((ing?"Say in clear, natural "+ing+", at a calm pace: ":"")+text,onEnd,my).then(ok=>{if(!ok&&my===SPEAK_SEQ)speakLangDevice(langId,text,onEnd);});return;}
  speakLangDevice(langId,text,onEnd);}
 function speakLangDevice(langId,text,onEnd){
  if(!("speechSynthesis"in window)){toast("🔇 Tu navegador no tiene voz. Prueba en Chrome.",false,2000);if(onEnd)onEnd();return;}
@@ -465,7 +471,7 @@ async function buildChallenges(topicKey,n){
   if(f.a===-1&&f.fixAns!==undefined)f.a=f.ops.indexOf(f.fixAns);
   out.push(f);}
  return out;}
-function firstEnWord(q){const m=q.match(/"([A-Za-z]+)"/);return m?m[1]:null;}
+function firstEnWord(q){const m=q.match(/["“«‘']([A-Za-z][A-Za-z' ]{0,40})["”»’']/);return m&&!/c[oó]mo se (dice|escribe)/i.test(q)?m[1].trim():null;}
 
 /* ============ GAMIFICACIÓN ============ */
 function touchDay(){const p=prof(),t=todayStr();

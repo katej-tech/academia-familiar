@@ -71,7 +71,7 @@ function agQ(s){return jsStr(s).replace(/"/g,"&quot;");}
 let AGV={run:0};
 function agHush(){AGV.run++;if(AGV.gem){AGV.gem=false;SPEAK_SEQ++;}clearTimeout(AGV.tm);try{window.speechSynthesis.cancel();}catch(e){}if(typeof stopGemAudio==="function")stopGemAudio();if(AGS)AGS.talk=false;}
 function agSay(list,done,opt){
- agHush();const run=AGV.run;opt=opt||{};list=(list||[]).filter(function(x){return x&&x[1];});LAST_SPEAK_T=Date.now();
+ agHush();const run=AGV.run;opt=opt||{};AGV.sv=false;list=(list||[]).filter(function(x){return x&&x[1];});LAST_SPEAK_T=Date.now();
  const ch=AG_CHARS[(AGS&&AGS.ch)||"globo"]||AG_CHARS.globo;let i=0;
  const next=function(){if(run!==AGV.run)return;
   if(i>=list.length){if(AGS)AGS.talk=false;if(done)done();return;}
@@ -79,18 +79,22 @@ function agSay(list,done,opt){
   if(!txt)return next();
   let ended=false;const fin=function(){if(ended||run!==AGV.run)return;ended=true;clearTimeout(AGV.tm);setTimeout(next,120);};
   if(AGS){AGS.talk=true;AGS.sayLang=it[0];}
-  if(muted()||!("speechSynthesis"in window)){AGV.tm=setTimeout(fin,opt.read?600+txt.length*opt.read:Math.min(1200,300+txt.length*12));return;}
+  if(muted()&&!opt.force||!("speechSynthesis"in window)){AGV.tm=setTimeout(fin,opt.read?600+txt.length*opt.read:Math.min(1200,300+txt.length*12));return;}
   const u=new SpeechSynthesisUtterance(txt),de=it[0]==="en"&&agDe(),v=de?pickVoiceFor(AG_LG):it[0]==="en"?pickEnVoice():pickLatinVoice();
   u.lang=v?v.lang:(de?agP().bcp:it[0]==="en"?"en-US":"es-419");if(v)u.voice=v;
   const ang=AGS?AGS.angT:0;
   u.pitch=Math.max(.5,Math.min(1.9,it[0]==="en"&&opt.model?1:ch.pitch+(it[0]==="es"?ang*.35:0)));
   u.rate=(it[2]||(it[0]==="en"?(agTeen()?.9:.8):ch.rate+ang*.12));
+  if(it[3]&&typeof sxVoz==="function"){const q=sxVoz(it[3].m);if(q.v){u.voice=q.v;u.lang=q.v.lang;}u.pitch=q.p;}
   if(opt.rate)u.rate=opt.rate;if(opt.pitch)u.pitch=opt.pitch;if(opt.onword)u.onboundary=function(e){if(run===AGV.run&&e&&e.charIndex!=null)opt.onword(e.charIndex/Math.max(1,txt.length));};
   u.onend=fin;u.onerror=fin;
   AGV.tm=setTimeout(fin,1800+txt.length*150/Math.min(1,u.rate)); /* algunos teléfonos no avisan el final */
-  AGV.u=u;const dev=function(){try{window.speechSynthesis.speak(u);}catch(e){fin();}};
+  AGV.u=u;const dev=function(){
+   if(it[0]==="en"&&!v&&VOICES.length){if(opt.force){AGV.sv=true;return fin();}/* examen: sin voz real no se lee con voz española */
+    const lt=!de&&typeof snSe==="function"&&pickLatinVoice(),se=lt&&snSe(txt,prof()&&prof().name);if(se){u.text=se;u.voice=lt;u.lang=lt.lang;}}/* «name» → «néim» */
+   try{window.speechSynthesis.speak(u);}catch(e){fin();}};
   /* idioma sin voz instalada: usa la voz de Gemini del curso de idiomas, si hay clave */
-  if(de&&!v&&S.geminiKey){AGV.gem=true;geminiTTS(txt,fin,++SPEAK_SEQ).then(function(ok){if(!ok&&run===AGV.run)dev();});}else dev();};
+  if(it[0]==="en"&&!v&&S.geminiKey){AGV.gem=true;clearTimeout(AGV.tm);AGV.tm=setTimeout(fin,15000+txt.length*150);geminiTTS("Say in clear, natural "+(de?agP().eng:"American English")+", at a calm pace: "+txt,fin,++SPEAK_SEQ).then(function(ok){if(!ok&&run===AGV.run)dev();});}else dev();};
  setTimeout(next,40);}
 /* fórmulas de física y química en palabras: unidades, exponentes, cargas, subíndices y flechas */
 function agSciSpeech(s){const D=function(m){return m.split("").map(function(c){const i="⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c);return i>=0?i:"₀₁₂₃₄₅₆₇₈₉".indexOf(c);}).join("");};
