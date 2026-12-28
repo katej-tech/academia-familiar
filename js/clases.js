@@ -138,12 +138,15 @@ function clCut(s){const P=s.split(/(?<=[.?!:])\s+(?=[A-ZÁÉÍÓÚÑ¿¡0-9√(]
 /* ---------- reproductor ---------- */
 let CLS=null;
 function clStart(id){const t=mgById(id);if(!t)return;agTheme();if(typeof stopGames==="function")stopGames();CLS={id:id,t:t,L:clSteps(id),i:0,k:0,miss:0};clDraw();}
+/* pizarra en las clases de matemáticas (pedido 28-dic-2026: «acá faltó la pizarra»), igual que en el quiz y el profe de mate */
+function clMath(){const C=CLS;return !!(C&&C.t&&typeof openBoard==="function"&&typeof MG_AR!=="undefined"&&MG_AR[C.t.a]&&MG_AR[C.t.a].m==="MA");}
+function clBoard(){const C=CLS;if(!C)return;const s=C.L[C.i]||{},t=s.q?s.q.q:s.x||s.h||"";openBoard({q:String(t).replace(/[^0-9+\-−×÷ ]/g,"").replace(/\s+/g," ").trim()});}
 function clDraw(){const C=CLS;if(!C)return;const s=C.L[C.i],n=C.L.length,last=C.i===n-1,B=agBtn("white"),M=agBtn("green","acc"),st=' style="text-align:center"';agHush();
  let h='<div class="clbar"><i><u style="width:'+Math.round((C.i+1)/n*100)+'%"></u></i><span>'+(C.i+1)+' / '+n+'</span></div>';
  if(s.q){if(!s.o)s.o=shuffled(s.q.ops.map(function(_,i){return i;}));h+='<div class="mgnote clq"><p><small>¿Vamos bien? No pone nota</small><b>'+esc(s.q.q)+'</b></p></div>'+(s.q.fig?eqFigHTML(s.q.fig):'')+s.o.map(function(k,i){return '<button class="agchoice eqo" id="clo'+i+'" onclick="clAns('+i+')"><b class="eql">'+"ABCD"[i]+'</b><span>'+esc(s.q.ops[k])+'</span></button>';}).join("")+'<div id="clFb" role="status"></div>';}
  else if(s.x){h+='<div class="mgnote clx"><p><small>Lo hacemos juntos</small><b>'+esc(s.x)+'</b></p><ol>'+s.s.slice(0,C.k+1).map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol></div><div id="clFb" role="status"></div>'+(C.k<s.s.length-1?'<button class="'+M+'"'+st+' onclick="CLS.k++;clDraw()">Siguiente paso ↓</button>':clNextBtn(last));}
  else h+='<div class="mgnote"><canvas id="clCv" aria-hidden="true"></canvas><h3>'+esc(s.h)+'</h3><p>'+esc(s.p)+'</p></div><div id="clFb" role="status"></div>'+clNextBtn(last);
- h+='<div class="agtools">'+(C.i?'<button onclick="clGo(-1)">← Atrás</button>':'')+'<button onclick="clSay()">🔊 Repetir</button><button id="clHb" onclick="clHelp()">🙋 No entendí</button></div>';
+ h+='<div class="agtools">'+(C.i?'<button onclick="clGo(-1)">← Atrás</button>':'')+'<button onclick="clSay()">🔊 Repetir</button>'+(clMath()?'<button onclick="clBoard()">✏️ Mi pizarra</button>':'')+'<button id="clHb" onclick="clHelp()">🙋 No entendí</button></div>';
  render(topbar("mgTopic('"+C.id+"')")+'<h2 class="clh">'+C.t.ic+' '+esc(C.t.nm)+'</h2>'+h);if(s.q&&s.q.fig)eqFigDraw(s.q.fig);clCanvas(s);clSay();}
 function clNextBtn(last){return '<button class="'+agBtn("green","acc")+'" style="text-align:center" onclick="clGo(1)">'+(last?"Terminar la clase →":"Entendí, sigamos →")+'</button>';}
 function clCanvas(s){const cv=document.getElementById("clCv");if(!cv)return;const W=520,H=320,v={id:CLS.id,c:MG_AR[CLS.t.a].c,sc:[[s.v,s.p]]},c=cv.getContext("2d"),t0=performance.now();cv.width=W;cv.height=H;const f=function(n){if(!document.body.contains(cv))return;const t=Math.max(0,(n-t0)/1000);/* el primer cuadro puede venir de antes de t0 */c.clearRect(0,0,W,H);shPaint(c,W,H,v,0,t,{cap:false});if(t<7)requestAnimationFrame(f);};requestAnimationFrame(f);}

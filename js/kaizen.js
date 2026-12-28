@@ -121,7 +121,7 @@ function screenKzLock(fn,fin,x){KZ.fn=fn||KZ.fn;kzZona(0);setTheme("kid");if(typ
 function screenKzPlLock(fin,x){kzZona(0);setTheme("kid");if(typeof stopGames==="function")stopGames();const l=kzLeft();
  const h=fin?"Se acabó el tiempo de planetas":"Planetas: listo por hoy",t=(x?x+" ":"")+"Mañana hay más. Hoy puedes atrapar planetas y estrellas resolviendo retos en la Expedición.";
  render(topbar("screenKidMap()")+'<div class="card center"><div style="font-size:3rem">🪐</div><h2 style="margin-bottom:6px">'+h+'</h2><p style="font-size:1.1rem">'+t+'</p></div>'
- +(typeof screenExpedicion==="function"?'<button class="kbtn green" onclick="screenExpedicion()">🌠 Ir a la Expedición</button>':'')
+ +(typeof screenExpedicion==="function"?'<button class="kbtn green" onclick="screenExpedicion()">🏝️ Ir a Isla Brillante</button>':'')
  +(l>0?'<button class="kbtn white" onclick="screenKzPlay()">🎮 Otro juego del recreo: '+kzT(l)+'</button>':'')
  +'<button class="kbtn white" onclick="screenKidMap()">Volver al inicio</button>');speakES(h+". "+t);}
 /* permiso de un adulto: con PIN en este aparato, o desde su panel */
