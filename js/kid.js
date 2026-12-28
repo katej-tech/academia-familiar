@@ -99,6 +99,7 @@ function screenKidMap(){setTheme("kid");if(typeof stopGames==="function")stopGam
  render(topbar("screenStart()")
  +(typeof kidHeroHTML==="function"?kidHeroHTML():'<div class="card"><h1 class="title">¡Hola, '+esc(p.name)+'!</h1></div>')
  +(typeof examHubCardHTML==="function"?examHubCardHTML():"")
+ +(typeof expHomeHTML==="function"&&!(typeof examLocked==="function"&&examLocked())?expHomeHTML():"")
  +(typeof examLocked==="function"&&examLocked()?"":typeof kzOn==="function"&&kzOn()?kzHomeHTML()+mgHomeHTML():(typeof mgHomeHTML==="function"?mgHomeHTML():"")+(typeof kidNextStepHTML==="function"?kidNextStepHTML():"")+(typeof esHomeHTML==="function"?esHomeHTML():"")+(typeof screenGrado2==="function"?'<button class="nextstep" style="background:linear-gradient(135deg,#10B981,#3B82F6);box-shadow:0 12px 26px rgba(59,130,246,.32)" onclick="screenGrado2()"><span class="ns-ic">🎓</span><span><b>'+kidRuta()+'</b><span class="s">La ruta del año, periodo por periodo</span></span><span class="go">▶</span></button>':"")+(typeof dailyPathCardHTML==="function"?dailyPathCardHTML():"")+missionsHTML())
  +(typeof screenAgentTalk==="function"&&!(typeof examLocked==="function"&&examLocked())?'<div class="agduo"><button onclick="screenAgentTalk()">'+agPic(agSt().ch,86,.9)+'<b>Habla con '+AG_CHARS[agSt().ch].nm+'</b><small>en inglés</small></button><button onclick="screenAgentMath()">'+agPic("magma",86,.9)+'<b>Profe Magma</b><small>matemáticas</small></button></div>':"")
  +hubApps());
@@ -124,6 +125,7 @@ function hubApps(){
  html+='<div class="appgrid">'
   +(typeof screenExam==="function"?appIcon("screenExam()","📝","Examen","linear-gradient(160deg,#C084FC,#7C3AED)",{badge:(typeof examProgress==="function"&&examProgress().m<examProgress().t)?(examProgress().t-examProgress().m):0}):"")
   +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓",kidRuta(),"linear-gradient(160deg,#34D399,#2563EB)"):"")
+  +(typeof screenExpedicion==="function"?appIcon("screenExpedicion()","🌠","Expedición","linear-gradient(160deg,#F472B6,#4338CA)"):"")
   +(typeof screenGalaxia==="function"?appIcon("screenGalaxia()","🪐","Rescate galáctico","linear-gradient(160deg,#A78BFA,#1E1B4B)"):"")
   +(typeof screenKidMath==="function"?appIcon("screenKidMath()","🔢","Mate del cole","linear-gradient(160deg,#FDE047,#F59E0B)"):"")
   +'</div>';
