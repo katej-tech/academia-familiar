@@ -7,6 +7,9 @@
    como imagen (I.sprite). Los combates y las caritas de los diálogos usan el modelo animado (I.live,
    I.portrait). Un solo contexto WebGL para todo. Si el aparato no tiene WebGL, la isla usa los dibujos
    de antes (window.ISLA3D queda sin ready).
+   v13.18: también los animales salvajes de la selva y del mar (mariposa, hormiga, rana dorada, mono aullador,
+   oso de anteojos, jaguar, cóndor, pez payaso, cangrejo, pez globo, langosta, pulpo, delfín, tiburón ballena y
+   ballena jorobada), para los combates y para cuando acompañan al héroe.
    Todo es ORIGINAL y hecho con código: no hay modelos ni dibujos de otros. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js";
 
@@ -246,6 +249,169 @@ function buildOwl(){const g=new THREE.Group(),b=grp(g,0,.5,0);const fe="#8B5E3C"
  const anim=function(t,act){b.rotation.z=Math.sin(t*1.6)*.04;b.rotation.y=Math.sin(t*.5)*.25;wings.forEach(function(W,i){W.rotation.z=(i?1:-1)*(.12+(act?Math.max(0,Math.sin(t*12))*.8:0));});};
  return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1.05};}
 const CB={guacamaya:buildMacaw,tortuga:buildTurtle,perezoso:buildSloth,__buho:buildOwl};
+/* ---------- v13.18: ANIMALES SALVAJES EN 3D (mismo estilo caricatura) ---------- */
+function spotTex(base,spot,kind){const c=document.createElement("canvas");c.width=256;c.height=128;const x=c.getContext("2d");x.fillStyle=base;x.fillRect(0,0,256,128);
+ let sd=7;const rnd=function(){sd=(sd*9301+49297)%233280;return sd/233280;};
+ for(let i=0;i<(kind==="ros"?46:70);i++){const cx=rnd()*256,cy=10+rnd()*108,r=kind==="ros"?5+rnd()*5:2+rnd()*3.2;
+  if(kind==="ros"){x.strokeStyle=spot;x.lineWidth=3;x.beginPath();for(let k=0;k<4;k++){const a=k*1.6+rnd();x.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);x.arc(cx,cy,r,a,a+1);}x.stroke();x.fillStyle="rgba(150,90,20,.35)";x.beginPath();x.arc(cx,cy,r*.5,0,Math.PI*2);x.fill();}
+  else{x.fillStyle=spot;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();}}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=THREE.RepeatWrapping;return t;}
+const TXC={};
+function texM(g,key,base,spot,kind,o){o=o||{};const tx=TXC[key]||(TXC[key]=spotTex(base,spot,kind));const mesh=new THREE.Mesh(g,new THREE.MeshToonMaterial({map:tx,gradientMap:GRAD}));mesh.add(new THREE.Mesh(g,outl((o.ol||.016)/(o.s||1))));return mesh;}
+function legs4(b,col,y,xs,zs,len,r){const L=[];for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const l=grp(b,sx*xs,y,sz*zs);l.add(put(m(cap(r,len),col,{ol:.01}),0,-len*.6,0));L.push(l);}return L;}
+function antenna(p,x,y,z,len,col,tip){for(const sx of[-1,1]){const a=grp(p,sx*x,y,z);a.rotation.z=-sx*.35;a.rotation.x=-.35;a.add(put(m(cap(.012,len),col,{ol:0}),0,len*.55,0));a.add(put(m(sph(.035,12,10),tip||col,{ol:.006}),0,len*1.1,0));}}
+function wrapYaw(fn){return function(){const r=fn();if(r.yaw){const inner=r.g;const o=new THREE.Group();o.add(inner);inner.rotation.y=r.yaw;r.g=o;}return r;};}
+
+function buildButterfly(){const g=new THREE.Group(),b=grp(g,0,.55,0);
+ b.add(put(m(cap(.06,.32),"#3B2A4F",{ol:.01}),0,0,0));
+ const hd=grp(b,0,.26,.04);hd.add(put(m(sph(.12,24,18),"#4C3A63"),0,0,0));const eyes=creatureEyes(hd,.055,.02,.09,.045,"#1F2937",.4);mouth(hd,-.05,.11,.03,{flat:1,c:"#22183A"});
+ antenna(hd,.04,.08,0,.2,"#3B2A4F","#F97316");
+ const wings=[];for(const sx of[-1,1]){const W=grp(b,sx*.04,.04,-.02);
+  const up=put(m(sph(.3,24,16),"#F97316",{ol:.012,s:.4}),sx*.28,.14,0,1,1,.12);up.rotation.z=sx*-.35;W.add(up);
+  W.add(put(m(sph(.12,16,12),"#FDE047",{ol:0}),sx*.34,.2,.04,1,1,.1));W.add(put(m(sph(.06,12,10),"#1E3A8A",{ol:0}),sx*.44,.32,.045,1,1,.1));
+  const lo=put(m(sph(.2,20,14),"#FB923C",{ol:.012,s:.4}),sx*.2,-.16,-.01,1,1.15,.12);lo.rotation.z=sx*.4;W.add(lo);
+  W.add(put(m(sph(.06,12,10),"#FFFFFF",{ol:0}),sx*.22,-.2,.03,1,1,.15));wings.push(W);}
+ const anim=function(t,act){b.position.y=.55+Math.sin(t*2.2)*.04;wings.forEach(function(W,i){W.rotation.y=(i?-1:1)*(.25+Math.abs(Math.sin(t*(act?14:3)))*(act?1.1:.55));});hd.rotation.z=Math.sin(t*1.2)*.08;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1,f:1.1};}
+function buildAnt(){const g=new THREE.Group(),b=grp(g,0,.32,0);const c="#B4381F",c2="#8E2A16";
+ b.add(put(m(sph(.2,24,18),c2,{s:.9}),0,.02,-.3,1,.9,1.2));b.add(put(m(sph(.1,16,12),c),0,.04,-.02,1,.9,1.2));
+ const hd=grp(b,0,.2,.2);hd.add(put(m(sph(.19,26,20),c),0,0,0,1,.95,1));const eyes=creatureEyes(hd,.08,.04,.15,.06,"#111827",.35);mouth(hd,-.07,.17,.05,{});blush(hd,.13,-.03,.13,.03);
+ antenna(hd,.07,.14,.02,.26,c2,"#F59E0B");
+ for(const sx of[-1,1])hd.add(put(m(cap(.02,.06),c2,{ol:.006}),sx*.05,-.14,.14).rotateZ(sx*.6));
+ const L=[];for(let i=0;i<3;i++)for(const sx of[-1,1]){const l=grp(b,sx*.06,0,.06-i*.13);l.rotation.z=sx*1.0;l.rotation.y=(i-1)*.5*sx;l.add(put(m(cap(.022,.24),c2,{ol:.008}),0,-.15,0));L.push(l);}
+ const anim=function(t,act){b.position.y=.32+Math.abs(Math.sin(t*(act?12:3)))*.02;L.forEach(function(l,i){l.rotation.x=Math.sin(t*(act?14:3)+i)*.25;});hd.rotation.y=Math.sin(t*.9)*.25;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.85,f:1.2};}
+function buildFrog(){const g=new THREE.Group(),b=grp(g,0,.3,0);const c="#F5B819",c2="#E39A0B";
+ b.add(put(m(sph(.34,30,22),c,{s:.8}),0,0,0,1.1,.75,1));b.add(put(m(sph(.26,22,16),"#FDE68A",{ol:0}),0,-.06,.14,1,.7,.7));
+ const eyes=grp(b,0,0,0);for(const sx of[-1,1]){const k=put(m(sph(.12,20,16),c),sx*.16,.22,.12);b.add(k);eye(eyes,sx*.16,.25,.2,.085,"#111827",{ry:sx*.3});}
+ mouth(b,.04,.33,.14,{flat:1,c:"#7A2433"});blush(b,.24,.06,.24,.04);
+ for(let i=0;i<5;i++)b.add(put(m(sph(.035,10,8),"#111827",{ol:0}),-.2+i*.1,.2+((i%2)*.05),-.15-(i%3)*.06,1,.5,1));
+ const legs=[];for(const sx of[-1,1]){const f=grp(b,sx*.3,-.14,.16);f.add(put(m(sph(.1,16,12),c2,{ol:.01}),0,0,.04,1.2,.5,1.4));legs.push(f);const h=grp(b,sx*.32,-.1,-.18);h.add(put(m(sph(.16,18,14),c2,{ol:.01}),0,0,0,.9,.6,1.3));legs.push(h);}
+ const anim=function(t,act){const j=act?Math.max(0,Math.sin(t*10))*.25:Math.max(0,Math.sin(t*1.6))*.015;b.position.y=.3+j;b.scale.y=1+Math.sin(t*3)*.03;eyes.rotation.z=Math.sin(t*.8)*.05;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.85};}
+function buildMonkey(){const g=new THREE.Group(),b=grp(g,0,.52,0);const fur="#A5421A",fur2="#7C2D12",face="#7A5440";
+ b.add(put(m(sph(.3,28,22),fur,{s:.9}),0,0,0,1,1.15,.9));
+ const hd=grp(b,0,.42,.04);hd.add(put(m(sph(.26,28,22),fur),0,0,0));
+ for(let i=0;i<7;i++){const a=-1.2+i*.4;hd.add(put(m(sph(.07,10,8),fur2,{ol:.008}),Math.sin(a)*.22,.2+Math.cos(a)*.04,-.04));}
+ hd.add(put(m(sph(.2,24,18),face,{ol:.008}),0,-.04,.12,1,.95,.7));hd.add(put(m(sph(.12,18,14),"#9C735C",{ol:.008}),0,-.12,.22,1.2,.8,.8));
+ for(const sx of[-1,1])hd.add(put(m(sph(.08,14,10),fur2,{ol:.01}),sx*.27,.02,0,.6,1,.8));
+ const eyes=creatureEyes(hd,.08,.03,.22,.055,"#3F2A1D",.3);hd.add(put(m(sph(.025,10,8),"#1A0F0A",{ol:0}),0,-.08,.31));mouth(hd,-.18,.27,.07,{});
+ const arms=[];for(const sx of[-1,1]){const A=grp(b,sx*.26,.16,.04);A.add(put(m(cap(.06,.32),fur,{ol:.01}),0,-.2,0));A.add(put(m(sph(.06,12,10),face,{ol:.008}),0,-.4,0));A.rotation.z=sx*.45;arms.push(A);}
+ for(const sx of[-1,1])b.add(put(m(cap(.07,.14),fur,{ol:.01}),sx*.14,-.38,.04));
+ const tail=grp(b,0,-.2,-.24);for(let i=0;i<7;i++){const a=i*.45;tail.add(put(m(sph(.045,12,10),fur,{ol:.008}),0,Math.sin(a)*.18-i*.01,-Math.cos(a)*.18-i*.03));}
+ const anim=function(t,act){b.position.y=.52+Math.abs(Math.sin(t*(act?9:2)))*(act?.08:.015);arms.forEach(function(A,i){A.rotation.z=(i?1:-1)*(.45+(act?Math.max(0,Math.sin(t*9+i*3))*2.2:Math.sin(t*1.5+i)*.1));});hd.rotation.z=Math.sin(t*1.1)*.1;tail.rotation.x=Math.sin(t*1.4)*.2;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1.1};}
+function buildBear(){const g=new THREE.Group(),b=grp(g,0,.5,0);const fur="#1F1A17",c="#E8D8B0";
+ b.add(put(m(sph(.36,30,22),fur,{s:.9}),0,0,0,1,1.05,.92));b.add(put(m(sph(.22,20,16),"#3A302A",{ol:0}),0,-.08,.22,1,1.1,.5));
+ b.add(put(m(sph(.13,18,14),c,{ol:0}),0,.22,.27,1.4,.6,.5));
+ const hd=grp(b,0,.44,.06);hd.add(put(m(sph(.27,30,22),fur),0,0,0,1.05,.95,.95));
+ for(const sx of[-1,1]){hd.add(put(m(sph(.08,14,12),fur,{ol:.01}),sx*.2,.2,-.02));hd.add(put(m(sph(.045,12,10),"#4A3F37",{ol:0}),sx*.2,.2,.03,1,1,.5));}
+ for(const sx of[-1,1]){const r=put(m(tor(.075,.022,Math.PI*2,20),c,{ol:0}),sx*.1,.04,.23);r.rotation.y=sx*.3;hd.add(r);}
+ hd.add(put(m(sph(.12,18,14),c,{ol:.008}),0,-.08,.2,1.2,.85,.9));hd.add(put(m(sph(.04,12,10),"#111",{ol:0}),0,-.04,.31,1.4,1,1));
+ const eyes=creatureEyes(hd,.1,.04,.24,.05,"#3F2A1D",.3);mouth(hd,-.15,.27,.06,{});
+ const arms=[];for(const sx of[-1,1]){const A=grp(b,sx*.3,.1,.06);A.add(put(m(cap(.09,.22),fur,{ol:.012}),0,-.15,0));A.rotation.z=sx*.35;arms.push(A);}
+ for(const sx of[-1,1])b.add(put(m(cap(.1,.1),fur,{ol:.012}),sx*.17,-.36,.06));
+ const anim=function(t,act){b.rotation.z=Math.sin(t*1.3)*.04;hd.rotation.y=Math.sin(t*.7)*.18;arms.forEach(function(A,i){A.rotation.z=(i?1:-1)*(.35+(act?Math.max(0,Math.sin(t*8))*1.3:0));A.rotation.x=act?-Math.max(0,Math.sin(t*8))*.8:0;});};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1.1};}
+function buildJaguar(){const g=new THREE.Group(),b=grp(g,0,.42,0);const c="#E9A93A";
+ const tor_=texM(new THREE.SphereGeometry(.3,32,22),"jag",c,"#2A1A0E","ros",{s:.9});put(tor_,0,0,-.05,.95,.78,1.45);b.add(tor_);
+ b.add(put(m(sph(.2,20,16),"#FBEBC8",{ol:0}),0,-.1,.12,1,.6,1.1));
+ const hd=grp(b,0,.18,.36);const hs=texM(new THREE.SphereGeometry(.24,30,22),"jag",c,"#2A1A0E","ros");put(hs,0,0,0,1.05,.95,.95);hd.add(hs);
+ hd.add(put(m(sph(.13,18,14),"#FBEBC8",{ol:.008}),0,-.08,.15,1.2,.8,.8));hd.add(put(m(sph(.04,12,10),"#7A3B2E",{ol:0}),0,-.02,.27,1.4,1,1));
+ for(const sx of[-1,1]){const e=grp(hd,sx*.16,.18,-.02);e.add(put(m(sph(.075,14,10),c,{ol:.01}),0,0,0,1,1,.6));e.add(put(m(sph(.045,12,10),"#2A1A0E",{ol:0}),0,0,.02,1,1,.5));}
+ const eyes=creatureEyes(hd,.09,.06,.19,.055,"#65A30D",.35);mouth(hd,-.14,.24,.05,{});
+ for(const sx of[-1,1])for(let k=0;k<2;k++)hd.add(put(m(cap(.004,.12),"#FFFFFF",{ol:0,flat:1}),sx*.17,-.08-k*.03,.2).rotateZ(Math.PI/2+sx*(k?.15:-.1)));
+ const L=legs4(b,c,-.08,.17,.24,.24,.065);
+ const tail=grp(b,0,.06,-.48);for(let i=0;i<8;i++)tail.add(put(m(sph(.045,12,10),i%2?c:"#2A1A0E",{ol:.006}),0,i*.035,-i*.06));
+ const anim=function(t,act){b.position.y=.42+Math.sin(t*2)*.01;hd.rotation.y=Math.sin(t*.8)*.2;tail.rotation.x=.3+Math.sin(t*2.2)*.25;tail.rotation.y=Math.sin(t*1.5)*.3;L.forEach(function(l,i){l.rotation.x=act?Math.sin(t*14+i*2)*.5:0;});if(act)b.rotation.x=-.15;else b.rotation.x=0;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.95,yaw:.55,f:1.35};}
+function buildCondor(){const g=new THREE.Group(),b=grp(g,0,.55,0);const k="#1C1C22";
+ b.add(put(m(sph(.34,30,22),k,{s:.9}),0,0,0,1,1.15,.9));
+ const ruff=grp(b,0,.33,.02);for(let i=0;i<12;i++){const a=i/12*Math.PI*2;ruff.add(put(m(sph(.07,12,10),"#F8FAFC",{ol:.006}),Math.cos(a)*.17,0,Math.sin(a)*.15));}
+ const hd=grp(b,0,.5,.06);hd.add(put(m(sph(.17,24,18),"#B9857A"),0,0,0,1,1,1.05));hd.add(put(m(sph(.07,14,10),"#8E5A50",{ol:.008}),0,.17,0,1.6,.5,1.6));
+ const eyes=creatureEyes(hd,.07,.04,.13,.045,"#7F1D1D",.4);
+ const bk=put(m(lathe([[.001,0],[.06,0],[.05,.07],[.025,.12],[.001,.15]],18),"#E5E7EB",{ol:.008}),0,-.02,.15);bk.rotation.x=1.8;hd.add(bk);
+ const wings=[];for(const sx of[-1,1]){const W=grp(b,sx*.32,.12,-.02);W.add(put(m(sph(.22,22,14),k,{ol:.012,s:.4}),sx*.12,-.12,0,.9,.55,.6));W.add(put(m(sph(.12,16,12),"#F1F5F9",{ol:0}),sx*.13,-.08,.09,1.2,.4,.4));
+  for(let i=0;i<4;i++)W.add(put(m(cap(.03,.12),k,{ol:.008}),sx*(.28+i*.03),-.2-i*.05,-.04+i*.02).rotateZ(sx*(.9-i*.15)));W.rotation.z=sx*.25;wings.push(W);}
+ for(const sx of[-1,1])for(let q=-1;q<=1;q++)b.add(put(m(cap(.02,.06),"#9CA3AF",{ol:0}),sx*.12+q*.035,-.42,.12).rotateX(1.3));
+ const anim=function(t,act){b.position.y=.55+Math.sin(t*1.8)*.02;wings.forEach(function(W,i){W.rotation.z=(i?1:-1)*(.25+(act?Math.max(0,Math.sin(t*10))*1.1:Math.sin(t*1.8)*.08));});hd.rotation.y=Math.sin(t*.6)*.3;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1.15,f:1.3};}
+/* peces y animales del mar: cuerpo a lo largo de z, con giro propio para verse de lado en los combates */
+function buildClown(){const g=new THREE.Group(),b=grp(g,0,.45,0);const o="#F97316";
+ b.add(put(m(sph(.3,30,22),o,{s:.8}),0,0,0,.72,.85,1.15));
+ for(const z of[.17,-.07,-.27]){const f=Math.sqrt(Math.max(.05,1-Math.pow(z/.345,2)));const band=m(cyl(.2,.2,.06,32),"#FFFFFF",{ol:.012});band.rotation.x=Math.PI/2;band.position.set(0,0,z);band.scale.set(.216*f*1.07/.2,1,.255*f*1.07/.2);b.add(band);}
+ const eyes=creatureEyes(b,.12,.06,.27,.06,"#111827",.6);mouth(b,-.07,.34,.05,{});
+ const tail=grp(b,0,0,-.36);tail.add(put(m(sph(.14,18,12),o,{ol:.01,s:.4}),0,0,-.08,.15,1,.8));
+ const fins=[];for(const sx of[-1,1]){const f=grp(b,sx*.2,-.05,.08);f.add(put(m(sph(.08,14,10),o,{ol:.008}),sx*.05,0,0,1,.6,.25));fins.push(f);}
+ b.add(put(m(sph(.12,16,12),o,{ol:.01,s:.4}),0,.24,-.04,.12,.7,1.4));
+ const anim=function(t,act){b.position.y=.45+Math.sin(t*2)*.04;tail.rotation.y=Math.sin(t*(act?16:5))*.4;fins.forEach(function(f,i){f.rotation.y=(i?1:-1)*Math.sin(t*6)*.5;});b.rotation.z=Math.sin(t*1.5)*.05;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.9,yaw:.9,f:1.0};}
+function buildCrab(){const g=new THREE.Group(),b=grp(g,0,.3,0);const r="#E2412E",r2="#B42A1C";
+ b.add(put(m(sph(.3,30,22),r,{s:.8}),0,0,0,1.25,.6,.9));b.add(put(m(sph(.2,18,12),"#F7A08F",{ol:0}),0,-.06,.08,1.2,.4,.7));
+ const eyes=grp(b,0,0,0);for(const sx of[-1,1]){b.add(put(m(cap(.02,.14),r2,{ol:.006}),sx*.1,.2,.14));eye(eyes,sx*.1,.33,.16,.06,"#111827",{ry:sx*.2});}
+ mouth(b,.0,.27,.06,{});
+ const claws=[];for(const sx of[-1,1]){const C=grp(b,sx*.34,.02,.16);C.add(put(m(cap(.04,.12),r,{ol:.008}),0,0,0).rotateZ(sx*1.1));const P=grp(C,sx*.12,.08,.04);P.add(put(m(sph(.1,18,14),r),0,0,0,1,1.2,.8));const J=put(m(sph(.05,12,10),r2,{ol:.008}),sx*.03,.11,0,1,1.4,.8);P.add(J);claws.push(P);}
+ const L=[];for(let i=0;i<3;i++)for(const sx of[-1,1]){const l=grp(b,sx*.3,-.05,.02-i*.12);l.rotation.z=sx*1.25;l.add(put(m(cap(.022,.2),r2,{ol:.006}),0,-.14,0));L.push(l);}
+ const anim=function(t,act){b.position.x=act?Math.sin(t*14)*.06:Math.sin(t*1.2)*.02;claws.forEach(function(P,i){P.rotation.z=(i?1:-1)*(act?Math.abs(Math.sin(t*12))*.6:Math.sin(t*2+i)*.15);});L.forEach(function(l,i){l.rotation.x=Math.sin(t*(act?16:3)+i)*.2;});};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.8,f:1.2};}
+function buildPuffer(){const g=new THREE.Group(),b=grp(g,0,.48,0);const y="#F7D354";
+ const ball=grp(b,0,0,0);ball.add(put(m(sph(.33,32,24),y,{s:.9}),0,0,0));ball.add(put(m(sph(.25,22,16),"#FFF7D6",{ol:0}),0,-.13,.08,1,.6,1));
+ const sg=new THREE.ConeGeometry(.035,.1,8);for(let i=0;i<26;i++){const phi=Math.acos(1-2*(i+.5)/26),th=i*2.4;const n=new THREE.Vector3(Math.sin(phi)*Math.cos(th),Math.cos(phi),Math.sin(phi)*Math.sin(th));if(n.z>.55&&Math.abs(n.y)<.5)continue;const sp=m(sg,"#E8B730",{ol:.006});sp.position.copy(n).multiplyScalar(.33);sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);ball.add(sp);}
+ for(let i=0;i<6;i++)ball.add(put(m(sph(.035,10,8),"#9A6B12",{ol:0}),Math.sin(i*1.3)*.25,.15+Math.cos(i*2)*.08,-.1-Math.cos(i)*.15,1,1,.4));
+ const eyes=creatureEyes(b,.13,.08,.27,.075,"#111827",.45);b.add(put(m(sph(.05,14,10),"#F59E0B",{ol:.006}),0,-.06,.33,1,.8,.8));
+ const tail=grp(b,0,0,-.33);tail.add(put(m(sph(.1,14,10),y,{ol:.01,s:.4}),0,0,-.06,.15,1,.8));
+ const fins=[];for(const sx of[-1,1]){const f=grp(b,sx*.31,0,.05);f.add(put(m(sph(.07,12,10),y,{ol:.008}),sx*.04,0,0,1,.7,.25));fins.push(f);}
+ const anim=function(t,act){const s=act?1.18:1+Math.sin(t*1.4)*.03;ball.scale.set(s,s,s);b.position.y=.48+Math.sin(t*1.8)*.04;tail.rotation.y=Math.sin(t*5)*.4;fins.forEach(function(f,i){f.rotation.y=(i?1:-1)*Math.sin(t*7)*.6;});};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.95,yaw:.5,f:1.0};}
+function buildLobster(){const g=new THREE.Group(),b=grp(g,0,.32,0);const r="#D9362A",r2="#A3241A";
+ b.add(put(m(sph(.2,26,20),r,{s:.8}),0,.02,.12,1,.85,1.3));
+ const tail=grp(b,0,0,-.12);for(let i=0;i<4;i++)tail.add(put(m(sph(.15-i*.022,20,14),i%2?r:r2,{s:.8}),0,-.01*i,-i*.12,1.05,.75,.75));
+ const fan=grp(tail,0,-.03,-.5);for(let k=-2;k<=2;k++)fan.add(put(m(sph(.06,12,10),r,{ol:.006}),k*.06,0,-Math.abs(k)*.01,.7,.25,1.4).rotateY(k*.3));
+ const hd=grp(b,0,.08,.36);hd.add(put(m(sph(.15,22,16),r),0,0,0,1,.9,1.1));const eyes=creatureEyes(hd,.07,.08,.11,.05,"#111827",.35);mouth(hd,-.05,.14,.04,{});
+ for(const sx of[-1,1]){const a=grp(hd,sx*.05,.05,.12);a.rotation.x=-1.1;a.rotation.z=-sx*.4;a.add(put(m(cap(.008,.4),r2,{ol:0}),0,.22,0));}
+ const claws=[];for(const sx of[-1,1]){const C=grp(b,sx*.18,.02,.3);C.rotation.y=sx*.5;C.add(put(m(cap(.035,.16),r,{ol:.008}),0,0,.1).rotateX(Math.PI/2));const P=grp(C,0,0,.3);P.add(put(m(sph(.1,18,14),r),0,0,0,.8,.7,1.3));P.add(put(m(sph(.05,12,10),r2,{ol:.006}),sx*.04,.03,.12,.6,.5,1.3));claws.push(P);}
+ const L=[];for(let i=0;i<4;i++)for(const sx of[-1,1]){const l=grp(b,sx*.15,-.05,.2-i*.08);l.rotation.z=sx*1.2;l.add(put(m(cap(.014,.16),r2,{ol:0}),0,-.1,0));L.push(l);}
+ const anim=function(t,act){claws.forEach(function(P,i){P.rotation.y=(i?-1:1)*(act?Math.abs(Math.sin(t*12))*.5:Math.sin(t*2+i)*.1);});tail.rotation.x=act?Math.sin(t*14)*.3:Math.sin(t*1.6)*.06;L.forEach(function(l,i){l.rotation.x=Math.sin(t*4+i)*.15;});};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.85,yaw:.6,f:1.35};}
+function buildOctopus(){const g=new THREE.Group(),b=grp(g,0,.42,0);const c="#A855F7",c2="#7E22CE";
+ const hd=grp(b,0,.2,0);hd.add(put(m(sph(.33,32,24),c,{s:.9}),0,.06,-.02,1,1.15,1));
+ for(let i=0;i<7;i++)hd.add(put(m(sph(.035,10,8),"#D8B4FE",{ol:0}),Math.sin(i*2.2)*.24,.24+Math.cos(i*1.3)*.12,.12+Math.cos(i*2.2)*.08,1,1,.4));
+ const eyes=creatureEyes(hd,.12,-.02,.28,.08,"#1F2937",.35);mouth(hd,-.15,.3,.06,{});blush(hd,.2,-.1,.24,.04);
+ const arms=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.2;const A=grp(b,Math.sin(a)*.2,-.02,Math.cos(a)*.2);A.rotation.y=a;const segs=[];
+  let p=A;for(let k=0;k<4;k++){const s=grp(p,0,k?-.09:0,k?.015:0);s.add(put(m(sph(.075-k*.012,14,10),k%2?c:c2,{ol:.006}),0,-.045,0,1,1.3,1));segs.push(s);p=s;}arms.push(segs);}
+ const anim=function(t,act){b.position.y=.42+Math.sin(t*1.6)*.05;arms.forEach(function(sg,i){sg.forEach(function(s,k){s.rotation.x=.35+Math.sin(t*(act?10:2.2)+i*.8+k*.6)*(act?.5:.22);});});hd.scale.y=1+Math.sin(t*1.6)*.03;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1};}
+function buildDolphin(){const g=new THREE.Group(),b=grp(g,0,.48,0);const c="#5B8DB8",belly="#E7F0F8";
+ const bd=put(m(lathe([[.001,-.55],[.08,-.45],[.17,-.25],[.24,0],[.23,.18],[.18,.32],[.12,.4],[.001,.44]],30),c,{s:.9}),0,0,0);bd.rotation.x=Math.PI/2;b.add(bd);
+ b.add(put(m(sph(.2,20,16),belly,{ol:0}),0,-.08,.06,.9,.6,1.6));
+ const sn=put(m(cap(.06,.12),"#6E9CC4",{ol:.01}),0,-.06,.5);sn.rotation.x=Math.PI/2;b.add(sn);
+ const eyes=creatureEyes(b,.17,.08,.26,.055,"#111827",.9);mouth(b,-.08,.46,.06,{flat:1,c:"#22183A"});
+ b.add(put(m(new THREE.ConeGeometry(.09,.22,16),c,{ol:.01}),0,.26,-.05).rotateX(-.5));
+ const fl=[];for(const sx of[-1,1]){const f=grp(b,sx*.2,-.1,.12);f.add(put(m(sph(.1,14,10),c,{ol:.008}),sx*.06,0,-.04,1,.25,.55));f.rotation.z=sx*-.4;fl.push(f);}
+ const tail=grp(b,0,0,-.55);for(const sx of[-1,1])tail.add(put(m(sph(.11,14,10),c,{ol:.008}),sx*.1,0,-.05,1,.22,.55).rotateY(sx*.5));
+ const anim=function(t,act){b.rotation.x=Math.sin(t*(act?8:1.8))*(act?.3:.08);b.position.y=.48+Math.sin(t*1.8)*.05;tail.rotation.x=Math.sin(t*(act?10:3))*.4;fl.forEach(function(f,i){f.rotation.x=Math.sin(t*3+i)*.3;});};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.95,yaw:.95,f:1.3};}
+function buildWhaleShark(){const g=new THREE.Group(),b=grp(g,0,.45,0);
+ const geo=lathe([[.001,-.6],[.06,-.5],[.16,-.3],[.26,-.05],[.3,.15],[.28,.32],[.2,.44],[.001,.48]],32);const bd=texM(geo,"wsh","#3E5F86","#E6EEF8","dots",{s:.9});bd.rotation.x=Math.PI/2;bd.scale.set(1.15,1,.85);b.add(bd);
+ b.add(put(m(sph(.22,20,16),"#E6EEF8",{ol:0}),0,-.13,.1,1.1,.45,1.6));
+ const eyes=creatureEyes(b,.28,.05,.36,.055,"#111827",1.0);mouth(b,-.08,.47,.13,{flat:1,c:"#22183A"});
+ b.add(put(m(new THREE.ConeGeometry(.1,.26,16),"#3E5F86",{ol:.01}),0,.32,-.08).rotateX(-.55));
+ const fl=[];for(const sx of[-1,1]){const f=grp(b,sx*.3,-.1,.12);f.add(put(m(sph(.14,14,10),"#3E5F86",{ol:.008}),sx*.08,0,-.04,1,.22,.5));f.rotation.z=sx*-.35;fl.push(f);}
+ const tail=grp(b,0,0,-.6);tail.add(put(m(sph(.12,14,10),"#3E5F86",{ol:.008}),0,.12,-.04,.2,1,.5).rotateX(-.4));tail.add(put(m(sph(.08,14,10),"#3E5F86",{ol:.008}),0,-.08,-.02,.2,1,.5).rotateX(.4));
+ const anim=function(t,act){tail.rotation.y=Math.sin(t*(act?9:2.2))*.45;b.rotation.y=Math.sin(t*1.1)*.06;b.position.y=.45+Math.sin(t*1.4)*.04;fl.forEach(function(f,i){f.rotation.x=Math.sin(t*2+i)*.2;});};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:.95,yaw:1.0,f:1.35};}
+function buildHumpback(){const g=new THREE.Group(),b=grp(g,0,.46,0);const c="#2C3E66",belly="#DCE6F2";
+ const bd=put(m(lathe([[.001,-.6],[.07,-.5],[.18,-.3],[.29,-.02],[.32,.18],[.26,.38],[.001,.46]],32),c,{s:.9}),0,0,0);bd.rotation.x=Math.PI/2;bd.scale.set(1,1.05,1);b.add(bd);
+ const grooves=grp(b,0,-.18,.12);for(let i=-3;i<=3;i++)grooves.add(put(m(cap(.02,.42),belly,{ol:0}),i*.05,-.04+Math.abs(i)*.012,0).rotateX(Math.PI/2));
+ for(let i=0;i<5;i++)b.add(put(m(sph(.03,10,8),"#4B5F8A",{ol:0}),Math.sin(i*1.7)*.12,.27,.2+i*.04,1,.6,1));
+ const eyes=creatureEyes(b,.15,.1,.4,.055,"#111827",.6);mouth(b,-.06,.45,.12,{flat:1,c:"#22183A"});
+ const fl=[];for(const sx of[-1,1]){const f=grp(b,sx*.27,-.12,.14);f.add(put(m(sph(.17,18,12),belly,{ol:.01,s:.4}),sx*.13,0,-.04,1,.18,.32));f.rotation.z=sx*-.5;f.rotation.y=sx*.4;fl.push(f);}
+ const tail=grp(b,0,0,-.6);for(const sx of[-1,1])tail.add(put(m(sph(.16,16,10),c,{ol:.008}),sx*.14,0,-.06,1,.18,.5).rotateY(sx*.45));
+ const anim=function(t,act){b.rotation.x=Math.sin(t*(act?6:1.2))*(act?.25:.06);tail.rotation.x=Math.sin(t*(act?8:2))*.4;fl.forEach(function(f,i){f.rotation.x=Math.sin(t*1.6+i)*.25;});b.position.y=.46+Math.sin(t*1.2)*.04;};
+ return {g:g,body:b,eyes:eyes,anim:anim,kind:"c",h:1,yaw:.85,f:1.4};}
+const CB2={mariposa:buildButterfly,hormiga:buildAnt,rana:buildFrog,mono:buildMonkey,oso:buildBear,jaguar:buildJaguar,condor:buildCondor,
+ payaso:buildClown,cangrejo:buildCrab,globo:buildPuffer,langosta:buildLobster,pulpo:buildOctopus,delfin:buildDolphin,tiburon:buildWhaleShark,ballena:buildHumpback};
+for(const k in CB2)CB[k]=wrapYaw(CB2[k]);
 I.hasCreature=function(id){return !!CB[id];};
 
 /* ---------- poses ---------- */
@@ -271,7 +437,7 @@ function model(key,look){const k=key+"|"+JSON.stringify(look||{});if(MODS[k])ret
  const mk=CB[key]?CB[key]():buildPerson(key,look);return MODS[k]=mk;}
 /* imagen de un personaje mirando a dir (0 arriba,1 derecha,2 abajo,3 izquierda) en el paso frame (0 quieto, 1 y 2 caminando) */
 I.sprite=function(key,look,dir,frame){if(!R)return null;const k=key+"|"+JSON.stringify(look||{})+"|"+dir+"|"+(frame||0);if(SPR[k])return SPR[k];
- const mod=model(key,look);pose(mod,dir,frame||0,frame?frame*.5:0);aimMap(mod.kind==="p"?1.8:(mod.h||1));return SPR[k]=snap(mod,camMap);};
+ const mod=model(key,look);pose(mod,dir,frame||0,frame?frame*.5:0);aimMap(mod.kind==="p"?1.8:(mod.f||mod.h||1));return SPR[k]=snap(mod,camMap);};
 I.cached=function(key,look,dir,frame){return !!SPR[key+"|"+JSON.stringify(look||{})+"|"+dir+"|"+(frame||0)];};
 /* carita para los diálogos */
 I.portrait=function(key,look){if(!R)return null;const k=key+"|"+JSON.stringify(look||{});if(POR[k])return POR[k];
@@ -289,7 +455,7 @@ function tick(now){for(let i=LIVE.length-1;i>=0;i--){const L=LIVE[i];if(!L.cv.is
   mod.g.rotation.y=(L.opt.ry||0)+(mod.kind==="c"?0:0);if(act)mod.g.position.y=Math.abs(Math.sin((now-L.actT)/900*Math.PI))*.25;else mod.g.position.y=0;
   /* parpadeo */
   const bl=(t%3.6)>3.48;mod.eyes.scale.y=bl?.1:1;
-  const h=mod.h||1.8;camP.position.set(0,h*.62,h*3.1);camP.lookAt(0,h*.48,0);camP.aspect=1;camP.updateProjectionMatrix();
+  const h=mod.h||1.8,F=Math.max(h,(mod.f||0)*.8);camP.position.set(0,h*.62,F*3.1);camP.lookAt(0,h*.48,0);camP.aspect=1;camP.updateProjectionMatrix();
   SC.add(mod.g);R.render(SC,camP);SC.remove(mod.g);
   const g=L.cv.getContext("2d");g.clearRect(0,0,L.cv.width,L.cv.height);g.drawImage(R.domElement,0,0,L.cv.width,L.cv.height);}
  if(LIVE.length)requestAnimationFrame(tick);else looping=false;}
