@@ -10,6 +10,7 @@
    v13.18: también los animales salvajes de la selva y del mar (mariposa, hormiga, rana dorada, mono aullador,
    oso de anteojos, jaguar, cóndor, pez payaso, cangrejo, pez globo, langosta, pulpo, delfín, tiburón ballena y
    ballena jorobada), para los combates y para cuando acompañan al héroe.
+   v13.19: el héroe se viste con lo que compra en la tienda de estilo (look.top, pants, shoes, hs, glasses, cap).
    Todo es ORIGINAL y hecho con código: no hay modelos ni dibujos de otros. */
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js";
 
@@ -96,6 +97,8 @@ const STY={
  nova:{hair:"long",iris:"#4338CA",bottom:"#1E1B4B",shoes:"#1E1B4B",lash:1,coat:"#312E81",starPin:1}};
 
 function buildPerson(key,look){const S=Object.assign({},STY[key]||{},{});look=look||{};
+ /* v13.19: lo que el héroe compra en la tienda de estilo */
+ if(look.top)S.top=look.top;if(look.pants)S.bottom=look.pants;if(look.shoes)S.shoes=look.shoes;if(look.hs)S.hair=look.hs;if(look.glasses)S.glasses=look.glasses;
  const skin=look.skin||"#E0A877",hairC=look.hair||"#3B2414",top=S.top||look.shirt||"#60A5FA",bottom=S.bottom||"#334155";
  const K=S.kid?.92:1;
  const root=new THREE.Group();const body=grp(root);body.scale.setScalar(K);
@@ -158,7 +161,7 @@ function buildPerson(key,look){const S=Object.assign({},STY[key]||{},{});look=lo
   head.add(put(m(cap(Rh*.07,Rh*.34),hairC,{ol:.008}),0,-Rh*.24,Rh*.95).rotateZ(Math.PI/2));}
  buildHair(head,Rh,S.hair||"short",S.old?"#E5E7EB":hairC,S);
  /* gorras y sombreros */
- const capC=look.cap||S.capC;
+ const capC=look.cap==="none"?null:(look.cap||S.capC);
  if(S.captain){const h=grp(head,0,Rh*.72,-.02);h.rotation.x=-.12;h.add(put(m(cyl(Rh*.82,Rh*.9,Rh*.34,28),"#F8FAFC",{ol:.012}),0,0,0));h.add(put(m(cyl(Rh*.93,Rh*.93,Rh*.07,28),"#1F2937",{ol:.01}),0,-Rh*.16,0));
   h.add(put(m(cyl(Rh*.6,Rh*.6,Rh*.04,24),"#111827",{ol:.008}),0,-Rh*.2,Rh*.55,1,1,.6));h.add(put(m(sph(Rh*.1,12,10),"#FACC15",{ol:0}),0,0,Rh*.86,1,1,.4));}
  else if(S.sailor){const h=grp(head,0,Rh*.78,0);h.add(put(m(cyl(Rh*.6,Rh*.85,Rh*.28,28),"#FFFFFF",{ol:.012}),0,0,0));h.add(put(m(cyl(Rh*.9,Rh*.9,Rh*.08,28),"#FFFFFF",{ol:.01}),0,-Rh*.14,0));h.add(put(m(cyl(Rh*.86,Rh*.86,Rh*.06,28),"#1E3A8A",{ol:0}),0,-Rh*.06,0));}
@@ -452,7 +455,7 @@ I.act=function(cv){const L=LIVE.find(function(x){return x.cv===cv;});if(L)L.actT
 function tick(now){for(let i=LIVE.length-1;i>=0;i--){const L=LIVE[i];if(!L.cv.isConnected){LIVE.splice(i,1);continue;}
   const t=(now-L.t0)/1000,act=L.actT&&now-L.actT<900;const mod=L.mod;
   if(mod.kind==="p")pose(mod,2,0,0);else mod.anim(t,act);
-  mod.g.rotation.y=(L.opt.ry||0)+(mod.kind==="c"?0:0);if(act)mod.g.position.y=Math.abs(Math.sin((now-L.actT)/900*Math.PI))*.25;else mod.g.position.y=0;
+  mod.g.rotation.y=(L.opt.ry||0)+(L.opt.spin?Math.sin(t*.8)*.8:0);if(act)mod.g.position.y=Math.abs(Math.sin((now-L.actT)/900*Math.PI))*.25;else mod.g.position.y=0;
   /* parpadeo */
   const bl=(t%3.6)>3.48;mod.eyes.scale.y=bl?.1:1;
   const h=mod.h||1.8,F=Math.max(h,(mod.f||0)*.8);camP.position.set(0,h*.62,F*3.1);camP.lookAt(0,h*.48,0);camP.aspect=1;camP.updateProjectionMatrix();

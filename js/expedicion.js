@@ -411,7 +411,6 @@ function mwDrawTile(g,ch,s,v,night,inside){
  if(ch==="m"){g.fillStyle="#B91C1C";mwRR(g,s*.06,s*.18,s*.88,s*.64,s*.1);g.fill();g.fillStyle="#FCA5A5";g.fillRect(s*.16,s*.46,s*.68,s*.06);return;}}
 
 /* --- el explorador --- */
-function mwHeroLook(){const w=mwW();return{shirt:"#2563EB",hair:"#3B2414",skin:"#D9A066",cap:w.bag.gorra||"#EF4444",pack:w.bag.mochila?"#F59E0B":null};}
 
 function mwEmo(it){if(typeof it.art==="string")return it.art;return {p:"🪐",m:"🌕",t:"🌍",j:"🪐",s:"⭐",c:"✨",k:"☄️",n:"🌌",g:"🌌",h:"🕳️"}[it.art.k]||"⭐";}
 
@@ -550,13 +549,14 @@ function mwBld2(g,b,s,t,night){const E=s*MW_BLD_E,x=b.x*s,y=b.y*s-E,w=b.w*s,h=b.
   if(night){g.save();g.globalCompositeOperation="lighter";const gl=g.createRadialGradient(ddx+s*.5,ddy-s*.2,0,ddx+s*.5,ddy-s*.2,s*.9);gl.addColorStop(0,"rgba(253,224,140,.55)");gl.addColorStop(1,"rgba(253,224,140,0)");g.fillStyle=gl;g.fillRect(ddx-s*.4,ddy-s*.6,s*1.8,s*1.6);g.restore();}}}
 
 /* --- personajes: cabezones redondos con luz, contorno suave y animación al caminar y respirar --- */
-/* v13.18: personajes un poco más pequeños (1,34 casillas) para que queden a escala con casas y puertas; los animales salvajes también son 3D.
+/* v13.19: tienda de estilo en La Canasta (mwStyle): ropa, peinado, gafas y mochila del héroe, probados en 3D.
+   v13.18: personajes un poco más pequeños (1,34 casillas) para que queden a escala con casas y puertas; los animales salvajes también son 3D.
    v13.17: personajes en 3D (js/isla3d.js). Si el aparato no tiene WebGL o todavía no carga, se dibujan como antes. */
 function mw3(){return window.ISLA3D&&window.ISLA3D.ready?window.ISLA3D:null;}
 function mwPerson3(g,x,y,s,d,step,key,L,t){const I3=mw3();
  if(I3){const fr=step||0;if(I3.cached(key,L,d,fr)||MWX.b3-->0){const c=I3.sprite(key,L,d,fr);if(c){t=t||0;const bob=step?-Math.abs(Math.sin(t*14))*s*.03:Math.sin(t*3.2+(x+y)*.01)*s*.012,cr=I3.hasCreature(key),H=s*(cr?1.05:1.34);
   mwShadow(g,x+s*.5,y+s*.9,s*(cr?.3:.25),s*.08,.26);g.drawImage(c,x+s*.5-H/2,y+s*.97-H*.98+bob,H,H);return;}}}
- mwPerson(g,x,y,s,d,step,L,t);}
+ mwPerson(g,x,y,s,d,step,L&&L.cap==="none"?Object.assign({},L,{cap:null}):L,t);}
 function mw3Art(id,sz,fb,ry){const I3=mw3();if(I3&&I3.hasCreature(id))return '<canvas class="mw3d" width="'+sz*2+'" height="'+sz*2+'" style="width:'+sz+'px;height:'+sz+'px" data-k="'+esc(id)+'" data-ry="'+(ry||0)+'"></canvas>';return fb;}
 function mw3Live(){const I3=mw3();if(!I3)return;document.querySelectorAll("canvas.mw3d:not([data-on])").forEach(function(c){c.setAttribute("data-on","1");I3.live(c,c.dataset.k,null,{ry:+c.dataset.ry||0});});}
 function mwPerson(g,x,y,s,d,step,L,t){t=t||0;const bob=step?-Math.abs(Math.sin(t*14))*s*.03:Math.sin(t*3.2+(x+y)*.01)*s*.012,sw=step===1?1:step===2?-1:0;
@@ -802,8 +802,8 @@ function mwPzTap(i){const Z=MW.pzl;if(!Z)return;if(Z.sel<0){Z.sel=i;return mwPuz
  mwPuzzleDraw();}
 
 /* --- tienda La Canasta: comprar, sumar y dar el vuelto --- */
-const MW_SHOP=[{id:"cap",nm:"Cápsula estelar",ic:"🔮",p:4,many:1,plural:"cápsulas"},{id:"jugo",nm:"Jugo de mango",ic:"🧃",p:3,many:1,plural:"jugos",tip:"recupera 1 corazón"},{id:"gorra",nm:"Gorra azul",ic:"🧢",p:15,val:"#2563EB"},{id:"gorra",nm:"Gorra verde",ic:"🧢",p:15,val:"#16A34A"},{id:"gorra",nm:"Gorra morada",ic:"🧢",p:15,val:"#9333EA"}];
-function mwShop(){const c=prof().coins;mwAsk("¡Bienvenido a La Canasta! Tienes "+c+" monedas. ¿Qué vas a llevar?",MW_SHOP.map(function(it){return{t:it.ic+" "+esc(it.nm)+" · "+it.p+" 🪙",f:function(){mwBuy(it);}};}).concat([{t:"Nada, gracias",f:function(){}}]),"Doña Marta");}
+const MW_SHOP=[{id:"cap",nm:"Cápsula estelar",ic:"🔮",p:4,many:1,plural:"cápsulas"},{id:"jugo",nm:"Jugo de mango",ic:"🧃",p:3,many:1,plural:"jugos",tip:"recupera 1 corazón"}];
+function mwShop(){const c=prof().coins;mwAsk("¡Bienvenido a La Canasta! Tienes "+c+" monedas. ¿Qué vas a llevar?",MW_SHOP.map(function(it){return{t:it.ic+" "+esc(it.nm)+" · "+it.p+" 🪙",f:function(){mwBuy(it);}};}).concat([{t:"👕 Ropa y estilo para tu héroe",f:function(){mwStyle(true);}},{t:"Nada, gracias",f:function(){}}]),"Doña Marta");}
 function mwBuy(it){if(it.many)return mwAsk("¿Cuántas "+it.plural+" quieres?",[1,2,3,4].map(function(n){return{t:String(n),f:function(){mwPay(it,n);}};}),"Doña Marta");mwPay(it,1);}
 function mwPay(it,n){const tot=it.p*n,c=prof().coins;if(c<tot)return mwSay(["Eso cuesta "+tot+" monedas y tienes "+c+". Te faltan "+(tot-c)+".","Gana más monedas resolviendo retos y vuelve."],null,"Doña Marta");
  const bill=[5,10,20,50,100].find(function(b){return b>tot;})||100;
@@ -813,6 +813,73 @@ function mwPay(it,n){const tot=it.p*n,c=prof().coins;if(c<tot)return mwSay(["Eso
  if(n>1){const q1=expMC("Cada "+it.nm.toLowerCase()+" cuesta "+it.p+" monedas. Llevas "+n+". ¿Cuánto pagas en total? ("+n+" × "+it.p+")",String(tot),[it.p+n,tot+it.p,tot-1],"prob","La tienda: multiplicar",{ic:"🛒",sub:"Matemática",e:n+" × "+it.p+" = "+tot+"."});
   return mwQuiz("🛒 ¿Cuánto pagas?",q1,function(ok){if(ok)ask2();else mwSay(["Cuenta de "+it.p+" en "+it.p+", "+n+" veces, y vuelve a pedirlo."],null,"Doña Marta");});}
  ask2();}
+
+/* ---------- v13.19: TIENDA DE ESTILO — personalizar al héroe (3D) ----------
+   En La Canasta, Doña Marta vende ropa y accesorios. Se prueban gratis en el modelo 3D que gira; para comprar hay que
+   pagar y calcular el vuelto (aprender a usar la tienda). Lo comprado queda para siempre y se cambia desde la mochila.
+   Datos nuevos (no tocan lo de antes): w.own = {"cat:valor":1}, w.look = {cat: valor}. La gorra comprada antes (w.bag.gorra) se respeta. */
+const MW_STY=[
+ {id:"gorra",nm:"Gorra",ic:"🧢",it:[["#EF4444","Roja",0],["#2563EB","Azul",12],["#16A34A","Verde",12],["#9333EA","Morada",12],["#F59E0B","Naranja",12],["none","Sin gorra",0]]},
+ {id:"camiseta",nm:"Camiseta",ic:"👕",it:[["#2563EB","Azul",0],["#DC2626","Roja",10],["#16A34A","Verde",10],["#FACC15","Amarilla",10],["#7C3AED","Morada",10],["#EC4899","Rosada",10],["#1F2937","Negra",14]]},
+ {id:"pantalon",nm:"Pantalón",ic:"👖",it:[["#1E3A5F","Azul oscuro",0],["#111827","Negro",8],["#78350F","Café",8],["#6B7280","Gris",8],["#3F6212","Verde",8]]},
+ {id:"zapatos",nm:"Zapatos",ic:"👟",it:[["#EF4444","Rojos",0],["#F8FAFC","Blancos",10],["#111827","Negros",10],["#2563EB","Azules",10],["#F59E0B","Dorados",18]]},
+ {id:"peinado",nm:"Peinado",ic:"💇",it:[["spiky","Puntas",0],["short","Corto",15],["curly","Crespo",15],["long","Largo",15]]},
+ {id:"pelo",nm:"Color de pelo",ic:"🎨",it:[["#3B2414","Castaño",0],["#111827","Negro",10],["#EAB308","Rubio",12],["#B45309","Cobrizo",12],["#3B82F6","Azul",20]]},
+ {id:"gafas",nm:"Gafas",ic:"🕶️",it:[["none","Sin gafas",0],["#DC2626","Rojas",15],["#111827","Negras",15],["#D97706","Doradas",20]]},
+ {id:"mochila",nm:"Mochila",ic:"🎒",it:[["#F59E0B","Naranja",0],["#DC2626","Roja",10],["#16A34A","Verde",10],["#2563EB","Azul",10]]}];
+function mwStyCat(id){return MW_STY.find(function(c){return c.id===id;});}
+function mwStyW(){const w=mwW();if(!w.own)w.own={};if(!w.look)w.look={};if(w.bag.gorra&&!w.look.gorra){w.look.gorra=w.bag.gorra;w.own["gorra:"+w.bag.gorra]=1;}return w;}
+function mwStyOwn(w,c,v){const it=c.it.find(function(x){return x[0]===v;});return !!(it&&it[2]===0)||!!w.own[c.id+":"+v];}
+function mwStyGet(L,id){const c=mwStyCat(id);return L[id]||c.it[0][0];}
+/* look para el modelo 3D a partir de lo que tiene puesto (L) */
+function mwLookFrom(L,pack){const g=function(id){return mwStyGet(L,id);};const gf=g("gafas");
+ return{top:g("camiseta"),shirt:g("camiseta"),pants:g("pantalon"),shoes:g("zapatos"),hs:g("peinado"),hair:g("pelo"),skin:"#D9A066",cap:g("gorra"),glasses:gf==="none"?null:gf,pack:pack?g("mochila"):null};}
+function mwHeroLook(){const w=mwStyW();return mwLookFrom(w.look,!!w.bag.mochila);}
+function mwStyCss(){if(document.getElementById("mwstycss"))return;const s=document.createElement("style");s.id="mwstycss";s.textContent=
+ ".mwsty{max-width:720px}.mwsty .stywrap{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}"
+ +".mwsty .styprev{flex:0 0 220px;margin:auto;border-radius:24px;background:radial-gradient(circle at 50% 35%,#FFFFFF,#DBEAFE 60%,#A5B4FC);box-shadow:inset 0 -10px 24px rgba(79,70,229,.18);position:relative;overflow:hidden}"
+ +".mwsty .styprev canvas{display:block;width:220px;height:260px}.mwsty .stycoins{position:absolute;top:8px;left:10px;background:rgba(255,255,255,.85);border-radius:999px;padding:3px 10px;font-weight:800;color:#92400E}"
+ +".mwsty .styside{flex:1 1 300px;min-width:0}.mwsty .stytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}"
+ +".mwsty .stytabs button{flex:0 0 auto;border:0;border-radius:999px;padding:8px 12px;font:inherit;font-weight:800;background:#EEF2FF;color:#4338CA;box-shadow:0 2px 0 #C7D2FE}"
+ +".mwsty .stytabs button.on{background:linear-gradient(135deg,#6366F1,#A855F7);color:#fff;box-shadow:0 3px 10px rgba(99,102,241,.4)}"
+ +".mwsty .stygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}"
+ +".mwsty .styit{border:0;border-radius:18px;padding:10px 6px;font:inherit;background:#fff;box-shadow:0 3px 0 #E0E7FF,0 4px 12px rgba(15,23,42,.08);display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;transition:transform .1s}"
+ +".mwsty .styit.sel{outline:3px solid #8B5CF6;transform:translateY(-2px)}.mwsty .styit .sw{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15),0 0 0 3px #fff,0 0 0 4px #E5E7EB;display:flex;align-items:center;justify-content:center;font-size:1.3rem}"
+ +".mwsty .styit small{font-weight:800;color:#334155}.mwsty .styit .pr{font-size:.8rem;font-weight:900;color:#B45309}.mwsty .styit .pr.own{color:#15803D}.mwsty .styit .pr.on{color:#7C3AED}"
+ +".mwsty .styact{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mwsty .styact .kbtn{flex:1 1 140px}.mwsty .stymsg{min-height:1.4em;margin:8px 2px 0;font-weight:700;color:#475569}";
+ document.head.appendChild(s);}
+/* panel: atShop = está en La Canasta (puede comprar); si no, solo se cambia lo que ya tiene */
+function mwStyle(atShop){if(MW.dlg)MW.dlg=null;const w=mwStyW();mwStyCss();
+ const S=MWX.sty&&MWX.sty.shop===!!atShop?MWX.sty:(MWX.sty={shop:!!atShop,cat:"camiseta",try:Object.assign({},w.look),msg:""});
+ const c=mwStyCat(S.cat),cur=mwStyGet(S.try,c.id),own=mwStyOwn(w,c,cur),it=c.it.find(function(x){return x[0]===cur;}),wear=mwStyGet(w.look,c.id)===cur;
+ const sw=function(c,x){if(c.id==="peinado")return '<span class="sw" style="background:#F5E1C8">'+({spiky:"⚡",short:"✂️",curly:"🌀",long:"〰️"}[x[0]])+'</span>';
+  if(x[0]==="none")return '<span class="sw" style="background:#F1F5F9">🚫</span>';return '<span class="sw" style="background:'+x[0]+'">'+(c.id==="gafas"?"🕶️":"")+'</span>';};
+ const grid=c.it.map(function(x){const o=mwStyOwn(w,c,x[0]),on=mwStyGet(w.look,c.id)===x[0];
+  return '<button class="styit'+(x[0]===cur?" sel":"")+'" onclick="mwStyTry(\''+c.id+'\',\''+x[0]+'\')">'+sw(c,x)+'<small>'+esc(x[1])+'</small><span class="pr'+(on?" on":o?" own":"")+'">'+(on?"Puesto":o?"Es tuyo":x[2]+" 🪙")+'</span></button>';}).join("");
+ let act;
+ if(wear)act='<button class="kbtn white" disabled>✅ Ya lo tienes puesto</button>';
+ else if(own)act='<button class="kbtn green" onclick="mwStyWear()">👕 Ponérmelo</button>';
+ else if(S.shop)act='<button class="kbtn yellow" onclick="mwStyBuy()">🛒 Comprar · '+it[2]+' 🪙</button>';
+ else act='<button class="kbtn white" disabled>🔒 Se compra en La Canasta</button>';
+ mwLayer("quiz",'<div class="mwqbox mwsty"><h3>'+(S.shop?"👕 Ropa y estilo · La Canasta":"👕 Mi ropa")+'</h3><div class="stywrap"><div class="styprev"><span class="stycoins">🪙 '+prof().coins+'</span><div id="stycv"></div></div>'
+  +'<div class="styside"><div class="stytabs">'+MW_STY.map(function(k){return '<button class="'+(k.id===c.id?"on":"")+'" onclick="mwStyTab(\''+k.id+'\')">'+k.ic+' '+esc(k.nm)+'</button>';}).join("")+'</div>'
+  +'<div class="stygrid">'+grid+'</div><p class="stymsg">'+esc(S.msg||(S.shop?"Toca algo para probártelo. Probar es gratis.":"Aquí cambias lo que ya compraste."))+'</p>'
+  +'<div class="styact">'+act+'<button class="kbtn white" onclick="mwStyDone()">Listo ▶</button></div></div></div></div>');
+ mwStyPreview();}
+function mwStyPreview(){const box=document.getElementById("stycv");if(!box)return;const w=mwW(),I3=mw3(),L=mwLookFrom(MWX.sty.try,!!w.bag.mochila);
+ if(I3){const cv=document.createElement("canvas");cv.width=440;cv.height=520;box.innerHTML="";box.appendChild(cv);I3.live(cv,"heroe",L,{ry:.35,spin:1});}
+ else{const cv=document.createElement("canvas");cv.width=220;cv.height=260;box.innerHTML="";box.appendChild(cv);const g=cv.getContext("2d");mwPerson(g,40,30,140,2,0,L.cap==="none"?Object.assign({},L,{cap:null}):L,0);}}
+function mwStyTab(id){MWX.sty.cat=id;MWX.sty.msg="";mwStyle(MWX.sty.shop);}
+function mwStyTry(cat,v){MWX.sty.try[cat]=v;MWX.sty.cat=cat;MWX.sty.msg="";try{beep([660],.04);}catch(e){}mwStyle(MWX.sty.shop);}
+function mwStyWear(){const w=mwStyW(),S=MWX.sty,c=mwStyCat(S.cat),v=mwStyGet(S.try,c.id);if(!mwStyOwn(w,c,v))return;w.look[c.id]=v;if(c.id==="gorra")w.bag.gorra=v==="none"?"":v;save();S.msg="¡Listo! Ya lo tienes puesto.";mwStyle(S.shop);}
+function mwStyDone(){const w=mwStyW();MWX.sty=null;save();mwLayerOff();}
+function mwStyBuy(){const w=mwStyW(),S=MWX.sty,c=mwStyCat(S.cat),v=mwStyGet(S.try,c.id),it=c.it.find(function(x){return x[0]===v;});if(!it||!S.shop)return;
+ const tot=it[2],coins=prof().coins;if(coins<tot){S.msg="Cuesta "+tot+" monedas y tienes "+coins+". Te faltan "+(tot-coins)+". ¡Gana más resolviendo retos!";return mwStyle(true);}
+ const bill=[5,10,20,50,100].find(function(b){return b>tot;})||100;
+ const q=expMC("La "+c.nm.toLowerCase()+" "+it[1].toLowerCase()+" cuesta "+tot+" monedas. Pagas con un billete de "+bill+". ¿Cuánto te devuelve Doña Marta? ("+bill+" − "+tot+")",String(bill-tot),[bill+tot,bill-tot+1,Math.abs(bill-tot-1),tot],"prob","La tienda: el vuelto",{ic:"🛒",sub:"Matemática",e:"Cuenta desde "+tot+" hasta "+bill+": "+bill+" − "+tot+" = "+(bill-tot)+"."});
+ mwQuiz("🛒 ¿Cuánto te devuelven?",q,function(ok){const S2=MWX.sty=S;if(ok){prof().coins-=tot;w.own[c.id+":"+v]=1;w.look[c.id]=v;if(c.id==="gorra")w.bag.gorra=v==="none"?"":v;w.bag.compra=1;save();try{sWIN();}catch(e){}
+   S2.msg="¡Comprado! Pagaste "+tot+" y te devolvieron "+(bill-tot)+". Ya lo tienes puesto.";}
+  else S2.msg="Casi. Cuenta desde "+tot+" hasta "+bill+" y vuelve a intentarlo.";mwStyle(true);});}
 
 /* ---------- combates ---------- */
 const MW_TR={
@@ -929,7 +996,7 @@ function mwBag(){if(MW.busy||MW.dlg)return;const w=mwW(),ci=expIt(w.comp),C=expC
  +'<div class="mwitems"><span>🔮 Cápsulas <b>'+(w.bag.cap||0)+'</b></span><span>🧃 Jugos <b>'+(w.bag.jugo||0)+'</b></span><span>🧩 Piezas <b>'+got+'/4</b></span><span>🪙 Monedas <b>'+prof().coins+'</b></span><span>🏅 Insignias <b>'+(w.ins.ola?"🌊":"")+(w.ins.estrella?"⭐":"")+(!w.ins.ola&&!w.ins.estrella?"—":"")+'</b></span><span>📖 Álbum <b>'+C.n+'/'+C.t+'</b></span></div>'
  +((w.bag.jugo||0)>0&&w.hp<mwMaxHp()?'<button class="kbtn yellow" onclick="mwBagJugo()">🧃 Tomar un jugo</button>':'')
  +'<h4>Misiones</h4><ul class="mwms">'+mwHint().map(function(m){return '<li class="'+(m[0]?"done":"")+'">'+(m[0]?"✅":"⬜")+' '+esc(m[1])+'</li>';}).join("")+'</ul>'
- +'<button class="kbtn green" onclick="mwLayerOff()">Seguir jugando ▶</button><button class="kbtn white" onclick="expAlbum()">📖 Mi álbum</button><button class="kbtn white" onclick="mwExit()">🏠 Salir al inicio</button></div>');}
+ +'<button class="kbtn green" onclick="mwLayerOff()">Seguir jugando ▶</button><button class="kbtn white" onclick="mwStyle(false)">👕 Mi ropa</button><button class="kbtn white" onclick="expAlbum()">📖 Mi álbum</button><button class="kbtn white" onclick="mwExit()">🏠 Salir al inicio</button></div>');}
 function mwBagJugo(){const w=mwW();if(!(w.bag.jugo>0))return;w.bag.jugo--;w.hp=Math.min(mwMaxHp(),w.hp+1);save();mwBag();}
 function mwExit(){save();MW.on=0;screenKidMap();}
 
