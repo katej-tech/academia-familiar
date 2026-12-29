@@ -1,5 +1,5 @@
 /* Service worker: la app funciona sin internet y se actualiza sola al abrir con conexión. */
-const VERSION = "af-v13.15.0";
+const VERSION = "af-v13.17.0";
 const CORE = [
   ".",
   "index.html",
@@ -32,7 +32,7 @@ const CORE = [
   "js/missions.js",
   "js/space.js",
   "js/tutor.js",
-  "js/board.js",
+  "js/board.js", "js/tablas.js", "js/isla3d.js",
   "js/game-money.js",
   "js/game-origami.js",
   "js/parts3d.js",

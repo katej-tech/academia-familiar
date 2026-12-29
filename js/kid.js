@@ -126,6 +126,7 @@ function hubApps(){
   +(typeof screenExam==="function"?appIcon("screenExam()","📝","Examen","linear-gradient(160deg,#C084FC,#7C3AED)",{badge:(typeof examProgress==="function"&&examProgress().m<examProgress().t)?(examProgress().t-examProgress().m):0}):"")
   +(typeof screenGrado2==="function"?appIcon("screenGrado2()","🎓",kidRuta(),"linear-gradient(160deg,#34D399,#2563EB)"):"")
   +(typeof screenExpedicion==="function"?appIcon("screenExpedicion()","🏝️","Isla Brillante","linear-gradient(160deg,#F472B6,#4338CA)"):"")
+  +(typeof screenTablas==="function"?appIcon("screenTablas('screenKidMap()')","✖️","Centro de tablas","linear-gradient(160deg,#4ADE80,#0F766E)"):"")
   +(typeof screenGalaxia==="function"?appIcon("screenGalaxia()","🪐","Rescate galáctico","linear-gradient(160deg,#A78BFA,#1E1B4B)"):"")
   +(typeof screenKidMath==="function"?appIcon("screenKidMath()","🔢","Mate del cole","linear-gradient(160deg,#FDE047,#F59E0B)"):"")
   +'</div>';
